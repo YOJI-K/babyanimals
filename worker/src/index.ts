@@ -3,6 +3,7 @@ import { parseDateToISODateOnly, inferBirthdayFromTitle, hasBirthContext } from 
 import { extractSpeciesAlias } from './species';
 import { buildZooMatcher, isNonBirthStory, otherFacilityReason, type ZooMatcher } from './create_guard';
 import { extractSiteDate } from './sitedate';
+import { isNewsNonBirth, isSpeciesFalseHit, addCorroboration, outletCount, MIN_OUTLETS, MIN_OUTLETS_STALE, addZooGroupBaby, findRecentSibling, buildCanonicalZooMap, canonicalZoo, type CorroborationIndex, type ZooGroupBabies } from './news_gate';
 import { NULL_BDAY_DEDUP_DAYS, addToZooSpeciesIndex, findRecentByZooSpecies, isTrustedBirthSource, zooSpeciesKey, type ZooSpeciesIndex } from './resolve_dedup';
 // Baby Animals - Crawler/Resolver Worker
 // ランタイム: Cloudflare Workers (Service bindings: SUPABASE_URL, SUPABASE_SERVICE_ROLE)
@@ -30,7 +31,7 @@ export interface Env {
 const JP_TZ = 'Asia/Tokyo';
 
 // news/site 抽出の1回当たり処理ソース上限
-const MAX_SOURCES_PER_RUN = 25;      // (news 用)
+const MAX_SOURCES_PER_RUN = 8;   // 2026-12-15: 25本連続だと毎回8割が失敗していた → 8本に減らし、間隔を空ける      // (news 用)
 
 // 1ソースから抽出する最大イベント数（主にRSS用の上限）
 const MAX_EVENTS_PER_SOURCE = 30;
@@ -399,6 +400,7 @@ type ZooIndex = {
   byHost: Map<string, string>; // hostname -> zoo_id
   names: Array<{ id: string; variants: string[] }>;
   matcher: ZooMatcher; // 2026-11-05: 他園記事の混入判定（create_guard）
+  canon: Map<string, string>; // 2026-12-15: 重複zoo行（「ズーラシア」と「よこはま動物園ズーラシア」等）→ 正規のzoo_id
 };
 
 function stripParensAll(s: string) {
@@ -438,7 +440,10 @@ async function loadZooIndex(env: Env): Promise<ZooIndex> {
     if (z?.name && z?.id) names.push({ id: z.id, variants: buildZooNameVariants(z.name) });
   }
   const matcher = buildZooMatcher(((zoos as any[]) || []).filter(z => z?.id && z?.name).map(z => ({ id: z.id, name: z.name })));
-  return { byHost, names, matcher };
+  const siteCount = new Map<string, number>();
+  for (const s of (srcs as any[] || [])) if (s.zoo_id) siteCount.set(s.zoo_id, (siteCount.get(s.zoo_id) || 0) + 1);
+  const canon = buildCanonicalZooMap(((zoos as any[]) || []).filter(z => z?.id && z?.name).map(z => ({ id: z.id, name: z.name })), siteCount);
+  return { byHost, names, matcher, canon };
 }
 
 function guessZooIdFromTitle(title: string, index: ZooIndex): string | null {
@@ -535,13 +540,15 @@ async function runNewsJob(env: Env) {
   const newsMap = new Map<string, any>();
 
   let total = 0, skipped = 0;
+  const failed: string[] = [];   // 2026-12-15: 失敗をログに残す（以前は件数だけで、毎回8割失敗していることに気づけなかった）
 
   for (const s of sources) {
     try {
       if (s?.id) processedIds.push(s.id);
+      if (processedIds.length > 1) await new Promise(r => setTimeout(r, 1500)); // 連続アクセスを避ける
 
       const res = await fetch(s.url, { cf: { cacheTtl: 0 } });
-      if (!res.ok) throw new Error(`fetch ${s.url} -> ${res.status}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const xml = await res.text();
       const items = parseRSS(xml).slice(0, MAX_EVENTS_PER_SOURCE);
       total += items.length;
@@ -600,6 +607,7 @@ async function runNewsJob(env: Env) {
       }
     } catch (e) {
       console.error('news source failed', s?.url, e);
+      failed.push(`${String(e).replace(/^Error: /, '').slice(0, 40)} ${String(s?.url || '').slice(0, 90)}`);
       skipped++;
     }
   }
@@ -636,10 +644,11 @@ async function runNewsJob(env: Env) {
 
   // ★ ログは安全な列のみ
   await logJob(env, {
-    job: 'news->events+news_items', ok: true, started_at: started, finished_at: new Date(),
+    job: 'news->events+news_items', ok: failed.length * 2 < (Array.isArray(sources) ? sources.length : 1), started_at: started, finished_at: new Date(),
     total,
     inserted: newsMap.size,  // 参考値（crawl_logs に inserted があれば入る）
-    skipped
+    skipped,
+    error: failed.length ? `fetch failed (${failed.length}/${sources.length}): ${failed.join(' , ')}`.slice(0, 900) : null
   });
 }
 
@@ -844,6 +853,52 @@ async function loadStaleBirthIndex(env: Env): Promise<Set<string>> {
   return set;
 }
 
+// 2026-12-15: GoogleNews 誕生記事から「(園・種グループ) → 報じた媒体と日付」を作る（裏付け判定用）。
+//   判定は記事の日付の前後21日で数える（news_gate.outletCount）。対象は resolve と同じ180日＋余裕。
+async function loadCorroborationIndex(env: Env, zooIndex: ZooIndex): Promise<CorroborationIndex> {
+  const idx: CorroborationIndex = new Map();
+  try {
+    const sinceIso = new Date(Date.now() - (RESOLVE_RECENT_DAYS + 25) * 86400_000).toISOString();
+    const rows: any[] = [];
+    for (let page = 0; page < 4; page++) {   // PostgREST は1回1000件まで
+      const part = await sbGet(
+        env,
+        `/rest/v1/baby_events?select=title,url,zoo_id,species,published_at` +
+        `&source_kind=eq.googlenews&signal_birth=eq.true&species=not.is.null&published_at=gte.${sinceIso}` +
+        `&order=published_at.desc&offset=${page * 1000}&limit=1000`
+      );
+      if (!Array.isArray(part) || !part.length) break;
+      rows.push(...part);
+      if (part.length < 1000) break;
+    }
+    for (const r of rows) {
+      const t = r?.title || '';
+      if (!t || !hasBirthContext(t) || isNonBirthStory(t) || isNewsNonBirth(t) || isSpeciesFalseHit(t, r.species)) continue;
+      if (otherFacilityReason(t, r.zoo_id, zooIndex.matcher)) continue;
+      const z = canonicalZoo(zooIndex.canon, r.zoo_id || guessZooId(t, r.url || '', zooIndex));
+      if (z && r.species) addCorroboration(idx, z, r.species, t, r.published_at);
+    }
+  } catch (e) {
+    console.warn('[resolve] corroboration index unavailable', String(e));
+  }
+  return idx;
+}
+
+// 2026-12-15: 既存の子を (正規の園・種グループ) で引けるようにする（命名記事・続報の紐付け用）。
+async function loadZooGroupBabies(env: Env, zooIndex: ZooIndex): Promise<ZooGroupBabies> {
+  const idx: ZooGroupBabies = new Map();
+  try {
+    const rows = await sbGet(env, `/rest/v1/babies?select=id,zoo_id,species,birthday&limit=2000`);
+    for (const r of (rows as any[] || [])) {
+      const z = canonicalZoo(zooIndex.canon, r?.zoo_id || null);
+      if (z && r?.species) addZooGroupBaby(idx, z, r.species, r.id, r.birthday || null);
+    }
+  } catch (e) {
+    console.warn('[resolve] loadZooGroupBabies failed', String(e));
+  }
+  return idx;
+}
+
 const RESOLVE_RECENT_DAYS = 180;
 
 type EventForResolve = {
@@ -924,12 +979,14 @@ async function loadRecentZooSpeciesIndex(env: Env): Promise<ZooSpeciesIndex> {
   return idx;
 }
 
-function scoreForCreate(ev: EventForResolve): number {
+function scoreForCreate(ev: EventForResolve, zooId: string | null): number {
   let score = 0;
   if (ev.source_kind === 'site' || ev.source_kind === 'press') score += 2;
   else if (ev.source_kind === 'youtube') score += 1;
   if (ev.signal_birth) score += 2;
-  if (ev.zoo_id) score += 1;
+  // 2026-12-15: ソース紐付けの zoo_id だけでなく、タイトルから特定した園も数える
+  //   （広域GoogleNews由来は zoo_id=null のため、どれだけ報道されても点数2で作成に届かなかった）
+  if (zooId) score += 1;
   if (ev.signal_age_days !== null) score += 1;
   else if (parseDateToISODateOnly(ev.title || '')) score += 1;
   return score;
@@ -957,9 +1014,11 @@ async function resolveBabyEntitiesJob(env: Env) {
     `/rest/v1/baby_events` +
     `?select=id,url,title,published_at,thumbnail_url,zoo_id,species,source_kind,signal_birth,signal_name,signal_age_days` +
     `&processed_at=is.null` +
-    `&signal_birth=eq.true` +  // PROP-20260608-04 フェーズB: 名前ではなく誕生確度を主対象に（名前は後追いで confirmed）
+    // PROP-20260608-04 フェーズB: 誕生確度を主対象に。2026-12-15: 「愛称投票」「名前が決定」などの命名記事も
+    //   既存の子へ紐付けるために対象へ入れる（誕生キーワードを含まず、これまで一度も処理されていなかった）。
     `&species=not.is.null` +   // 種不明は作成できない＝キューを塞ぐだけなので最初から除外
-    `&or=(published_at.gte.${sinceIso},and(published_at.is.null,source_kind.neq.site))` + // 古い記事から幻の赤ちゃんを作らない
+    `&and=(or(signal_birth.eq.true,title.like.*${encodeURIComponent('愛称')}*,title.like.*${encodeURIComponent('名前')}*,title.like.*${encodeURIComponent('命名')}*),` +
+    `or(published_at.gte.${sinceIso},and(published_at.is.null,source_kind.neq.site)))` + // 古い記事から幻の赤ちゃんを作らない
     // B-1(2026-07-29): site(園公式サイト)は一覧に過去数年分が並ぶ。日付が取れないものを
     //   通すと古い誕生記事が「いまの赤ちゃん」になるため、site だけは日付必須にする。
     `&order=published_at.desc.nullslast` +
@@ -977,6 +1036,9 @@ async function resolveBabyEntitiesJob(env: Env) {
   const recentIndex = await loadRecentZooSpeciesIndex(env);  // F4 冪等用
   const rejections = await loadRejections(env);               // B-3 却下リスト
   const staleBirths = await loadStaleBirthIndex(env);        // B-4 過去年の誕生イベント
+  const corroboration = await loadCorroborationIndex(env, zooIndex); // 2026-12-15 何媒体が報じたか
+  const zooGroupBabies = await loadZooGroupBabies(env, zooIndex);   // 2026-12-15 同じ園・種の最近の子
+  const nowMs = Date.now();
 
   let linked = 0, created = 0, processed = 0;
 
@@ -998,14 +1060,25 @@ async function resolveBabyEntitiesJob(env: Env) {
       console.info('[resolve] other-facility story, skip:', otherReason, ev.title?.slice(0, 60));
       continue;
     }
+    // 2026-12-15: 誕生日・個体の移動・訃報・特集記事など、出生の知らせではない話題
+    if (isNewsNonBirth(ev.title)) {
+      console.info('[resolve] not a birth announcement, skip:', ev.title?.slice(0, 60));
+      continue;
+    }
+    // 2026-12-15: 種名の取り違え（「セントラル」の中の「トラ」、「サイズ」の中の「サイ」など）
+    if (isSpeciesFalseHit(ev.title, ev.species)) {
+      console.info('[resolve] species false hit, skip:', ev.species, ev.title?.slice(0, 60));
+      continue;
+    }
 
     const bday = inferBirthday(ev);
 
-    // ev.zoo_id が無ければ title/url から推定
+    // ev.zoo_id が無ければ title/url から推定（2026-12-15: 重複zoo行は正規のzoo_idへ寄せる）
     const guessedZooId = (!ev.zoo_id)
       ? guessZooId(ev.title || '', ev.url || '', zooIndex)
       : null;
-    const zooIdForEvent = ev.zoo_id || guessedZooId || null;
+    const zooIdForEvent = canonicalZoo(zooIndex.canon, ev.zoo_id || guessedZooId || null);
+    const isNamingOnly = !ev.signal_birth;  // 命名記事（愛称投票・名前決定など）＝既存の子へ紐付けるだけ
 
     // 既存 babies へ一致探索（zoo_id, species, birthday±k日）
     let targetBabyId: string | null = null;
@@ -1014,12 +1087,24 @@ async function resolveBabyEntitiesJob(env: Env) {
       targetBabyId = findExistingBaby(babyIndex, zooIdForEvent, ev.species, bday);
     }
 
-    const canCreate = scoreForCreate(ev) >= CREATE_THRESHOLD;
+    const canCreate = !isNamingOnly && scoreForCreate(ev, zooIdForEvent) >= CREATE_THRESHOLD;
 
     if (targetBabyId) {
       linkRows.push({ baby_id: targetBabyId, event_id: ev.id });
       linked++;
       continue;
+    }
+
+    // 2026-12-15: 誕生日がタイトルにない記事（続報・命名記事など）は、同じ園・同じ種で直近1年に生まれた子がいれば
+    //   作らずにその子へ紐付ける。命名記事が紐付くことで name_fill に材料が入る。
+    //   GoogleNews はタイトルの日付が「公開日」「◯月生まれの別の子」など誕生日でないことが多いので、日付があっても同じ扱い。
+    if ((!bday || ev.source_kind === 'googlenews') && zooIdForEvent && ev.species) {
+      const sib = findRecentSibling(zooGroupBabies, zooIdForEvent, ev.species, nowMs);
+      if (sib) {
+        linkRows.push({ baby_id: sib, event_id: ev.id });
+        linked++;
+        continue;
+      }
     }
 
     if (canCreate) {
@@ -1054,12 +1139,21 @@ async function resolveBabyEntitiesJob(env: Env) {
         }
         // B-4: 同じ(園・種グループ)に前年以前の誕生イベントが既にあるなら、
         //      日付の取れない今回の記事は「過去の話題の再浮上」を疑って作成しない。
-        if (staleBirths.has(zooSpeciesKey(zooIdForEvent as string, ev.species as string))) {
+        //      2026-12-15: ただし3媒体以上が記事の前後21日に報じていれば、いまの話題として扱う。
+        if (staleBirths.has(zooSpeciesKey(zooIdForEvent as string, ev.species as string))
+            && outletCount(corroboration, zooIdForEvent as string, ev.species as string, ev.published_at) < MIN_OUTLETS_STALE) {
           console.info('[resolve] stale-story suspected (past-year birth exists), skip:',
             ev.species, ev.title?.slice(0, 60));
           continue;
         }
         // 以降の作成処理へ：birthday は null のまま provisional 作成
+      }
+      // 2026-12-15: GoogleNews 由来は、別々の2媒体以上が記事の前後21日に同じ園・同じ種の誕生を報じているときだけ作る。
+      //   1媒体だけの記事（再配信・誤読・特集の一部）から作らないための裏付け条件。
+      if (ev.source_kind === 'googlenews'
+          && outletCount(corroboration, zooIdForEvent as string, ev.species as string, ev.published_at) < MIN_OUTLETS) {
+        console.info('[resolve] googlenews not corroborated (<2 outlets), skip:', ev.species, ev.title?.slice(0, 60));
+        continue;
       }
       // B-3: 却下リスト照合（作成の直前）。人手で消した(園,種)は期限内なら作らない。
       if (rejections.has(zooSpeciesKey(zooIdForEvent as string, ev.species as string))) {
@@ -1074,7 +1168,9 @@ async function resolveBabyEntitiesJob(env: Env) {
         name_status: resolvedName ? 'confirmed' : 'provisional',
         species: ev.species,
         birthday: bday,
-        thumbnail_url: ev.thumbnail_url,
+        // 2026-12-15: 記事のOGP画像（ニュースサイトの写真・園のロゴ）は入れない。
+        //   第三者画像の直リンクは権利面・AdSense面で危ない。画像は公式X投稿の埋め込みを人が付ける。
+        thumbnail_url: null,
         zoo_id: zooIdForEvent,
       };
       // babies INSERT — 重複(409)は既存IDを引いてリンクのみ追加
@@ -1097,6 +1193,7 @@ async function resolveBabyEntitiesJob(env: Env) {
           if (bday) { const k = `${zooIdForEvent}|${ev.species}`; if (!babyIndex.has(k)) babyIndex.set(k, []); babyIndex.get(k)!.push({ id: newId, birthday: bday }); }
           // F4: NULL/新規も近接インデックスへ積み、同run内の重複作成を防ぐ
           addToZooSpeciesIndex(recentIndex, zooIdForEvent as string, ev.species as string, newId);
+          addZooGroupBaby(zooGroupBabies, zooIdForEvent as string, ev.species as string, newId, bday);
         }
       } else if (babyRes.status === 409) {
         // 重複キー → 名前があれば既存babyのIDを検索してリンクだけ追加（provisionalのnull名はスキップ）

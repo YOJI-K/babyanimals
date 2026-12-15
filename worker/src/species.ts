@@ -108,7 +108,8 @@ const SPECIES_MAP = new Map<string, string>([
 // 2026-07-27: 実際に「エキサイト」由来で存在しない「サイ」の赤ちゃんが生成されていたため恒久ガードを追加。
 const SHORT_ALIAS_TRAPS: Record<string, RegExp> = {
   'サイ': /サイト|サイズ|サイン|サイエンス|サイクル|サイド|サイレン|サイコ|サイボーグ|エキサイト/g,
-  'トラ': /トラック|トラブル|トラベル|トライ|トラム|トランス|トラクター|コントラ|イラスト|オーストラリア|ストラップ/g,
+  // 2026-12-15: 「姫路セントラルパーク」の「トラ」で、ゾウの赤ちゃんの記事が軒並み「トラ」になっていた
+  'トラ': /トラック|トラブル|トラベル|トライ|トラム|トランス|トラクター|コントラ|イラスト|オーストラリア|ストラップ|セントラル|ウルトラ|オーケストラ|エクストラ|トランプ|トラスト/g,
   // 2026-11-05: 「アメリカバク」「アメリカバイソン」が「カバ」と誤判定され、存在しないカバの赤ちゃんが作られた
   //   （神戸どうぶつ王国・群馬サファリパーク）。「〜カバ〜」を含む別種・一般語を罠語に追加。
   'カバ': /カバー|カバン|カバチ|アメリカバク|アメリカバイソン|アメリカバッファロー|アフリカバッファロー|アフリカバイソン|ヨーロッパバイソン|スカバ|カバリエ/g,
@@ -119,7 +120,9 @@ const SHORT_ALIAS_TRAPS: Record<string, RegExp> = {
   'パンダ': /パンダヤギ|パンダマウス|パンダウサギ|パンダガメ/g,
 };
 
-export function extractSpeciesAlias(title: string): { species?: string; alias?: string } {
+export function extractSpeciesAlias(rawTitle: string): { species?: string; alias?: string } {
+  // 2026-12-15: 長音の代わりに全角ハイフン等を使う表記（「レッサ－パンダ」）が「パンダ」＝ジャイアントパンダと誤判定されていた
+  const title = (rawTitle || '').replace(/[－‐−–—―ｰ]/g, 'ー');
   for (const [alias, canonical] of SPECIES_MAP) {
     if (!title.includes(alias)) continue;
     const trap = SHORT_ALIAS_TRAPS[alias];

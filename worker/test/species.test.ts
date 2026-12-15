@@ -88,3 +88,9 @@ test('本物のカバ・コビトカバは従来どおり', () => {
   assert.equal(sp('アメリカバイソンとカバの赤ちゃんが誕生'), 'カバ');
   assert.equal(sp('マレーバクの赤ちゃんが誕生！東武動物公園で'), 'マレーバク');
 });
+
+test('2026-12-15: セントラルパークの「トラ」・全角ハイフンのレッサーパンダ', () => {
+  assert.equal(extractSpeciesAlias('姫路セントラルパークで35年ぶり、ゾウの赤ちゃん誕生').species, 'ゾウ');
+  assert.equal(extractSpeciesAlias('レッサ－パンダの赤ちゃん2頭生まれる 桐生が岡動物園').species, 'レッサーパンダ');
+  assert.equal(extractSpeciesAlias('姫路セントラルパークでトラの赤ちゃん誕生').species, 'トラ');
+});
