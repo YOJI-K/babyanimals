@@ -4680,6 +4680,23 @@ function updateRedirects(slugMap) {
   if (!fs.existsSync(redirectsPath)) return;
   let content = fs.readFileSync(redirectsPath, 'utf-8');
 
+  // ── 旧slug → 現slug の 301（2026-12-15 追加）──
+  // slug は「名前-種-園」から作るため、命名・種の訂正・園名変更で URL が変わる。
+  // 過去に発行した slug を履歴に残し、古い URL を現在の URL へ 301 で転送する。
+  // DB から削除された子の旧 URL は 404 にせず一覧へ転送する。
+  // 注意：この処理は UUID セクションを上書きする「前」に行うこと（初回の種まきに旧セクションを使うため）。
+  // データ取得に失敗して slugMap が空のときは、全員「削除扱い」になってしまうので何もしない
+  if (slugMap.size === 0) { console.warn('   ⚠️  slugMap が空のため _redirects を更新しません'); return; }
+  const slugHistory = buildSlugHistory(slugMap, content);
+  const oldLines = slugHistoryRedirectLines(slugMap, slugHistory);
+  const oldSection = `# --- SSG:old-slug-redirects:start ---\n${oldLines.join('\n')}${oldLines.length ? '\n' : ''}# --- SSG:old-slug-redirects:end ---`;
+  const oldRe = /# --- SSG:old-slug-redirects:start ---[\s\S]*?# --- SSG:old-slug-redirects:end ---/;
+  if (oldRe.test(content)) {
+    content = content.replace(oldRe, oldSection);
+  } else {
+    content = content.replace('# --- SSG:UUID-redirects:start ---', `${oldSection}\n\n# --- SSG:UUID-redirects:start ---`);
+  }
+
   const lines = [];
   for (const [id, slug] of slugMap.entries()) {
     lines.push(`/babies/${id}/ /babies/${slug}/ 301`);
@@ -4703,6 +4720,62 @@ function updateRedirects(slugMap) {
   }
 
   fs.writeFileSync(redirectsPath, content, 'utf-8');
+  console.log(`   ✅ 旧slug→現slug 301: ${oldLines.length} 件（履歴 ${Object.keys(slugHistory).length} 頭分）`);
+}
+
+/**
+ * slug 履歴を読み込み、今回の slug を追記して保存し、履歴（id → slug[]）を返す。
+ * 履歴ファイルが無い初回は、既存 _redirects の UUID セクション（前回ビルド時点の id→slug）から種をまく。
+ * 保存先は web/ 配下（GitHub Actions の `git add web/` で自動コミットされる）。
+ */
+function buildSlugHistory(slugMap, redirectsContent) {
+  const historyPath = path.join(WEB_DIR, 'assets', 'data', 'slug-history.json');
+  let history = {};
+  if (fs.existsSync(historyPath)) {
+    try { history = JSON.parse(fs.readFileSync(historyPath, 'utf-8')) || {}; } catch (e) {
+      console.warn(`   ⚠️  slug-history.json 読込失敗（空から再構築）: ${e.message}`);
+      history = {};
+    }
+  } else {
+    const m = redirectsContent.match(/# --- SSG:UUID-redirects:start ---([\s\S]*?)# --- SSG:UUID-redirects:end ---/);
+    if (m) {
+      for (const line of m[1].split('\n')) {
+        const mm = line.match(/^\/babies\/([0-9a-f-]{36})\/ \/babies\/(.+)\/ 301$/);
+        if (mm) history[mm[1]] = [mm[2]];
+      }
+      console.log(`   🌱 slug 履歴を前回の _redirects から初期化（${Object.keys(history).length} 頭）`);
+    }
+  }
+  for (const [id, slug] of slugMap.entries()) {
+    const list = history[id] || (history[id] = []);
+    if (!list.includes(slug)) list.push(slug);
+  }
+  fs.mkdirSync(path.dirname(historyPath), { recursive: true });
+  fs.writeFileSync(historyPath, JSON.stringify(history, null, 1) + '\n', 'utf-8');
+  return history;
+}
+
+/**
+ * 履歴から「旧slug → 転送先」の _redirects 行を作る。
+ * - いま誰かが使っている slug は転送しない（別の子に引き継がれた slug を奪わないため）
+ * - 生存している子の旧 slug → その子の現 slug
+ * - 削除された子の旧 slug → /babies/
+ */
+function slugHistoryRedirectLines(slugMap, history) {
+  const active = new Set(slugMap.values());
+  const seen = new Set();
+  const lines = [];
+  for (const [id, slugs] of Object.entries(history)) {
+    const current = slugMap.get(id);
+    for (const old of slugs) {
+      if (!old || old === current || active.has(old) || seen.has(old)) continue;
+      // _redirects は空白区切りのため、空白を含む slug は書かない（slugify で空白は除去済みのはず）
+      if (/\s/.test(old)) continue;
+      seen.add(old);
+      lines.push(`/babies/${old}/ ${current ? `/babies/${current}/` : '/babies/'} 301`);
+    }
+  }
+  return lines;
 }
 
 // ─── データ取得（Supabase または モックファイル） ────────────────────
