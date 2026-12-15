@@ -33,7 +33,8 @@
     ['🦭', 'sea',     ['アシカ', 'アザラシ', 'オットセイ', 'セイウチ', 'トド', 'sea lion', 'seal', 'walrus']],
     ['🐦', 'bird',    ['サイチョウ', 'hornbill']],
     [RED_PANDA, 'other', ['レッサーパンダ', 'lesser panda', 'red panda']],
-    ['🦓', 'hoof',    ['シマウマ', 'zebra', 'オカピ', 'okapi']],
+    ['🦓', 'hoof',    ['シマウマ', 'zebra']],
+    ['🦒', 'hoof',    ['オカピ', 'okapi']], // オカピはキリン科（縞模様でもシマウマではない）
     ['🐐', 'hoof',    ['カモシカ']],
     ['🦝', 'other',   ['アライグマ', 'タヌキ', 'raccoon']],
     ['🦌', 'hoof',    ['ヤクシカ']],
@@ -219,7 +220,8 @@
   }
 
   /* ---------- 公式投稿の埋め込み HTML（詳細ページ用） ---------- */
-  function officialEmbedHtml(b, zooName) {
+  /** placement: 'top'（詳細ページ最上部・写真の代わり） | 省略（本文下のセクション） */
+  function officialEmbedHtml(b, zooName, placement) {
     var post = officialPost(b && (b.official_post_url || b.thumbnail_url));
     if (!post) return '';
     var src = zooName ? esc(zooName) + 'の公式投稿より' : '動物園の公式投稿より';
@@ -233,8 +235,10 @@
         '<a href="' + esc(post.url) + '" target="_blank" rel="noopener">公式投稿を見る（Instagram）</a></blockquote>' +
         '<script async src="https://www.instagram.com/embed.js"></script>';
     }
-    return '<section class="official-post" id="official-post" aria-labelledby="official-post-h">' +
-      '<div class="official-post__head"><h2 class="official-post__title" id="official-post-h">公式の写真・動画</h2>' +
+    var top = placement === 'top';
+    return '<section class="official-post' + (top ? ' official-post--top' : '') + '" id="official-post" aria-labelledby="official-post-h">' +
+      '<div class="official-post__head"><' + (top ? 'p' : 'h2') + ' class="official-post__title" id="official-post-h">' +
+      (top ? CAMERA_SVG + ' 公式の写真' : '公式の写真・動画') + '</' + (top ? 'p' : 'h2') + '>' +
       '<span class="official-post__src">' + src + '</span></div>' +
       '<div class="official-post__embed">' + body + '</div>' +
       '<p class="official-post__note">※ 各サービスの公式埋め込みで表示しています。写真・動画の権利は各動物園に帰属します。</p>' +

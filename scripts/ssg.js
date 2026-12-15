@@ -959,9 +959,12 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
     itemListElement: _bcItems.map((it, i) => ({ ...it, position: i + 1 })),
   });
 
+  // 写真 > 公式投稿（ページ最上部に埋め込み）> 動物タイル の順。
+  // 公式投稿を下のセクションに置くと、最初に見えるのがイラストになってしまうため最上部へ（2026-12-15）。
+  const showOfficialTop = !b.thumbnail_url && DBBTile.hasOfficialPost(b);
   const thumbHtml = b.thumbnail_url
     ? `<img class="ssg-detail__img" src="${esc(b.thumbnail_url)}" alt="${esc(name)}（${esc(species)}）" loading="eager" decoding="async" data-allow-big referrerpolicy="no-referrer">`
-    : DBBTile.heroHtml(b);
+    : (showOfficialTop ? DBBTile.officialEmbedHtml(b, zoo, 'top') : DBBTile.heroHtml(b));
 
   // 同じ動物園の赤ちゃん（最大6件）
   const sameZoo = (allBabies || [])
@@ -1218,7 +1221,7 @@ ${siteNav('/babies/')}
     </div>
   </article>
 
-  ${b.thumbnail_url ? '' : DBBTile.officialEmbedHtml(b, zoo)}
+  ${(b.thumbnail_url || showOfficialTop) ? '' : DBBTile.officialEmbedHtml(b, zoo)}
 
   ${sameZooHtml}
   ${sameSpeciesHtml}

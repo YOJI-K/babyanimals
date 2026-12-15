@@ -2937,3 +2937,9 @@ body.theme{ background: var(--bg); }
   width:1em !important; height:1em !important; max-height:none !important;
   object-fit:contain; margin:0; display:block;
 }
+
+/* 公式投稿をページ最上部に（写真がない子は、イラストより先に本物の写真を見せる / 2026-12-15） */
+.ssg-detail .official-post--top{ margin:0; padding:12px 12px 6px; background:var(--surface-2); border-bottom:1px solid var(--border); }
+.official-post--top .official-post__title{ display:inline-flex; align-items:center; gap:4px; font-size:13px; color:#2D5A3D; }
+.official-post--top .official-post__embed{ min-height:320px; align-items:flex-start; }
+.official-post--top .official-post__note{ font-size:10px; margin-top:4px; }
