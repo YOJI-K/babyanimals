@@ -1164,11 +1164,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
       aHtml: `はい。${linked}など、ほかの動物園でも${esc(species)}の赤ちゃんに会えます。`,
     });
   }
-  // ④ やさしい観察（ブランド軸・常時表示）
-  faqItems.push({
-    q: `赤ちゃんを見るときに大切にしたいことは？`,
-    a: `赤ちゃんは体調や気分で展示をお休みすることもあります。「見られたらラッキー」という気持ちで、大きな声や急な動きは控え、そっと見守ってあげましょう。やさしい観察が、すこやかな成長を支えます。`,
-  });
+  // ④ 2026-12-16: 全ページ共通の「やさしい観察」Q&Aは削除（同じ文が全赤ちゃんページに並び、独自性を下げていた）
   const babyFaqLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -2083,7 +2079,7 @@ function speciesHtml(species, babies, slugMap) {
   const datedBabies = speciesBabies.filter(b => b.birthday).sort((a, b) => b.birthday.localeCompare(a.birthday));
   const youngest = datedBabies[0];
   const viewingAnswer = youngest
-    ? `最も新しい${species}の赤ちゃんは${youngest.zoo_name ? youngest.zoo_name + 'の' : ''}「${youngest.name || '赤ちゃん'}」（${ageText(youngest.birthday)}）です。赤ちゃんの時期は短く、成長すると見た目も大きく変わります。会いたい子がいるうちに足を運ぶのがおすすめです。`
+    ? `最も新しい${species}の赤ちゃんは${youngest.zoo_name ? youngest.zoo_name + 'の' : ''}「${youngest.name || '赤ちゃん'}」（${ageText(youngest.birthday)}）です。`
     : '';
 
   // FAQ項目（JSON-LD と 画面表示で共用）
@@ -2096,10 +2092,9 @@ function speciesHtml(species, babies, slugMap) {
     },
     ...(viewingAnswer ? [{ q: `${species}の赤ちゃんの見頃はいつですか？`, a: viewingAnswer }] : []),
     ...(info ? [{ q: `${species}はどんな動物ですか？`, a: info.desc }] : []),
-    ...(info ? [{ q: `${species}の保全状況（IUCN）はどうなっていますか？`, a: `${species}は IUCN レッドリストで「${info.iucn}」に指定されています。野生での生息環境を守る取り組みとあわせて、動物園での飼育・繁殖も種の保全に役立っています。` }] : []),
+    ...(info ? [{ q: `${species}の保全状況（IUCN）はどうなっていますか？`, a: `${species}は IUCN レッドリストで「${info.iucn}」に指定されています。` }] : []),
     ...(info && /CR|EN|VU|NT/.test(info.iucn || '') ? [{ q: `${species}は絶滅危惧種ですか？`, a: `はい。${species}はIUCNレッドリストで「${info.iucn}」に指定されている絶滅危惧種です。生息地の減少などにより野生での数が減っており、動物園での飼育・繁殖が種の保全に役立っています。` }] : []),
     ...(SPECIES_LIFESPAN[species] ? [{ q: `${species}の寿命はどのくらいですか？`, a: SPECIES_LIFESPAN[species] }] : []),
-    { q: `${species}の赤ちゃんを見るときのコツはありますか？`, a: `赤ちゃんは午前中の涼しい時間帯に活発なことが多く、授乳や親子の様子を観察できます。公開時間や展示場所は季節や体調によって変わるため、おでかけ前に各動物園の公式サイトやSNSで当日の展示状況を確認すると安心です。前売り券を用意しておくと当日スムーズに入園できます。` },
   ];
 
   const speciesFaqLd = JSON.stringify({
@@ -2426,8 +2421,6 @@ function areaRegionHtml(rn, zm, totalBabies, slugMap, order) {
   });
   const faqItems = [
     { q: `${rn}で今どんな赤ちゃんに会えますか？`, a: `このページに${rn}の動物園・水族館で会える赤ちゃんを園ごとにまとめています。気になる動物園のページから、公開状況や見どころを確認できます。` },
-    { q: '予約やチケットは必要ですか？', a: '多くの動物園は当日入園できますが、前売り券を用意しておくと当日スムーズです。混雑期は入場制限がある園もあるため、公式サイトで最新情報を確認してからのお出かけが安心です。' },
-    { q: '赤ちゃんは必ず見られますか？', a: '赤ちゃんは体調や月齢により非公開・公開前のことがあります。各動物園ページや公式サイトで公開状況を確認してからのお出かけをおすすめします。' },
   ];
   const faqLd = JSON.stringify({
     '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -2524,8 +2517,6 @@ function areaPrefHtml(pref, zm, region, slugMap, siblingPrefs) {
   });
   const faqItems = [
     { q: `${pref}で今どんな赤ちゃんに会えますか？`, a: `このページに${pref}の動物園・水族館で会える赤ちゃんを園ごとにまとめています。気になる動物園のページから、公開状況や見どころを確認できます。` },
-    { q: '予約やチケットは必要ですか？', a: '多くの動物園は当日入園できますが、前売り券を用意しておくと当日スムーズです。混雑期は入場制限がある園もあるため、公式サイトで最新情報を確認してからのお出かけが安心です。' },
-    { q: '赤ちゃんは必ず見られますか？', a: '赤ちゃんは体調や月齢により非公開・公開前のことがあります。各動物園ページや公式サイトで公開状況を確認してからのお出かけをおすすめします。' },
   ];
   const faqLd = JSON.stringify({
     '@context': 'https://schema.org', '@type': 'FAQPage',
