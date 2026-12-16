@@ -1860,6 +1860,7 @@ function babiesIndexHtml(babies, slugMap = null) {
   <link rel="stylesheet" href="/assets/css/style.css" />
   <script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');</script>
+  ${ADSENSE_SCRIPT_ENABLED ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>` : ''}
   <script type="application/ld+json">${jsonLd}</script>
 </head>
 <body class="theme" data-page-size="12">
