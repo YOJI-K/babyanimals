@@ -192,7 +192,9 @@
 # 静的ファイルが存在する場合は優先して配信（SSG生成ページ）
 # 存在しない場合は各一覧ページへフォールバック
 /babies/*    /babies/index.html   200
-/news/*      /news/index.html     200
+# 2026-12-16: 外部記事の転載ページ（/news/）を廃止 → トップへ
+/news/       /    301
+/news/*      /    301
 /calendar/*  /calendar/index.html 200
 
 /assets/*    /assets/:splat   200

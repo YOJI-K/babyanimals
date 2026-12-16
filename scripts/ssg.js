@@ -187,7 +187,17 @@ function babyHasPhoto(b) {
  * これにより検索対象の赤ちゃんページは全頭が独自文を持つ状態になる。
  * ※editorial_note を付与すれば自動的に index 対象へ復帰する（後方互換・運用で随時昇格）。
  */
+// 2026-12-16 AdSense第6回分析：検索対象は「いま赤ちゃんの子」だけにする。
+//   2024年以前生まれ（もう赤ちゃんではない）はページを残したまま noindex。一覧ページの index 判定にも使う。
+const INDEX_BIRTH_FROM = '2025-01-01';
+const GENERATE_NEWS_PAGES = false;  // 2026-12-16: 外部記事の転載ページ（/news/）を廃止
+function isOldBaby(b) { return !!(b && b.birthday && String(b.birthday) < INDEX_BIRTH_FROM); }
+function recentBabies(list) { return (list || []).filter(b => !isOldBaby(b)); }
+const MIN_RECENT_FOR_HUB_INDEX = 2;   // 動物園・種類ページは「いまの赤ちゃん」2頭以上で index
+const PREF_PAGE_MIN = 4;              // 都道府県ページは赤ちゃん4頭以上で生成（1〜3頭の入口だけのページを作らない）
+
 function isThinBaby(b) {
+  if (isOldBaby(b)) return true;
   // 看板（独自プロフィールあり）は常に index
   if (b && b.editorial_note && String(b.editorial_note).trim()) return false;
   // 独自文なしの非看板ページは noindex（旧条件: 写真なし/名前未確定 を包含）
@@ -724,7 +734,10 @@ function asoviewAffiliate(targetUrl = ASOVIEW_GENERIC_URL) {
 }
 
 /** 汎用 asoview CTA セクション（特定動物園 asoview が無いページ用フォールバック） */
-function genericAsoviewCta(lead = '公式提携の電子チケット。当日窓口と同じ料金で、列に並ばず入園できます。') {
+// 2026-12-16: 一覧・特集・地域ページの広告囲みは廃止（ほぼ全ページに同じ広告文が並び「アフィリエイト目的の薄いサイト」に見えていた）。
+//   広告は赤ちゃんページ（下部）と動物園ページ（施設情報）の1か所だけ。赤ちゃんページのフォールバックだけ force=true で出す。
+function genericAsoviewCta(lead = '公式提携の電子チケット。当日窓口と同じ料金で、列に並ばず入園できます。', force = false) {
+  if (!force) return '';
   const svgTicket = `<svg class="btn-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/icons.svg#icon-ticket"></use></svg>`;
   return `<section class="visit-cta">
     <h2 class="visit-cta__title">🎟️ 動物園・水族館に行こう</h2>
@@ -891,7 +904,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
   const _prefRegion = {};
   REGIONS.forEach(([rn, prefs]) => prefs.forEach(p => { _prefRegion[p] = rn; }));
   const _region = _pref ? (_prefRegion[_pref] || null) : null;
-  const _prefHasPage = _pref ? areaPrefData(allBabies || [], 2).prefMap.has(_pref) : false;
+  const _prefHasPage = _pref ? areaPrefData(allBabies || [], PREF_PAGE_MIN).prefMap.has(_pref) : false;
   const _regionHref = _region ? `/area/${encodeURI(_region)}/` : null;
   const _prefHref = (_pref && _prefHasPage) ? `/area/${encodeURI(_pref)}/` : null;
 
@@ -1198,7 +1211,6 @@ ${siteNav('/babies/')}
         <span class="pill pill--age-${ageSuffix(b.birthday)}">🎈 ${esc(age)}</span>
       </div>
       ${namingVoteCtaHtml(b)}
-      ${quickTicketHtml(zoo)}
       <p class="ssg-detail__desc">
         ${esc(zoo)}で${birthdayYear ? `${birthdayYear}年に` : ''}生まれた${esc(species)}の赤ちゃん「${esc(name)}」の情報ページです。
         誕生日は${esc(bdayFmt) || '不明'}、現在${esc(age)}。
@@ -1211,7 +1223,7 @@ ${siteNav('/babies/')}
       ${familyTreeHtml(b)}
       ${babyFaqHtml}
       ${_areaLinkRow}
-      ${zooLinksHtml(zoo, name) || genericAsoviewCta()}
+      ${zooLinksHtml(zoo, name) || genericAsoviewCta(undefined, true)}
       <div class="ssg-detail__actions">
         <button type="button" class="fav-btn fav-btn--detail" data-fav-id="${esc(b.id)}" data-fav-species="${esc(species)}" aria-pressed="false" aria-label="お気に入りに追加">
           <svg class="fav-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -1433,15 +1445,12 @@ function zooStoryHtml(zoo, zooBabies) {
     const y = new Date(newest.birthday).getFullYear();
     const newestDisp = displayBabyName(newest);
     if (newestDisp === PROVISIONAL_BABY_NAME) {
-      lines.push(`もっとも新しく仲間入りしたのは${y}年${seasonOf(newest.birthday)}生まれの${esc(newest.species || '動物')}の赤ちゃん（なまえ募集中）。すくすくと成長する姿が見られます。`);
+      lines.push(`もっとも新しく仲間入りしたのは${y}年${seasonOf(newest.birthday)}生まれの${esc(newest.species || '動物')}の赤ちゃん（なまえ募集中）。`);
     } else {
-      lines.push(`もっとも新しく仲間入りしたのは${y}年${seasonOf(newest.birthday)}生まれの${esc(newest.species || '動物')}の赤ちゃん「${esc(newestDisp)}」。すくすくと成長する姿が見られます。`);
+      lines.push(`もっとも新しく仲間入りしたのは${y}年${seasonOf(newest.birthday)}生まれの${esc(newest.species || '動物')}の赤ちゃん「${esc(newestDisp)}」。`);
     }
   }
-  if (endangered.length > 0) {
-    lines.push(`なかでも${endangered.slice(0, 3).map(esc).join('・')}は野生での生息数が減少している希少種で、${esc(zoo.name)}での誕生は種の保全にとっても大切な一歩です。`);
-  }
-  lines.push(`赤ちゃんたちの誕生日・種類・最新の様子は、下記の一覧から各ページでご覧いただけます。お出かけの前にぜひチェックしてみてください。`);
+  // 2026-12-16: 「希少種で…大切な一歩です」「お出かけの前にぜひチェック」の定型文は全園共通の水増しだったため削除
 
   return `
   <section class="card zoo-section zoo-story" aria-labelledby="zoo-story-title">
@@ -1461,7 +1470,8 @@ function zooHtml(zoo, babies, slugMap = null) {
   const zooBabies = babies.filter(b => b.zoo_name === zoo.db_name);
   const count = zooBabies.length;
   // AdSense対策(2026-06-19): 公開中の赤ちゃんが0頭の動物園ページは内容が薄いため noindex。赤ちゃんが公開されれば自動で index 復帰する。
-  const isThinZoo = count === 0;
+  // 2026-12-16: いま赤ちゃんの子（2025年以降生まれ）が2頭未満なら noindex（データの組み替えだけの薄い一覧を検索に出さない）
+  const isThinZoo = recentBabies(zooBabies).length < MIN_RECENT_FOR_HUB_INDEX;
   const sampleList  = zooBabies.map(b => displayBabyName(b)).filter(n => n && n !== PROVISIONAL_BABY_NAME).slice(0, 3);
   const sampleNames = sampleList.join('・');
   const sampleLead  = sampleNames ? `${sampleNames}${count > sampleList.length ? 'など' : ''}` : '';
@@ -2129,7 +2139,7 @@ function speciesHtml(species, babies, slugMap) {
 
   return `<!doctype html>
 <html lang="ja">
-${htmlHead({ ogImage: pickOgPhoto(speciesBabies), title, desc, canonical, jsonLd, extraJsonLd: speciesExtraJsonLd, robots: info ? undefined : 'noindex,follow' })}
+${htmlHead({ ogImage: pickOgPhoto(speciesBabies), title, desc, canonical, jsonLd, extraJsonLd: speciesExtraJsonLd, robots: (info && recentBabies(speciesBabies).length >= MIN_RECENT_FOR_HUB_INDEX) ? undefined : 'noindex,follow' })}
 <script type="application/ld+json">${breadcrumbLd}</script>
 <body class="theme">
 ${siteHeader()}
@@ -4274,7 +4284,7 @@ function buildSitemap(babies, newsItems, slugMap) {
   ];
 
   const speciesSet = new Set(babies.map(b => b.species).filter(Boolean));
-  const speciesUrls = Array.from(speciesSet).filter(sp => SPECIES_INFO[sp]).map(sp => ({
+  const speciesUrls = Array.from(speciesSet).filter(sp => SPECIES_INFO[sp] && recentBabies(babies.filter(b => b.species === sp)).length >= MIN_RECENT_FOR_HUB_INDEX).map(sp => ({
     // 生の日本語URL（sitemap側の encodeURI() が一度だけエンコードする）
     loc:        `${SITE_BASE}/species/${sp}/`,
     priority:   '0.7',
@@ -4283,7 +4293,7 @@ function buildSitemap(babies, newsItems, slugMap) {
   }));
 
   const zoosWithBabies = new Set(babies.map(b => b.zoo_name).filter(Boolean));
-  const zooUrls = ZOOS.filter(z => zoosWithBabies.has(z.db_name)).map(z => ({
+  const zooUrls = ZOOS.filter(z => zoosWithBabies.has(z.db_name) && recentBabies(babies.filter(b => b.zoo_name === z.db_name)).length >= MIN_RECENT_FOR_HUB_INDEX).map(z => ({
     loc:        `${SITE_BASE}/zoos/${z.slug}/`,
     priority:   '0.8',
     changefreq: 'weekly',
@@ -4308,7 +4318,7 @@ function buildSitemap(babies, newsItems, slugMap) {
     loc: `${SITE_BASE}/area/${rn}/`, priority: '0.8', changefreq: 'weekly', lastmod: today,
   }));
 
-  const __pd = areaPrefData(babies, 2);
+  const __pd = areaPrefData(babies, PREF_PAGE_MIN);
   const prefUrls = __pd.order.map(p => ({
     loc: `${SITE_BASE}/area/${p}/`, priority: '0.7', changefreq: 'weekly', lastmod: today,
   }));
@@ -4546,7 +4556,10 @@ function patchIndexHtml(babies, newsItems, slugMap) {
     ? babies.find(b => b.id === HERO_BABY_ID && b.thumbnail_url && !/gstatic\.com|encrypted-tbn/.test(b.thumbnail_url))
     : null;
   const heroBaby = heroPinned || heroCand.find(b => displayBabyName(b) !== PROVISIONAL_BABY_NAME) || heroCand[0];
-  if (heroBaby) {
+  // 2026-12-16: トップの写真は他サイトからの直リンク（出典なし）だったため、自前の図案に置き換える。
+  html = patchSection(html, 'heroimg',
+    `<div class="dbb-hero__art" aria-hidden="true"><span>🐘</span><span>🐼</span><span>🦒</span><span>🐨</span><span>🦦</span></div>`);
+  if (false && heroBaby) {
     const hAlt = `${displayBabyName(heroBaby)}（${heroBaby.species || ''}・${heroBaby.zoo_name || ''}）`;
     html = patchSection(html, 'heroimg',
       `<img src="${esc(heroBaby.thumbnail_url)}" alt="${esc(hAlt)}" loading="eager" fetchpriority="high" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${HERO_FALLBACK_IMG}';">`);
@@ -5134,7 +5147,8 @@ async function main() {
   // ── ニュース個別ページ ──
   console.log(`\n🗞️  ニュース個別ページ生成中 (${newsItems.length} 件)...`);
   let newsCount = 0;
-  for (const item of newsItems) {
+  // 2026-12-16: 外部記事の見出しを転載するだけの個別ページは生成しない（独自の価値がない転載ページ）。既存分は下で全削除。
+  for (const item of (GENERATE_NEWS_PAGES ? newsItems : [])) {
     if (!item.id) continue;
     writeHtml(path.join(WEB_DIR, 'news', String(item.id), 'index.html'), newsHtml(item));
     newsCount++;
@@ -5146,7 +5160,9 @@ async function main() {
   // news個別ページは noindex かつサイトマップ除外、一覧からは外部記事へ直リンクで
   // 内部被リンクが無いため、現ビルドで生成した集合以外は削除して検索上の損失なし。
   // newsItems が空（取得失敗）の場合は何も削除しない。
-  if (newsItems.length > 0) {
+  if (!GENERATE_NEWS_PAGES) {
+    pruneOrphanDirs(path.join(WEB_DIR, 'news'), [], 'ニュース');
+  } else if (newsItems.length > 0) {
     const validNewsDirs = newsItems.filter(i => i.id).map(i => String(i.id));
     pruneOrphanDirs(path.join(WEB_DIR, 'news'), validNewsDirs, 'ニュース');
   }
@@ -5194,9 +5210,10 @@ async function main() {
   writeHtml(path.join(WEB_DIR, 'babies', 'index.html'), babiesIndexHtml(babies, slugMap));
   console.log(`   ✅ /babies/ 出力（${Math.min(babies.length, 48)}件 事前レンダリング）`);
 
-  // ── ニュース一覧ページ（SSG） ──
-  console.log(`\n🗞️  ニュース一覧ページ生成中...`);
-  writeHtml(path.join(WEB_DIR, 'news', 'index.html'), newsIndexHtml(newsItems));
+  // ── ニュース一覧ページ（SSG）── 2026-12-16 転載一覧は廃止（/news/ は _redirects でトップへ転送）
+  console.log(`\n🗞️  ニュース一覧ページ: 生成停止`);
+  if (GENERATE_NEWS_PAGES) writeHtml(path.join(WEB_DIR, 'news', 'index.html'), newsIndexHtml(newsItems));
+  else { try { fs.rmSync(path.join(WEB_DIR, 'news', 'index.html'), { force: true }); } catch (e) { /* noop */ } }
   console.log(`   ✅ /news/ 出力（${Math.min(newsItems.length, 36)}件 事前レンダリング）`);
 
   // ── 動物種別ページ ──
@@ -5226,7 +5243,7 @@ async function main() {
 
   // ── 都道府県別ページ（2頭以上・地域の検索クエリ狙い）──
   console.log('\n🗾 都道府県別ページ生成中...');
-  const __prefData = areaPrefData(babies, 2);
+  const __prefData = areaPrefData(babies, PREF_PAGE_MIN);
   for (const __pref of __prefData.order) {
     const __region = __prefData.prefRegion[__pref] || '';
     const __siblings = __prefData.order.filter(p => __prefData.prefRegion[p] === __region);

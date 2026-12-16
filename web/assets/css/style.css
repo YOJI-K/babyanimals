@@ -2943,3 +2943,11 @@ body.theme{ background: var(--bg); }
 .official-post--top .official-post__title{ display:inline-flex; align-items:center; gap:4px; font-size:13px; color:#2D5A3D; }
 .official-post--top .official-post__embed{ min-height:320px; align-items:flex-start; }
 .official-post--top .official-post__note{ font-size:10px; margin-top:4px; }
+
+/* 2026-12-16 トップのヒーロー：他サイト写真の直リンクをやめ、自前の図案に */
+.dbb-hero__art{ width:100%; height:100%; background:linear-gradient(135deg,#2D5A3D 0%,#4f8a63 55%,#9cc9a6 100%);
+  display:flex; justify-content:flex-end; align-items:flex-start; gap:6px; padding:22px 20px; box-sizing:border-box; font-size:44px; line-height:1; }
+.dbb-hero__art span{ filter:drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
+.dbb-hero__art span:nth-child(even){ margin-top:22px; }
+@media (max-width:480px){ .dbb-hero__art{ font-size:34px; } }
+.dbb-about p{ font-size:14px; line-height:1.9; color:#333; margin:.4rem 0 .6rem; }
