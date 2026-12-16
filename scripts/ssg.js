@@ -3344,6 +3344,145 @@ ${siteFooter()}
 </html>`;
 }
 
+/**
+ * 特集: ラッコに会える水族館（/specials/sea-otter/）
+ * DB外の手書き特集。海遊館4頭（2026-12-07公開）＋鳥羽水族館メイ＝国内5頭。
+ * 事実は報道・公式発表で確認済み（2026-12-16時点）。状況が変わったら SEA_OTTER_UPDATED と本文を更新する。
+ */
+const SEA_OTTER_UPDATED = '2026-12-16';
+
+function seaOtterVideoHtml(id, caption) {
+  return `<figure style="margin:1rem 0;">
+      <div class="official-post__video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="${esc(caption)}（YouTube）" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      <figcaption style="font-size:.82rem;opacity:.75;margin-top:.35rem;">動画：${esc(caption)}（YouTube） <a href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">YouTubeで見る</a></figcaption>
+    </figure>`;
+}
+
+function seaOtterSpecialHtml() {
+  const title = 'ラッコに会える水族館は2館｜日本にいるラッコ全5頭の最新情報【2026年12月】 | どうベビ';
+  const desc = '日本でラッコに会えるのは大阪・海遊館と三重・鳥羽水族館の2館、全5頭だけ。2026年12月7日に公開が始まった海遊館の子どものラッコ4頭（ウーナ・チャリィ・ニピ・イマック）のプロフィールと名前の意味、鳥羽水族館のメイ、見に行くコツ、ラッコが減った理由をまとめました。';
+  const canonical = `${SITE_BASE}/specials/sea-otter/`;
+
+  const otters = [
+    { name: 'ウーナ', sex: 'メス', meaning: '開けた海にいるもの' },
+    { name: 'チャリィ', sex: 'メス', meaning: '再び（もっと）' },
+    { name: 'ニピ', sex: 'オス', meaning: '音' },
+    { name: 'イマック', sex: 'オス', meaning: '海' },
+  ];
+
+  const faq = [
+    { q: '日本でラッコに会える水族館はどこですか？', a: '2026年12月現在、ラッコを飼育・展示しているのは大阪市の海遊館（4頭）と三重県鳥羽市の鳥羽水族館（1頭）の2館だけで、国内のラッコは合わせて5頭です。' },
+    { q: '海遊館のラッコはいつから見られますか？', a: '2026年12月7日から、海遊館7階の「アリューシャン列島」水槽で公開されています。海遊館でのラッコ展示は2017年10月以来、約9年ぶりです。観覧は閉館時刻の40分前までで、混雑や生きものの状態によって変わることがあります。' },
+    { q: '海遊館のラッコは赤ちゃんですか？', a: '海遊館で生まれた赤ちゃんではありません。4頭は2025年にアメリカ・アラスカ州の海岸で母親とはぐれて衰弱していたところを保護された、1歳前後の子どものラッコです。保護施設「アラスカ・シーライフ・センター」と2022年から協議を重ね、2026年4月に海遊館が受け入れました。' },
+    { q: '4頭の名前にはどんな意味がありますか？', a: '名前はアラスカ先住民の言葉が由来です。メスの「ウーナ」は「開けた海にいるもの」、「チャリィ」は「再び」、オスの「ニピ」は「音」、「イマック」は「海」という意味があるとされています。' },
+    { q: 'ラッコをよく見られる時間帯はありますか？', a: '取材記事によると、海遊館のラッコは午後に活発に動くことが多く、朝は食事のあと眠っていることもあるそうです。17時以降は館内の照明を落とす時間帯になるため、のんびり過ごす姿が中心になります。公開直後は混雑が続いており、入館チケットは事前にオンラインで購入しておくと安心です。' },
+    { q: 'なぜ日本のラッコはこんなに少なくなったのですか？', a: '日本では1982年にアラスカからラッコが輸入されてブームとなり、1994年には全国28館で122頭が飼育されていました。その後、アメリカでの捕獲禁止や国際取引の規制で新たな輸入が途絶え、国内での繁殖も難しかったため、数が減り続けました。2025年1月に福岡のマリンワールド海の中道のオス、2026年11月には鳥羽水族館のキラが死に、一時は国内でメイ1頭だけになっていました。' },
+  ];
+
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: 'ラッコに会える水族館は2館 — 日本にいるラッコ全5頭の最新情報',
+    description: desc, url: canonical,
+    datePublished: '2026-12-16', dateModified: SEA_OTTER_UPDATED,
+    author: { '@type': 'Organization', name: 'どうベビ編集部', url: SITE_BASE },
+    publisher: { '@type': 'Organization', name: 'どうベビ', url: SITE_BASE },
+    mainEntityOfPage: canonical,
+  });
+  const faqLd = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  });
+  const faqHtml = faq.map(f => `
+    <details style="margin:.6rem 0;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+      <summary style="font-weight:700;cursor:pointer;">${esc(f.q)}</summary>
+      <p style="margin:.6rem 0 0;line-height:1.8;">${esc(f.a)}</p>
+    </details>`).join('');
+
+  const otterRows = otters.map(o => `<tr><th style="text-align:left;padding:.5rem .6rem;border-bottom:1px solid #e3efe9;">${esc(o.name)}</th><td style="padding:.5rem .6rem;border-bottom:1px solid #e3efe9;">${esc(o.sex)}</td><td style="padding:.5rem .6rem;border-bottom:1px solid #e3efe9;">${esc(o.meaning)}</td></tr>`).join('');
+
+  const box = 'margin:1.5rem 0;padding:1rem 1.1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.9;';
+
+  return `<!doctype html>
+<html lang="ja">
+${htmlHead({ title, desc, canonical, jsonLd, extraJsonLd: faqLd })}
+<body class="theme">
+${siteHeader()}
+${siteNav('/')}
+<main class="container" id="main">
+
+  <nav class="ssg-breadcrumb" aria-label="パンくず">
+    <a href="/">ホーム</a><span aria-hidden="true"> › </span>
+    <a href="/specials/">特集</a><span aria-hidden="true"> › </span>
+    <span aria-current="page">ラッコに会える水族館</span>
+  </nav>
+
+  <section class="page-hero">
+    <h1 class="page-title">🦦 ラッコに会える水族館は2館<br>日本にいるラッコ全5頭</h1>
+    <p class="page-subtitle">大阪・海遊館の子どものラッコ4頭と、鳥羽水族館のメイ（${SEA_OTTER_UPDATED.replace(/-/g, '.')} 時点）</p>
+  </section>
+
+  <section style="${box}">
+    <p>かつて全国の水族館で人気者だったラッコは、2026年11月に鳥羽水族館のキラが死んだことで、国内でたった1頭になりました。その状況を変えたのが、12月7日に大阪の<strong>海遊館</strong>で公開が始まった4頭の子どものラッコです。いま日本でラッコに会えるのは、<strong>海遊館（4頭）</strong>と<strong>鳥羽水族館（1頭）</strong>の2館、全部で5頭だけ。このページでは、それぞれのラッコのプロフィールと、会いに行く前に知っておきたいことをまとめています。</p>
+  </section>
+
+  <section style="margin:2rem 0;">
+    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">🌊 海遊館（大阪市港区）：アラスカから来た4頭</h2>
+    <p style="line-height:1.9;">4頭はいずれも1歳前後。2025年、アメリカ・アラスカ州の海岸で母親とはぐれ、弱っていたところを現地の保護施設「アラスカ・シーライフ・センター」に相次いで救助されました。野生のラッコの捕獲や輸入が難しいなか、海遊館は2022年からこの施設と話し合いを重ね、2026年4月に4頭を迎え入れています。飼育員が受け入れまでに3度アラスカへ足を運んだという、時間をかけてつながった命です。</p>
+    <div style="overflow-x:auto;margin:1rem 0;">
+      <table style="width:100%;border-collapse:collapse;background:#fff;border-radius:10px;font-size:.95rem;">
+        <thead><tr style="background:#eef8f3;"><th style="text-align:left;padding:.5rem .6rem;">名前</th><th style="text-align:left;padding:.5rem .6rem;">性別</th><th style="text-align:left;padding:.5rem .6rem;">名前の意味（アラスカ先住民の言葉）</th></tr></thead>
+        <tbody>${otterRows}</tbody>
+      </table>
+    </div>
+    <p style="line-height:1.9;">展示場所は7階の「アリューシャン列島」水槽。北太平洋に連なる島々の海を再現した水槽で、ラッコにとってはふるさとに近い環境です。海遊館は1990年の開業から2017年10月までに、館内で生まれた4頭を含む13頭のラッコを育ててきた歴史があり、今回は約9年ぶりの展示再開になりました。</p>
+    ${seaOtterVideoHtml('JDyIAkGtkuo', '読売テレビニュース「海遊館にやってきた小さなラッコたち」')}
+  </section>
+
+  <section style="${box}">
+    <h2 style="font-size:1.1rem;margin:0 0 .6rem;">👀 海遊館でラッコを見るときのポイント</h2>
+    <ul style="margin:0;padding-left:1.2rem;">
+      <li><strong>観覧は閉館40分前まで</strong>。混雑や体調によって変わることがあります。</li>
+      <li><strong>午後が狙い目</strong>。朝は食後に眠っていることがあり、17時以降は照明を落とした「夜の水族館」になるため、のんびりした姿が中心になります。</li>
+      <li><strong>チケットは事前購入が安心</strong>。公開初日は完売するほどの人気でした。入館料は日によって変わるため、行く日の料金を公式サイトで確認しましょう。</li>
+      <li>4頭はまだ子どもで、氷をかじったり勢いよく泳いだりと動きが活発。毛づくろいをしながら仰向けで浮かぶ、ラッコらしい姿も見られます。</li>
+    </ul>
+  </section>
+
+  <section style="margin:2rem 0;">
+    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">🐚 鳥羽水族館（三重県鳥羽市）：22歳のメイ</h2>
+    <p style="line-height:1.9;">鳥羽水族館では、22歳のメス<strong>メイ</strong>が暮らしています。長年いっしょに過ごしてきた18歳のキラが2026年11月5日に死に、一時は国内でラッコはメイだけになりました。水族館はキラの治療のため展示を止めていましたが、メイに変わった様子がないことを確かめ、11月11日に展示と水槽のライブ配信を再開しています。人間にたとえればかなりの高齢で、ゆったりと過ごす姿を静かに見守りたい存在です。</p>
+    ${seaOtterVideoHtml('MWMhqLEN0Kg', '鳥羽水族館 公式「ラッコのメイ特集」')}
+  </section>
+
+  <section style="${box}">
+    <h2 style="font-size:1.1rem;margin:0 0 .6rem;">📉 日本のラッコはなぜ5頭になったのか</h2>
+    <p>日本にラッコがやって来たのは1982年。アラスカからの輸入をきっかけに各地の水族館でブームとなり、ピークの1994年には全国28館で122頭が飼われていました。しかしその後、アメリカでの捕獲禁止や国際取引の規制で新しいラッコを迎えることができなくなり、水族館どうしで個体を貸し借りして繁殖を目指しても、思うように赤ちゃんは増えませんでした。2025年1月には福岡・マリンワールド海の中道のオスが死に、国内は鳥羽水族館の2頭だけに。海遊館の4頭は、保護された野生のラッコを受け入れるという新しい形で、日本にラッコを取り戻した存在です。</p>
+  </section>
+
+  ${seaOtterVideoHtml('2ErIrB7uxRs', '共同通信「9年ぶりラッコお披露目 大阪・海遊館、保護の4匹」')}
+
+  <section style="margin:2rem 0;">
+    <h2 style="font-size:1.2rem;margin:0 0 .6rem;">❓ ラッコについてよくある質問</h2>
+    ${faqHtml}
+  </section>
+
+  <section style="margin:1.8rem 0;padding:1rem 1.2rem;background:rgba(255,255,255,0.55);border-radius:14px;">
+    <h2 style="font-size:1.05rem;margin:0 0 .6rem;">関連ページ</h2>
+    <nav style="display:flex;flex-wrap:wrap;">
+      <a href="/specials/otter/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">🦦 コツメカワウソの赤ちゃん特集 →</a>
+      <a href="/specials/endangered/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">🌍 絶滅危惧種の赤ちゃん特集 →</a>
+      <a href="/specials/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#0a7a5c;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">📚 特集をすべて見る →</a>
+    </nav>
+    <p style="font-size:.82rem;opacity:.75;margin:.8rem 0 0;line-height:1.7;">情報源：海遊館・鳥羽水族館の発表、共同通信・NHKほか各社の報道（${SEA_OTTER_UPDATED.replace(/-/g, '/')}確認）。展示状況は変わることがあるため、おでかけ前に各館の公式サイトをご確認ください。</p>
+  </section>
+
+</main>
+${siteFooter()}
+<script defer src="/assets/js/analytics.js"></script>
+</body>
+</html>`;
+}
+
 const SINGLE_SPECIES_SPECIALS = [
   {
     species: 'ホワイトタイガー', slug: 'white-tiger', emoji: '🐯', datePublished: '2026-06-26',
@@ -4086,6 +4225,12 @@ function specialsIndexHtml(babies) {
       text: `去年生まれの${born25Count}頭はいまが見頃。成長した姿に、地域別で会いに行けます。`,
     },
     {
+      href: '/specials/sea-otter/',
+      emoji: '🦦',
+      heading: 'ラッコに会える水族館は2館｜国内全5頭',
+      text: '2026年12月に大阪・海遊館で公開が始まった子どものラッコ4頭と、鳥羽水族館のメイ。名前の意味や見に行くコツをまとめました。',
+    },
+    {
       href: '/specials/red-panda/',
       emoji: '🐼',
       heading: 'レッサーパンダの赤ちゃん特集',
@@ -4195,6 +4340,7 @@ function buildSitemapHtml(babies, newsItems, slugMap) {
       <li><a href="/specials/kansai-baby-animals/">⛩️ 関西で会える動物の赤ちゃんまとめ</a></li>
       <li><a href="/specials/white-tiger/">🐯 ホワイトタイガーの赤ちゃん特集</a></li>
       <li><a href="/specials/lion/">🦁 ライオンの赤ちゃん特集</a></li>
+      <li><a href="/specials/sea-otter/">🦦 ラッコに会える水族館（国内全5頭）</a></li>
       <li><a href="/specials/otter/">🦦 コツメカワウソの赤ちゃん特集</a></li>
       <li><a href="/specials/meerkat/">🐾 ミーアキャットの赤ちゃん特集</a></li>
       <li><a href="/calendar/">誕生日カレンダー</a></li>
@@ -4276,6 +4422,7 @@ function buildSitemap(babies, newsItems, slugMap) {
     { loc: `${SITE_BASE}/specials/baby-rush-2026/`,  priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/born-2025/`,       priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/red-panda/`,        priority: '0.8', changefreq: 'weekly',  lastmod: today },
+    { loc: `${SITE_BASE}/specials/sea-otter/`,        priority: '0.9', changefreq: 'weekly',  lastmod: today },
     ...SINGLE_SPECIES_SPECIALS.map(cfg => ({ loc: `${SITE_BASE}/specials/${cfg.slug}/`, priority: '0.8', changefreq: 'weekly', lastmod: today })),
   ];
 
@@ -5297,6 +5444,10 @@ async function main() {
   console.log('\n🐼 レッサーパンダ特集ページ生成中...');
   writeHtml(path.join(WEB_DIR, 'specials', 'red-panda', 'index.html'), redPandaSpecialHtml(babies, slugMap));
   console.log(`   ✅ /specials/red-panda/ 出力`);
+
+  // ── ラッコに会える水族館（手書き特集） ──
+  writeHtml(path.join(WEB_DIR, 'specials', 'sea-otter', 'index.html'), seaOtterSpecialHtml());
+  console.log(`   ✅ /specials/sea-otter/ 出力`);
 
   // ── 単独種特集（設定駆動・複数種） ──
   console.log('\n🐾 単独種特集（設定駆動）生成中...');
