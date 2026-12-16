@@ -198,6 +198,8 @@ const PREF_PAGE_MIN = 4;              // 都道府県ページは赤ちゃん4�
 
 function isThinBaby(b) {
   if (isOldBaby(b)) return true;
+  // 2026-12-16: 写真も公式投稿の埋め込みもないページは検索対象にしない（付いた時点で自動で index に戻る）
+  if (!(b && (b.thumbnail_url || b.official_post_url))) return true;
   // 看板（独自プロフィールあり）は常に index
   if (b && b.editorial_note && String(b.editorial_note).trim()) return false;
   // 独自文なしの非看板ページは noindex（旧条件: 写真なし/名前未確定 を包含）
@@ -976,7 +978,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
   // 公式投稿を下のセクションに置くと、最初に見えるのがイラストになってしまうため最上部へ（2026-12-15）。
   const showOfficialTop = !b.thumbnail_url && DBBTile.hasOfficialPost(b);
   const thumbHtml = b.thumbnail_url
-    ? `<img class="ssg-detail__img" src="${esc(b.thumbnail_url)}" alt="${esc(name)}（${esc(species)}）" loading="eager" decoding="async" data-allow-big referrerpolicy="no-referrer">`
+    ? `<figure class="ssg-detail__fig"><img class="ssg-detail__img" src="${esc(b.thumbnail_url)}" alt="${esc(name)}（${esc(species)}）" loading="eager" decoding="async" data-allow-big referrerpolicy="no-referrer"><figcaption class="ssg-detail__credit">写真：${esc(zoo)}（公式サイトより）</figcaption></figure>`
     : (showOfficialTop ? DBBTile.officialEmbedHtml(b, zoo, 'top') : DBBTile.heroHtml(b));
 
   // 同じ動物園の赤ちゃん（最大6件）

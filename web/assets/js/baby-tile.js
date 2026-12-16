@@ -141,6 +141,8 @@
   /* ---------- 公式投稿 URL ---------- */
   var RE_X  = /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,30})\/status(?:es)?\/(\d{5,25})/i;
   var RE_IG = /^https?:\/\/(?:www\.)?instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(p|reel|tv)\/([A-Za-z0-9_-]{5,40})/i;
+  // 2026-12-16: 園の公式YouTube動画も「公式投稿」として埋め込む（Xの閲覧制限で写真付けが進まないため）
+  var RE_YT = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i;
 
   /** URL が公式投稿なら { kind, url(正規化済み), account } を返す。そうでなければ null */
   function officialPost(url) {
@@ -149,6 +151,8 @@
     if (m) return { kind: 'x', url: 'https://twitter.com/' + m[1] + '/status/' + m[2], account: m[1] };
     m = u.match(RE_IG);
     if (m) return { kind: 'instagram', url: 'https://www.instagram.com/' + m[1] + '/' + m[2] + '/', account: '' };
+    m = u.match(RE_YT);
+    if (m) return { kind: 'youtube', url: 'https://www.youtube.com/watch?v=' + m[1], id: m[1], shorts: /\/shorts\//i.test(u), account: '' };
     return null;
   }
 
@@ -230,6 +234,11 @@
       body = '<blockquote class="twitter-tweet" data-lang="ja" data-dnt="true">' +
         '<a href="' + esc(post.url) + '" target="_blank" rel="noopener">公式ポストを見る（X）</a></blockquote>' +
         '<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>';
+    } else if (post.kind === 'youtube') {
+      body = '<div class="official-post__video' + (post.shorts ? ' official-post__video--shorts' : '') + '">' +
+        '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(post.id) + '" title="' + esc(src) + '（YouTube）" loading="lazy" ' +
+        'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>' +
+        '<p class="official-post__link"><a href="' + esc(post.url) + '" target="_blank" rel="noopener">YouTubeで見る</a></p>';
     } else {
       body = '<blockquote class="instagram-media" data-instgrm-permalink="' + esc(post.url) + '" data-instgrm-version="14">' +
         '<a href="' + esc(post.url) + '" target="_blank" rel="noopener">公式投稿を見る（Instagram）</a></blockquote>' +
