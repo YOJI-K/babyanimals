@@ -4985,6 +4985,13 @@ async function appendMissingProvisional(list) {
   } catch (e) { console.warn(`   \u26A0\uFE0F  provisional \u88DC\u5B8C\u5931\u6557 (${e.message})`); }
 }
 
+// 2026-12-16: display_status = 'hidden' の子はサイトに一切出さない（削除せず非公開にする。旧URLは /babies/ へ301）
+function dropHidden(list) {
+  const out = list.filter(b => b.display_status !== 'hidden');
+  if (out.length !== list.length) console.log(`   🙈 非公開(hidden): ${list.length - out.length} 件を除外`);
+  return out;
+}
+
 async function fetchBabies() {
   if (USE_MOCK) {
     // モック: 赤ちゃんサンプルデータ（--mock フラグ時）
@@ -5002,15 +5009,17 @@ async function fetchBabies() {
     await mergeDisplayStatus(data);
     await appendMissingProvisional(data);
     await mergeEditorialNote(data);
-    console.log(`   ✅ 赤ちゃん: ${data.length} 件`);
-    return data;
+    const shown = dropHidden(data);
+    console.log(`   ✅ 赤ちゃん: ${shown.length} 件`);
+    return shown;
   } catch (e) {
     console.warn(`   ⚠️  babies_public 失敗 — babies テーブルで再試行 (${e.message})`);
     const raw = await sbFetch('/rest/v1/babies?select=id,name,species,birthday,thumbnail_url,display_status,name_status,zoo_id,zoo:zoos(name,prefecture)&order=birthday.desc.nullslast&limit=500');
     const data = raw.map(x => ({ ...x, zoo_name: x.zoo?.name || '', prefecture: x.zoo?.prefecture || '', display_status: x.display_status || 'public', name_status: x.name_status || 'confirmed' }));
     await mergeEditorialNote(data);
-    console.log(`   ✅ 赤ちゃん（フォールバック）: ${data.length} 件`);
-    return data;
+    const shown = dropHidden(data);
+    console.log(`   ✅ 赤ちゃん（フォールバック）: ${shown.length} 件`);
+    return shown;
   }
 }
 

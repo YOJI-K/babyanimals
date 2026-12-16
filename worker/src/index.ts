@@ -18,6 +18,7 @@ export interface Env {
   SUPABASE_URL: string;                // 例: https://xxxxx.supabase.co
   SUPABASE_SERVICE_ROLE: string;       // Supabase Service Role key（Secret）
   RUN_TOKEN?: string;                  // GET /run 用の手動実行トークン（オプショナル）
+  GOOGLENEWS_VIA_ACTIONS?: string;     // "1" = GoogleNews は GitHub Actions が取得（Worker cron では取りに行かない）
   // X (Twitter) API — Worker secrets で設定
   X_API_KEY?: string;                  // Consumer Key
   X_API_SECRET?: string;               // Consumer Secret
@@ -522,17 +523,30 @@ const FALLBACK_RSS_SOURCES = [
 // -------------------------------
 // NEWS ジョブ: RSS/Atom/GoogleNews → イベント化 + news_items へも保存
 // -------------------------------
-async function runNewsJob(env: Env) {
-  const started = new Date();
-  const dbSources = await sbGet(
-    env,
-    `/rest/v1/sources?select=*&enabled=eq.true&kind=in.(rss,youtube,googlenews)&order=last_checked.asc.nullsfirst&limit=${MAX_SOURCES_PER_RUN}`
-  );
+// 2026-12-16: GoogleNews は Cloudflare から取ると毎回6〜7割が HTTP 503/429（8本/回・1.5秒間隔でも改善せず）。
+//   GitHub Actions（scripts/news-fetch.mjs）が取得し、本文を /run?job=news_ingest に POST する方式へ移した。
+//   GOOGLENEWS_VIA_ACTIONS = "1" のとき、Worker 自身の毎時 news ジョブは googlenews を取りに行かない。
+type Prefetched = { source: any; xml?: string; error?: string };
 
-  // DB にソースが登録されていない場合はフォールバックを使用
-  const sources: any[] = Array.isArray(dbSources) && (dbSources as any[]).length > 0
-    ? (dbSources as any[])
-    : FALLBACK_RSS_SOURCES;
+async function runNewsJob(env: Env, opts: { prefetched?: Prefetched[]; jobName?: string } = {}) {
+  const started = new Date();
+  const prefetched = opts.prefetched;
+  const viaActions = String(env.GOOGLENEWS_VIA_ACTIONS || '') === '1';
+  const kinds = viaActions ? 'rss,youtube' : 'rss,youtube,googlenews';
+
+  let sources: any[];
+  if (prefetched) {
+    sources = prefetched.map(p => p.source);
+  } else {
+    const dbSources = await sbGet(
+      env,
+      `/rest/v1/sources?select=*&enabled=eq.true&kind=in.(${kinds})&order=last_checked.asc.nullsfirst&limit=${MAX_SOURCES_PER_RUN}`
+    );
+    // DB にソースが登録されていない場合はフォールバックを使用
+    sources = Array.isArray(dbSources) && (dbSources as any[]).length > 0
+      ? (dbSources as any[])
+      : (viaActions ? [] : FALLBACK_RSS_SOURCES);
+  }
 
   const events: BabyEventRow[] = [];
   const processedIds: string[] = [];
@@ -542,14 +556,21 @@ async function runNewsJob(env: Env) {
   let total = 0, skipped = 0;
   const failed: string[] = [];   // 2026-12-15: 失敗をログに残す（以前は件数だけで、毎回8割失敗していることに気づけなかった）
 
-  for (const s of sources) {
+  for (let i = 0; i < sources.length; i++) {
+    const s = sources[i];
     try {
       if (s?.id) processedIds.push(s.id);
-      if (processedIds.length > 1) await new Promise(r => setTimeout(r, 1500)); // 連続アクセスを避ける
-
-      const res = await fetch(s.url, { cf: { cacheTtl: 0 } });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const xml = await res.text();
+      let xml: string;
+      if (prefetched) {
+        const p = prefetched[i];
+        if (p.error || typeof p.xml !== 'string') throw new Error(p.error || 'no body');
+        xml = p.xml;
+      } else {
+        if (processedIds.length > 1) await new Promise(r => setTimeout(r, 1500)); // 連続アクセスを避ける
+        const res = await fetch(s.url, { cf: { cacheTtl: 0 } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        xml = await res.text();
+      }
       const items = parseRSS(xml).slice(0, MAX_EVENTS_PER_SOURCE);
       total += items.length;
 
@@ -644,7 +665,7 @@ async function runNewsJob(env: Env) {
 
   // ★ ログは安全な列のみ
   await logJob(env, {
-    job: 'news->events+news_items', ok: failed.length * 2 < (Array.isArray(sources) ? sources.length : 1), started_at: started, finished_at: new Date(),
+    job: opts.jobName || 'news->events+news_items', ok: failed.length * 2 < (Array.isArray(sources) ? sources.length : 1), started_at: started, finished_at: new Date(),
     total,
     inserted: newsMap.size,  // 参考値（crawl_logs に inserted があれば入る）
     skipped,
@@ -1628,6 +1649,41 @@ export default {
     if (!ok) return new Response('forbidden', { status: 403 });
 
     const started = new Date();
+    const json = (o: unknown, status = 200) =>
+      new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
+
+    // 2026-12-16 GoogleNews の取得を GitHub Actions へ移管（scripts/news-fetch.mjs）
+    //   news_targets: 次に取るべき googlenews ソース（last_checked が古い順）を返す
+    //   news_ingest : Actions が取得した RSS 本文を受け取り、通常の news ジョブと同じ処理で保存する
+    if (job === 'news_targets') {
+      const limit = Math.min(Math.max(Number(searchParams.get('limit') || '20'), 1), 40);
+      const rows = await sbGet(env,
+        `/rest/v1/sources?select=id,url&enabled=eq.true&kind=eq.googlenews&order=last_checked.asc.nullsfirst&limit=${limit}`);
+      return json({ ok: true, sources: rows });
+    }
+    if (job === 'news_ingest') {
+      if (req.method !== 'POST') return json({ ok: false, error: 'POST only' }, 405);
+      try {
+        const body: any = await req.json();
+        const items: Array<{ id: string; xml?: string; error?: string }> = Array.isArray(body?.items) ? body.items.slice(0, 10) : [];
+        const ids = items.map(i => String(i.id || '')).filter(id => /^[0-9a-f-]{36}$/i.test(id));
+        if (!ids.length) return json({ ok: false, error: 'no items' }, 400);
+        // URL や種別はクライアントを信用せず DB から引き直す
+        const rows = await sbGet(env, `/rest/v1/sources?select=*&kind=eq.googlenews&id=in.(${ids.join(',')})`) as any[];
+        const byId = new Map((rows || []).map((r: any) => [r.id, r]));
+        const prefetched: Prefetched[] = [];
+        for (const it of items) {
+          const src = byId.get(String(it.id));
+          if (!src) continue;
+          prefetched.push({ source: src, xml: typeof it.xml === 'string' ? it.xml.slice(0, 2_000_000) : undefined, error: it.error });
+        }
+        await runNewsJob(env, { prefetched, jobName: 'news(actions)->events+news_items' });
+        return json({ ok: true, received: prefetched.length });
+      } catch (e) {
+        return json({ ok: false, error: String(e) }, 500);
+      }
+    }
+
     try {
       if (job === 'news')           await runNewsJob(env);
       else if (job === 'site')      await runSiteNewsJob(env);

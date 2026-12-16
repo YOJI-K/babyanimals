@@ -1,0 +1,32 @@
+name: News Fetch (GoogleNews)
+
+# 2026-12-16: GoogleNews RSS は Cloudflare Worker から取ると 503/429 で弾かれるため、
+# ここで取得して Worker（/run?job=news_ingest）に渡す。解析・DB保存は Worker 側。
+on:
+  schedule:
+    # 毎時50分（UTC）。Worker の resolve（毎時10分）より前に取り込んでおく
+    - cron: '50 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: news-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: GoogleNews 取得 → Worker へ受け渡し
+        run: node scripts/news-fetch.mjs
+        env:
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          RUN_TOKEN: ${{ secrets.RUN_TOKEN }}

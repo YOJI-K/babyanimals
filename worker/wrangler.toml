@@ -3,6 +3,7 @@ main = "src/index.ts"
 compatibility_date = "2024-09-01"
 
 [vars]
+GOOGLENEWS_VIA_ACTIONS = "1"  # 2026-12-16: GoogleNews は GitHub Actions(news-fetch.yml) が取得。Worker から取ると503で弾かれるため
 SUPABASE_URL = "https://hvhpfrksyytthupboaeo.supabase.co"  # ← あなたのURLに置換
 
 [triggers]
