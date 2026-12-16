@@ -297,10 +297,12 @@ const GA_ID = process.env.GA_MEASUREMENT_ID || 'G-YRQJXRMEN2';
 
 // Google AdSense（CF Pages 環境変数 ADSENSE_CLIENT / ADSENSE_SLOT_BABY で有効化）
 // 承認後: Cloudflare Pages のダッシュボードで環境変数を設定し再デプロイ
-const ADSENSE_CLIENT    = process.env.ADSENSE_CLIENT    || 'ca-pub-XXXXXXXXXXXXXXXXX';
+// 2026-12-16: 審査のためサイト全ページに AdSense コード（自動広告用スクリプト）を入れる。広告枠（ins）は枠IDが設定されたときだけ出す。
+const ADSENSE_CLIENT    = process.env.ADSENSE_CLIENT    || 'ca-pub-7279120932069417';
 const ADSENSE_SLOT_BABY = process.env.ADSENSE_SLOT_BABY || 'XXXXXXXXXX';
 // プレースホルダーのままなら広告を非表示（XXXXX が含まれる場合は未設定とみなす）
-const ADSENSE_ENABLED   = !/X{5}/.test(ADSENSE_CLIENT);
+const ADSENSE_SCRIPT_ENABLED = !/X{5}/.test(ADSENSE_CLIENT);
+const ADSENSE_ENABLED   = ADSENSE_SCRIPT_ENABLED && !/X{5}/.test(ADSENSE_SLOT_BABY);  // 広告枠（ins）の表示
 
 function htmlHead({ title, desc, ogImage, canonical, jsonLd, extraMeta, extraJsonLd, ogType, robots }) {
   const og = ogImage || `${SITE_BASE}/assets/img/og.png`;
@@ -345,7 +347,7 @@ function htmlHead({ title, desc, ogImage, canonical, jsonLd, extraMeta, extraJso
     gtag('js', new Date());
     gtag('config', '${GA_ID}');
   </script>
-  ${ADSENSE_ENABLED ? `<!-- Google AdSense -->
+  ${ADSENSE_SCRIPT_ENABLED ? `<!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>` : '<!-- Google AdSense: 環境変数 ADSENSE_CLIENT を設定すると有効化されます -->'}
   <script type="application/ld+json">${jsonLd}</script>
   ${extraJsonLd ? (String(extraJsonLd).trim().startsWith('<') ? extraJsonLd : `<script type="application/ld+json">${extraJsonLd}</script>`) : ''}
@@ -2399,7 +2401,7 @@ function areaRegionHtml(rn, zm, totalBabies, slugMap, order) {
   const __prefCounts = {};
   zm.forEach(x => { if (x.pref) __prefCounts[x.pref] = (__prefCounts[x.pref] || 0) + x.babies.length; });
   const __prefLinks = Object.keys(__prefCounts)
-    .filter(p => __prefCounts[p] >= 2 && p !== rn)
+    .filter(p => __prefCounts[p] >= PREF_PAGE_MIN && p !== rn)  // 2026-12-16: 生成している都道府県ページだけにリンク（リンク切れ防止）
     .sort((a, b) => __prefCounts[b] - __prefCounts[a])
     .map(p => `<a href="/area/${encodeURI(p)}/" style="display:inline-block;padding:.35rem .8rem;margin:.2rem;background:#eaf6f0;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.9rem;">${esc(p)} <span style="opacity:.55;">${__prefCounts[p]}</span></a>`).join('');
   const prefNav = __prefLinks ? `<section style="margin:1.2rem 0;"><h2 style="font-size:1.05rem;margin:0 0 .5rem;">${esc(rn)}の都道府県から探す</h2><nav aria-label="都道府県" style="display:flex;flex-wrap:wrap;">${__prefLinks}</nav></section>` : '';
