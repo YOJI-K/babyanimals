@@ -7,6 +7,7 @@
 # --- SSG:special-redirects:end ---
 
 # --- SSG:old-slug-redirects:start ---
+/babies/ペンギン-アドベンチャーワールド-b1a0b43f/ /babies/ペンギン-アドベンチャーワールド/ 301
 /babies/チーター-広島市安佐動物公園/ /babies/モミジ-レモン-セト-リジョウ-チーター-広島市安佐動物公園/ 301
 /babies/レッサーパンダ-羽村市動物公園/ /babies/きのこ-レッサーパンダ-羽村市動物公園/ 301
 /babies/募集します-ジャガー-愛媛県立とべ動物園/ /babies/砥黄-砥黒-ジャガー-愛媛県立とべ動物園/ 301
@@ -15,6 +16,7 @@
 /babies/マヌルネコ-神戸どうぶつ王国/ /babies/サン-コモレビ-ボノ-ハク-ナギ-マヌルネコ-神戸どうぶつ王国/ 301
 /babies/マンドリル-千葉市動物公園/ /babies/マリカ-マンドリル-千葉市動物公園/ 301
 /babies/ツシマヤマネコ-福岡市動物園/ /babies/なぎ-ツシマヤマネコ-福岡市動物園/ 301
+/babies/プーズー-神戸どうぶつ王国/ /babies/サザンカ-プーズー-神戸どうぶつ王国/ 301
 /babies/うみ-ホッキョクグマ-八木山動物公園フジサキの杜/ /babies/うみ-ホッキョクグマ-のんほいパーク-豊橋総合動植物公園/ 301
 /babies/フタバ-アムールトラ-多摩動物公園/ /babies/フタバ-アムールトラ-周南市徳山動物園/ 301
 /babies/杏香-レッサーパンダ-熊本市動植物園/ /babies/ 301
@@ -48,11 +50,12 @@
 # --- SSG:old-slug-redirects:end ---
 
 # --- SSG:UUID-redirects:start ---
+/babies/8e1b4c07-2a9d-4f63-b8e5-0d3c7a915f28/ /babies/コガタペンギン-アドベンチャーワールド/ 301
 /babies/82c4e2b5-f6e9-4d9f-bcab-cc3c7d7418c5/ /babies/エランド-愛媛県立とべ動物園/ 301
-/babies/4bc8dcd3-afaf-4102-b4b4-36ed30928c07/ /babies/ペンギン-アドベンチャーワールド/ 301
-/babies/b5d9945d-5fc1-4277-ace4-4bc909decb2d/ /babies/プーズー-神戸どうぶつ王国/ 301
-/babies/2c544fab-ea6b-491d-8a8e-18aec852daf5/ /babies/おつゆ-ケープハイラックス-長野市城山動物園/ 301
+/babies/4bc8dcd3-afaf-4102-b4b4-36ed30928c07/ /babies/キタイワトビペンギン-アドベンチャーワールド/ 301
+/babies/b5d9945d-5fc1-4277-ace4-4bc909decb2d/ /babies/サザンカ-プーズー-神戸どうぶつ王国/ 301
 /babies/60be7e17-0b6c-4ed0-912f-755b93dc273c/ /babies/どんべえ-ケープハイラックス-長野市城山動物園/ 301
+/babies/2c544fab-ea6b-491d-8a8e-18aec852daf5/ /babies/おつゆ-ケープハイラックス-長野市城山動物園/ 301
 /babies/4b5f24b1-0ab2-43bf-a9c8-aaaed671baf8/ /babies/ジェマ-オカピ-よこはま動物園ズーラシア/ 301
 /babies/8c804f9b-2f07-4eeb-802f-5303cfc871a8/ /babies/アヌーシャ-ゾウ-姫路セントラルパーク/ 301
 /babies/575e484d-7c5c-49d8-8127-b9c796e251d5/ /babies/アメリカビーバー-日立市かみね動物園/ 301
@@ -62,14 +65,15 @@
 /babies/fb58dfa6-dab7-41ed-a8ff-4e83a9395876/ /babies/チンパンジー-福岡市動物園/ 301
 /babies/c5745990-406f-486b-804c-a254a10745e1/ /babies/イチハ-プーズー-埼玉県こども動物自然公園/ 301
 /babies/f26e8a79-53f3-480a-8853-b3b3a845e3ea/ /babies/カピバラ-日立市かみね動物園/ 301
+/babies/5d2f8a61-3c4e-4b7a-9e12-7f0c6a2d9b41/ /babies/レッサーパンダ-桐生が岡動物園/ 301
 /babies/2e0310c2-8e8b-437f-ada5-5ee80119447b/ /babies/レッサーパンダ-東山動植物園/ 301
 /babies/db40b9d8-5f07-4d23-9a70-d53787434107/ /babies/ケープハイラックス-京都市動物園/ 301
 /babies/83720367-8997-4084-86d3-ac0ae6bdce8d/ /babies/アメ-オオツノヒツジ-横浜市立金沢動物園/ 301
 /babies/901d6642-c76a-41b7-9faf-a6c6196d61b6/ /babies/ベラ-スーチョワンバーラル-横浜市立金沢動物園/ 301
-/babies/436d73ce-a913-43db-b6dd-b6192ede11c2/ /babies/モミジ-レモン-セト-リジョウ-チーター-広島市安佐動物公園/ 301
 /babies/f7368636-0ce1-43b3-8062-62b0a6c5dc6e/ /babies/きのこ-レッサーパンダ-羽村市動物公園/ 301
-/babies/9cb55dfd-f8e5-431d-aa23-5865e4b9302d/ /babies/カナタ-マレーバク-千葉市動物公園/ 301
+/babies/436d73ce-a913-43db-b6dd-b6192ede11c2/ /babies/モミジ-レモン-セト-リジョウ-チーター-広島市安佐動物公園/ 301
 /babies/56231433-22bb-41a7-9215-0db484dc93b0/ /babies/バンドウイルカ-アドベンチャーワールド/ 301
+/babies/9cb55dfd-f8e5-431d-aa23-5865e4b9302d/ /babies/カナタ-マレーバク-千葉市動物公園/ 301
 /babies/65408493-2fa3-4f62-8af4-4fbbef7d72f4/ /babies/砥黄-砥黒-ジャガー-愛媛県立とべ動物園/ 301
 /babies/95a98eb8-8c87-43e8-8668-cb88ba36af46/ /babies/ココハ-カリフォルニアアシカ-愛媛県立とべ動物園/ 301
 /babies/b95a814b-f6d8-469b-8310-99087e007d13/ /babies/エランド-アドベンチャーワールド/ 301
@@ -77,7 +81,7 @@
 /babies/a6cff7ca-ad54-44e0-a23b-fd63ef45f6f6/ /babies/カピバラ-神戸どうぶつ王国/ 301
 /babies/a4bfb4bd-2461-4c63-9849-3c14b9ba7afa/ /babies/アメリカバク-神戸どうぶつ王国/ 301
 /babies/51df2c08-e54e-4988-91ed-9ee317996726/ /babies/ヤクシカ-長野市城山動物園/ 301
-/babies/b1a0b43f-6172-4121-acb4-17db010bd8d1/ /babies/ペンギン-アドベンチャーワールド-b1a0b43f/ 301
+/babies/b1a0b43f-6172-4121-acb4-17db010bd8d1/ /babies/ペンギン-アドベンチャーワールド/ 301
 /babies/3cf77773-8488-487a-93b0-8b6db02496a8/ /babies/桃香-レッサーパンダ-熊本市動植物園/ 301
 /babies/8d1f7c70-a9d5-4f7f-b1fc-02db62984247/ /babies/アクシスジカ-東武動物公園/ 301
 /babies/40424ff7-cd32-4544-bc3d-67534c8c07be/ /babies/サン-コモレビ-ボノ-ハク-ナギ-マヌルネコ-神戸どうぶつ王国/ 301
@@ -97,9 +101,9 @@
 /babies/6c2406df-3ecd-4661-9097-ddba8e63e155/ /babies/サンタロウ-ニシゴリラ-京都市動物園/ 301
 /babies/38f0af63-e70d-4109-866c-a367c7a291bf/ /babies/シュウマ-マサイキリン-宮崎市フェニックス自然動物園/ 301
 /babies/0eb358b5-83e3-4499-ae7b-b8dc0bd39641/ /babies/まどらー-ヤクシマザル-沖縄こどもの国/ 301
-/babies/9cd8d8d6-3822-4753-b59c-6597349edd2c/ /babies/ベガ-ライオン-のんほいパーク-豊橋総合動植物公園/ 301
 /babies/1e547586-9d6d-4ab9-8142-0aa4a9b5b527/ /babies/ネム-ケープハイラックス-よこはま動物園ズーラシア/ 301
 /babies/7b0b98de-553c-4ef9-aef8-f7d8e76e515c/ /babies/アル-ライオン-のんほいパーク-豊橋総合動植物公園/ 301
+/babies/9cd8d8d6-3822-4753-b59c-6597349edd2c/ /babies/ベガ-ライオン-のんほいパーク-豊橋総合動植物公園/ 301
 /babies/d342a275-031f-45fc-bb75-72e25cd41a35/ /babies/レオ-ケープハイラックス-よこはま動物園ズーラシア/ 301
 /babies/5c68f504-7997-402b-bc56-13cdfb80ffe9/ /babies/デン-ライオン-のんほいパーク-豊橋総合動植物公園/ 301
 /babies/c0391a6c-1692-4994-b2ea-beea5f2e308d/ /babies/アオ-マルミミゾウ-広島市安佐動物公園/ 301
@@ -113,14 +117,14 @@
 /babies/76eaa554-457e-4666-9d12-aa2ffb7c4f58/ /babies/カズキ-チンパンジー-東山動植物園/ 301
 /babies/eccb5cde-ca64-4f78-9a70-64587569056f/ /babies/バンパク-ニホンザル-五月山動物園/ 301
 /babies/5eba8267-728c-4eb1-b272-3b8f7038838d/ /babies/コッペ-アメリカビーバー-高知県立のいち動物公園/ 301
-/babies/eb4e3940-86c6-4b5e-b7dd-c452f12ea73c/ /babies/びぜん-ミーアキャット-姫路市立動物園/ 301
 /babies/d96cede2-5013-4ad3-afbd-cae45e2ba0d0/ /babies/きさい-ミーアキャット-姫路市立動物園/ 301
+/babies/eb4e3940-86c6-4b5e-b7dd-c452f12ea73c/ /babies/びぜん-ミーアキャット-姫路市立動物園/ 301
 /babies/a3cf93fa-d711-4219-bdae-bea17a8e2304/ /babies/ひし-ミーアキャット-姫路市立動物園/ 301
 /babies/37b07233-e8f6-41ac-8df8-77655f1f9033/ /babies/さくら-ミーアキャット-姫路市立動物園/ 301
-/babies/92584fb8-a531-4397-a61b-977811ac987d/ /babies/ポー-ミーアキャット-高知県立のいち動物公園/ 301
 /babies/f2a6f1f7-3e1a-5a96-a5b5-7d7b9a4f3d11/ /babies/うみ-ホッキョクグマ-のんほいパーク-豊橋総合動植物公園/ 301
-/babies/c0a8a6a2-0e7f-53f0-8b0a-0b2e4be0a9e0/ /babies/そら-ホッキョクグマ-八木山動物公園フジサキの杜/ 301
 /babies/dd14b57b-de42-45ab-8b5e-d551a0ea66d0/ /babies/ナツ-ミーアキャット-高知県立のいち動物公園/ 301
+/babies/c0a8a6a2-0e7f-53f0-8b0a-0b2e4be0a9e0/ /babies/そら-ホッキョクグマ-八木山動物公園フジサキの杜/ 301
+/babies/92584fb8-a531-4397-a61b-977811ac987d/ /babies/ポー-ミーアキャット-高知県立のいち動物公園/ 301
 /babies/0cc22120-0717-4f6d-bec7-e49ffc5800d5/ /babies/パイ-ミーアキャット-高知県立のいち動物公園/ 301
 /babies/9b2f93f6-9c7d-5f7a-89b0-a2c278f7d4a1/ /babies/ライ-ホッキョクグマ-よこはま動物園ズーラシア/ 301
 /babies/d3956eed-bbf2-4a1c-b4b4-436465edd4ac/ /babies/コタ-ホワイトタイガー-東武動物公園/ 301
@@ -139,16 +143,16 @@
 /babies/b1e7d9c3-5a8f-5254-8c3e-09b5a9d1e5ab/ /babies/フタバ-アムールトラ-周南市徳山動物園/ 301
 /babies/17c2af51-9366-4d74-847c-78922b65d667/ /babies/ニライ-ジャガー-沖縄こどもの国/ 301
 /babies/6f06d73d-bc65-49be-878a-b3de91274ee6/ /babies/カナイ-ジャガー-沖縄こどもの国/ 301
+/babies/185bcdfe-125e-42f2-a090-c914ca7b65ce/ /babies/モネ-ライオン-愛媛県立とべ動物園/ 301
 /babies/33f510f8-19c1-40cd-bb40-458df35d6aa4/ /babies/アネ-ライオン-愛媛県立とべ動物園/ 301
 /babies/5859d3cd-b8b2-4774-be73-e9f2b8a4a277/ /babies/つくし-ライオン-愛媛県立とべ動物園/ 301
-/babies/185bcdfe-125e-42f2-a090-c914ca7b65ce/ /babies/モネ-ライオン-愛媛県立とべ動物園/ 301
 /babies/d431fc25-fd38-48c9-8699-c95da0d97c03/ /babies/アキ-アミメキリン-多摩動物公園/ 301
 /babies/bec60eba-3ec9-4ba6-b338-0e93c18e768d/ /babies/かんたくん-ライオン-アフリカンサファリ-九州自然動物公園/ 301
 /babies/c4944bf9-a081-46e0-a9f2-ec912ddb71de/ /babies/もなか-コアラ-東山動植物園/ 301
 /babies/4d5e6f7a-8b9c-5d0e-1f2a-3b4c5d6e7f00/ /babies/しずく-コツメカワウソ-周南市徳山動物園/ 301
+/babies/2b3c4d5e-6f7a-5b8c-9d0e-1f2a3b4c5d88/ /babies/みなも-コツメカワウソ-周南市徳山動物園/ 301
 /babies/1a2b3c4d-5e6f-5a7b-8c9d-0e1f2a3b4c77/ /babies/しぶき-コツメカワウソ-周南市徳山動物園/ 301
 /babies/3c4d5e6f-7a8b-58c9-0d1e-2a3b4c5d6e99/ /babies/なぎ-コツメカワウソ-周南市徳山動物園/ 301
-/babies/2b3c4d5e-6f7a-5b8c-9d0e-1f2a3b4c5d88/ /babies/みなも-コツメカワウソ-周南市徳山動物園/ 301
 /babies/ac436e03-d4dc-5a81-8c80-d61b63f7d356/ /babies/タオ-アジアゾウ-札幌市円山動物園/ 301
 /babies/94304b56-052b-4824-8b17-d5cc30980963/ /babies/ルイ-トラ-姫路セントラルパーク/ 301
 /babies/a1b2c3d4-5e6f-59a8-8b9c-0d1e2f3a4b55/ /babies/えみ-レッサーパンダ-静岡市立日本平動物園/ 301
@@ -164,13 +168,7 @@
 /babies/8053ad4d-7d00-4e7a-911e-a40ee8e4c2f9/ /babies/にリラ-トラ-岩手サファリパーク/ 301
 /babies/f4aba540-fba1-4aa1-b803-88f999b6e955/ /babies/すもも-キリン-福山市立動物園/ 301
 /babies/0bdac0d0-3c24-42d6-8a0c-b9a06e8ed8e8/ /babies/ゴロウマル-キリン-浜松市動物園/ 301
-/babies/bd890d0f-45d7-4960-b0ac-3543a423495e/ /babies/オグロプレーリードッグ-日立市かみね動物園/ 301
-/babies/5014d234-1f13-44ee-8955-bbdc82f2e507/ /babies/フラミンゴ-天王寺動物園/ 301
-/babies/b9e4f3d7-d41f-47b5-ac72-3b85a1a0e8e8/ /babies/フラミンゴ-宮崎市フェニックス自然動物園/ 301
-/babies/288996a2-48d6-42ea-bca1-13fbbd84b3de/ /babies/アメリカビーバー-姫路セントラルパーク/ 301
-/babies/7a2aa6e9-f687-44e4-a04c-50d28b882e09/ /babies/ワオキツネザル-須坂市動物園/ 301
-/babies/e6556d67-b408-4d5c-a73e-6cc6b8cc8b97/ /babies/カピバラ-長崎バイオパーク/ 301
-/babies/5fae6a94-504d-4940-9316-9f4268172b5f/ /babies/マレーバク-東武動物公園/ 301
+/babies/3d760685-55d6-4a39-8582-6aba8f6bb4ab/ /babies/アカカンガルー-宮崎市フェニックス自然動物園/ 301
 /babies/89d40080-786f-4663-9270-dad93b3e6fd6/ /babies/あかり-みのり-レッサーパンダ-鯖江市西山動物園/ 301
 /babies/5f86360c-38d9-4d1b-9b08-b289a76a02d4/ /babies/テナガザル-釧路市動物園/ 301
 /babies/86990627-41bb-4627-a821-15b7544454ad/ /babies/ペンギン-のんほいパーク-豊橋総合動植物公園/ 301
@@ -182,15 +180,21 @@
 /babies/92147d55-e3ac-4ddd-8feb-c1a97dc02228/ /babies/ペンギン-池田動物園/ 301
 /babies/e99bbd9b-df2b-4f29-9c53-449e478d67d0/ /babies/ニホンザル-日本モンキーセンター/ 301
 /babies/b27db32c-cd87-40ae-ac8e-d35bcbdcaae4/ /babies/ホワイトタイガー-東武動物公園/ 301
-/babies/50dbfed0-ede7-4683-a34c-d4fca032f5a5/ /babies/レッサーパンダ-桐生が岡動物園/ 301
+/babies/50dbfed0-ede7-4683-a34c-d4fca032f5a5/ /babies/レッサーパンダ-桐生が岡動物園-50dbfed0/ 301
 /babies/de3f2fad-909a-437c-bb2c-59993529c7d6/ /babies/エゾモモンガ-おびひろ動物園/ 301
 /babies/5aa9679f-b6b6-451a-907f-72d5e6675010/ /babies/マンドリル-東山動植物園/ 301
-/babies/3d760685-55d6-4a39-8582-6aba8f6bb4ab/ /babies/アカカンガルー-宮崎市フェニックス自然動物園/ 301
+/babies/e6556d67-b408-4d5c-a73e-6cc6b8cc8b97/ /babies/カピバラ-長崎バイオパーク/ 301
 /babies/4ae06752-b3b9-4525-ab25-2bc638871338/ /babies/アメリカビーバー-那須どうぶつ王国/ 301
 /babies/12453ffe-98cc-4ad6-82f7-7c1d394b6fe7/ /babies/エゾモモンガ-おびひろ動物園-12453ffe/ 301
 /babies/789c4c73-5c8e-4671-9c96-b496e3fb6af7/ /babies/シロテテナガザル-伊豆シャボテン動物公園/ 301
 /babies/822a9b05-ea1c-45f4-9232-ad5fee9314e7/ /babies/チンパンジー-天王寺動物園/ 301
 /babies/404a17d5-a45d-4f1d-88ad-7205618d22e5/ /babies/オオカンガルー-いしかわ動物園/ 301
+/babies/5014d234-1f13-44ee-8955-bbdc82f2e507/ /babies/フラミンゴ-天王寺動物園/ 301
+/babies/bd890d0f-45d7-4960-b0ac-3543a423495e/ /babies/オグロプレーリードッグ-日立市かみね動物園/ 301
+/babies/b9e4f3d7-d41f-47b5-ac72-3b85a1a0e8e8/ /babies/フラミンゴ-宮崎市フェニックス自然動物園/ 301
+/babies/288996a2-48d6-42ea-bca1-13fbbd84b3de/ /babies/アメリカビーバー-姫路セントラルパーク/ 301
+/babies/5fae6a94-504d-4940-9316-9f4268172b5f/ /babies/マレーバク-東武動物公園/ 301
+/babies/7a2aa6e9-f687-44e4-a04c-50d28b882e09/ /babies/ワオキツネザル-須坂市動物園/ 301
 # --- SSG:UUID-redirects:end ---
 
 # 静的ファイルが存在する場合は優先して配信（SSG生成ページ）
