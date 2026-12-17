@@ -4,7 +4,7 @@
 //   node scripts/extract/next-batch.mjs --commit-cursor … 直前に出したところまで読み終えたことを記録
 import fs from 'node:fs';
 import path from 'node:path';
-import { sb, DATA_DIR, topicKey } from './lib.mjs';
+import { sb, DATA_DIR, topicKey, readJsonl } from './lib.mjs';
 
 const MAX_GROUPS = 40;
 const CURSOR = path.join(DATA_DIR, 'cursor.json');
@@ -30,7 +30,10 @@ const events = await sb(
   `baby_events?select=id,title,url,source_kind,species,zoo_id,published_at,created_at,signal_birth,signal_name` +
   `&created_at=gt.${encodeURIComponent(cursor)}&order=created_at.asc&limit=1000`
 );
-const relevant = events.filter((e) => e.signal_birth || e.signal_name || TOPIC.test(e.title || ''));
+// 既に読んだ記事（過去の抽出結果に入っている event_id）は除く
+const done = new Set(fs.readdirSync(DATA_DIR).filter((f) => /^\d{4}-\d{2}-\d{2}\.jsonl$/.test(f))
+  .flatMap((f) => readJsonl(path.join(DATA_DIR, f))).flatMap((r) => r.event_ids || []));
+const relevant = events.filter((e) => !done.has(e.id) && (e.signal_birth || e.signal_name || TOPIC.test(e.title || '')));
 
 const groups = new Map();
 for (const e of relevant) {
@@ -38,12 +41,17 @@ for (const e of relevant) {
   if (!groups.has(k)) groups.set(k, []);
   groups.get(k).push(e);
 }
-const picked = [...groups.entries()].slice(0, MAX_GROUPS);
-const lastCreated = picked.length
-  ? picked.flatMap(([, es]) => es).reduce((m, e) => (e.created_at > m ? e.created_at : m), cursor)
-  : (events.at(-1)?.created_at || cursor);
-// 取り切れなかった分は次回へ。全部読めたなら、無関係な記事も含めた最後尾まで進める
-const nextCursor = groups.size > MAX_GROUPS ? lastCreated : (events.at(-1)?.created_at || cursor);
+const all = [...groups.entries()];
+const picked = all.slice(0, MAX_GROUPS);
+// 次回の開始位置：今回出せなかった話題の最初の記事の直前まで（それより後の、今回読んだ記事は done で除外される）
+let nextCursor;
+if (all.length > MAX_GROUPS) {
+  const firstLeft = all.slice(MAX_GROUPS).map(([, es]) => es[0].created_at).sort()[0];
+  const before = events.filter((e) => e.created_at < firstLeft).at(-1);
+  nextCursor = before ? before.created_at : cursor;
+} else {
+  nextCursor = events.at(-1)?.created_at || cursor;
+}
 fs.writeFileSync(PENDING, JSON.stringify({ last_created_at: nextCursor }));
 
 const zoos = await sb('zoos?select=id,name&limit=1000');
