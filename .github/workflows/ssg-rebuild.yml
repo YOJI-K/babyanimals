@@ -3,7 +3,8 @@ name: SSG Rebuild
 on:
   # 毎日 JST 06:00 (UTC 21:00) に自動実行
   schedule:
-    - cron: '0 21 * * *'
+    - cron: '0 21 * * *'   # JST 06:00
+    - cron: '0 9 * * *'    # JST 18:00（2026-12-17 追加：夕方の発表をその日のうちに出す）
   # 手動トリガー（GitHub Actions 画面から実行可能）
   workflow_dispatch:
 

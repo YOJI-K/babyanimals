@@ -1,0 +1,75 @@
+// 次に読む記事のまとまり（group）を出す。
+//   node scripts/extract/next-batch.mjs                 … 前回の続きから最大 MAX_GROUPS 件の話題を JSON で出力
+//   node scripts/extract/next-batch.mjs --since 2026-12-10T00:00:00Z  … 開始位置を指定
+//   node scripts/extract/next-batch.mjs --commit-cursor … 直前に出したところまで読み終えたことを記録
+import fs from 'node:fs';
+import path from 'node:path';
+import { sb, DATA_DIR, topicKey } from './lib.mjs';
+
+const MAX_GROUPS = 40;
+const CURSOR = path.join(DATA_DIR, 'cursor.json');
+const PENDING = path.join(DATA_DIR, '.pending-cursor.json');
+
+if (process.argv.includes('--commit-cursor')) {
+  if (!fs.existsSync(PENDING)) { console.error('保存する位置がありません（先に next-batch を実行）'); process.exit(1); }
+  fs.copyFileSync(PENDING, CURSOR);
+  fs.unlinkSync(PENDING);
+  console.log('位置を保存しました:', fs.readFileSync(CURSOR, 'utf-8'));
+  process.exit(0);
+}
+
+const argSince = process.argv.indexOf('--since');
+const cursor = argSince > 0 ? process.argv[argSince + 1]
+  : fs.existsSync(CURSOR) ? JSON.parse(fs.readFileSync(CURSOR, 'utf-8')).last_created_at
+  : new Date(Date.now() - 24 * 36e5).toISOString();
+
+// 誕生・命名・公開・移動・死亡に関係しそうな記事だけ（粗い入口。判断はAIが本文で行う）
+const TOPIC = /(誕生|出産|生まれ|赤ちゃん|ベビー|命名|名前|愛称|投票|公開|お披露目|来園|移動|転出|仲間入り|死亡|亡くな|死去|訃報)/;
+
+const events = await sb(
+  `baby_events?select=id,title,url,source_kind,species,zoo_id,published_at,created_at,signal_birth,signal_name` +
+  `&created_at=gt.${encodeURIComponent(cursor)}&order=created_at.asc&limit=1000`
+);
+const relevant = events.filter((e) => e.signal_birth || e.signal_name || TOPIC.test(e.title || ''));
+
+const groups = new Map();
+for (const e of relevant) {
+  const k = topicKey(e.title);
+  if (!groups.has(k)) groups.set(k, []);
+  groups.get(k).push(e);
+}
+const picked = [...groups.entries()].slice(0, MAX_GROUPS);
+const lastCreated = picked.length
+  ? picked.flatMap(([, es]) => es).reduce((m, e) => (e.created_at > m ? e.created_at : m), cursor)
+  : (events.at(-1)?.created_at || cursor);
+// 取り切れなかった分は次回へ。全部読めたなら、無関係な記事も含めた最後尾まで進める
+const nextCursor = groups.size > MAX_GROUPS ? lastCreated : (events.at(-1)?.created_at || cursor);
+fs.writeFileSync(PENDING, JSON.stringify({ last_created_at: nextCursor }));
+
+const zoos = await sb('zoos?select=id,name&limit=1000');
+const zooName = new Map(zoos.map((z) => [z.id, z.name]));
+const babies = await sb(
+  'babies?select=id,name,name_status,species,birthday,zoo_id,display_status&birthday=gte.2024-01-01&limit=1000'
+);
+
+const out = {
+  cursor_from: cursor,
+  cursor_next: nextCursor,
+  events_scanned: events.length,
+  groups_total: groups.size,
+  groups: picked.map(([k, es], i) => ({
+    group_id: `${nextCursor.slice(0, 16)}#${i + 1}`,
+    topic: k,
+    events: es.map((e) => ({
+      id: e.id, title: e.title, url: e.url, source_kind: e.source_kind,
+      species_guess: e.species, zoo_guess: e.zoo_id ? zooName.get(e.zoo_id) : null,
+      published_at: e.published_at, created_at: e.created_at,
+    })),
+  })),
+  babies: babies.map((b) => ({
+    id: b.id, name: b.name, species: b.species, birthday: b.birthday,
+    zoo: zooName.get(b.zoo_id) || null, status: b.display_status,
+  })),
+};
+console.log(JSON.stringify(out, null, 1));
+console.error(`記事 ${events.length}件を確認 → 関係しそうな話題 ${groups.size}件（今回 ${picked.length}件を出力）`);

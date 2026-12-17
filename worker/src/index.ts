@@ -1262,12 +1262,15 @@ async function runNameFillJob(env: Env) {
 
   try {
     // 1) 名前が NULL または '赤ちゃん%' の babies を取得
-    const unnamed: Array<{ id: string; name: string | null; species: string | null }> = await sbGet(
+    // 2026-12-17: 旧実装は1頭ごとに baby_links を問い合わせていた（1+N リクエスト）。未命名が50頭に達した 12/16 未明から
+    //   Workers Free の 50 subrequest 上限を超えて落ち、記録すら残らなくなっていた。リンク先の記事を埋め込みで1回に取る。
+    const unnamed: Array<{ id: string; name: string | null; species: string | null;
+      baby_links?: Array<{ baby_events: { title: string | null; signal_name: string | null; source_kind: string | null; species: string | null } | null }> }> = await sbGet(
       env,
       `/rest/v1/babies` +
-      `?select=id,name,species` +
+      `?select=id,name,species,baby_links(baby_events(title,signal_name,source_kind,species))` +
       `&or=(name.is.null,name.like.赤ちゃん*,name.like.*の赤,name.like.*の子,name.like.*ベビー,name.like.*動物園*,name.like.*水族館*)` +
-      `&order=id.asc` +
+      `&order=created_at.desc` +   // 新しい子ほど命名が近い。id順だと同じ50頭しか見なかった
       `&limit=${NAME_FILL_BATCH}`
     );
 
@@ -1280,14 +1283,8 @@ async function runNameFillJob(env: Env) {
     for (const baby of unnamed) {
       checked++;
 
-      // 2) この baby にリンクされた baby_events の title を取得
-      const links: Array<{ baby_events: { title: string | null; signal_name: string | null; source_kind: string | null; species: string | null } }> = await sbGet(
-        env,
-        `/rest/v1/baby_links` +
-        `?select=baby_events(title,signal_name,source_kind,species)` +
-        `&baby_id=eq.${baby.id}` +
-        `&limit=20`
-      );
+      // 2) この baby にリンクされた baby_events（1回目の問い合わせで埋め込み取得済み）
+      const links = (baby.baby_links || []).slice(0, 20);
 
       if (!Array.isArray(links) || links.length === 0) {
         skipped++;

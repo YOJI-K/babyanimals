@@ -4,8 +4,9 @@ name: News Fetch (GoogleNews)
 # ここで取得して Worker（/run?job=news_ingest）に渡す。解析・DB保存は Worker 側。
 on:
   schedule:
-    # 毎時50分（UTC）。Worker の resolve（毎時10分）より前に取り込んでおく
-    - cron: '50 * * * *'
+    # 15分ごとに起動（1回8本）。GitHub の定時実行は混雑時に飛ばされることがあり、
+    # 2026-12-16〜17 は毎時1回の設定で16時間に1回しか動かなかったため、回数を増やして取りこぼしを吸収する
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -30,3 +31,4 @@ jobs:
         env:
           WORKER_URL: ${{ secrets.WORKER_URL }}
           RUN_TOKEN: ${{ secrets.RUN_TOKEN }}
+          NEWS_LIMIT: '8'

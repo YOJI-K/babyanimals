@@ -1,0 +1,23 @@
+name: Health Check
+
+# 毎朝の健康診断（PROP-20261216-01 段階1-④）。異常があると失敗表示になり、GitHub から通知が届く。
+on:
+  schedule:
+    - cron: '20 22 * * *'   # JST 07:20（朝6時のビルドの後）
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 健康診断
+        run: node scripts/health-check.mjs
