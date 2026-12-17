@@ -32,9 +32,17 @@ SET editorial_note = editorial_note || ' アキは2024年11月8日に多摩動�
 WHERE id = 'd431fc25-fd38-48c9-8699-c95da0d97c03'
   AND editorial_note NOT LIKE '%Batu Secret Zoo%';
 
+-- 杏香：2026-12-09 に移動先の豊橋で死亡 → オーナー判断（12/16）で非公開。削除はせず display_status='hidden'
+--   SSG（2dfd516）が hidden を除外 → ページは孤児掃除で消え、旧URLは /babies/ へ301
+ALTER TABLE babies DROP CONSTRAINT babies_display_status_check;
+ALTER TABLE babies ADD CONSTRAINT babies_display_status_check
+  CHECK (display_status = ANY (ARRAY['public'::text, 'pre'::text, 'hidden'::text]));
+UPDATE babies SET display_status = 'hidden'
+WHERE id = '44c42549-8c0b-4b68-b614-ce6a336fdd42';
+
 COMMIT;
 
 -- 確認
-SELECT b.name, b.species, z.name AS zoo, right(b.editorial_note, 60) AS note_tail
+SELECT b.name, b.species, z.name AS zoo, b.display_status, right(b.editorial_note, 60) AS note_tail
 FROM babies b JOIN zoos z ON z.id = b.zoo_id
-WHERE b.id IN ('f2a6f1f7-3e1a-5a96-a5b5-7d7b9a4f3d11','b1e7d9c3-5a8f-5254-8c3e-09b5a9d1e5ab','d431fc25-fd38-48c9-8699-c95da0d97c03');
+WHERE b.id IN ('f2a6f1f7-3e1a-5a96-a5b5-7d7b9a4f3d11','b1e7d9c3-5a8f-5254-8c3e-09b5a9d1e5ab','d431fc25-fd38-48c9-8699-c95da0d97c03','44c42549-8c0b-4b68-b614-ce6a336fdd42');

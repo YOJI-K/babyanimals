@@ -28,7 +28,7 @@ const missed = valid.filter((r) => r.kind === 'birth' && !r.aquarium).filter((r)
   if (r.match_baby_id) return false;
   if (r.event_ids?.some((id) => byEvent.has(id))) return false;
   const z = val(r, 'zoo'), s = val(r, 'species');
-  return !babies.some((b) => zooMatch(zooName.get(b.zoo_id), z) && spMatch(b.species, s) && (b.birthday || '') >= '2025-06-01');
+  return !babies.some((b) => zooMatch(zooName.get(b.zoo_id), z) && spMatch(b.species, s) && (!b.birthday || b.birthday >= '2025-06-01'));
 });
 
 // B. 今の仕組みが記事から子を作った／紐付けたが、AIは「誕生ではない」と判断（誤登録の疑い）

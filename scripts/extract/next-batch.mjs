@@ -57,7 +57,7 @@ fs.writeFileSync(PENDING, JSON.stringify({ last_created_at: nextCursor }));
 const zoos = await sb('zoos?select=id,name&limit=1000');
 const zooName = new Map(zoos.map((z) => [z.id, z.name]));
 const babies = await sb(
-  'babies?select=id,name,name_status,species,birthday,zoo_id,display_status&birthday=gte.2024-01-01&limit=1000'
+  'babies?select=id,name,name_status,species,birthday,zoo_id,display_status&or=(birthday.gte.2024-01-01,birthday.is.null)&limit=1000'
 );
 
 const out = {
