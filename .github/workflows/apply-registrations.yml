@@ -1,0 +1,57 @@
+name: Apply Registrations
+
+# 日次調査（PROP-20261218-01）で Claude が置いた登録ファイルを本番DBに反映し、サイトを再生成する。
+# push 起動は定時実行と違って遅れない。登録ファイルのコミットには [skip ci] を付けないこと
+# （付けると GitHub がこの処理ごと飛ばす）。
+on:
+  push:
+    branches: [main]
+    paths: ['data/registrations/**.json']
+  workflow_dispatch:
+    inputs:
+      file:
+        description: '反映するファイル（例: data/registrations/2026-12-18.json）'
+        required: true
+
+concurrency:
+  group: apply-registrations
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 対象ファイルを決める
+        id: files
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "list=${{ github.event.inputs.file }}" >> "$GITHUB_OUTPUT"
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then BEFORE="HEAD~1"; fi
+            LIST=$(git diff --name-only --diff-filter=AM "$BEFORE" "${{ github.sha }}" -- 'data/registrations/*.json' | tr '\n' ' ')
+            echo "list=$LIST" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: DBに反映
+        if: steps.files.outputs.list != ''
+        run: node scripts/apply-registrations.mjs ${{ steps.files.outputs.list }}
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+      - name: サイトを再生成（SSG Rebuild を起動）
+        if: steps.files.outputs.list != ''
+        run: gh workflow run ssg-rebuild.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

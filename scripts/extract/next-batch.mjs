@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { sb, DATA_DIR, topicKey, readJsonl } from './lib.mjs';
 
-const MAX_GROUPS = 40;
+const MAX_GROUPS = Number(process.env.MAX_GROUPS || 40);
 const CURSOR = path.join(DATA_DIR, 'cursor.json');
 const PENDING = path.join(DATA_DIR, '.pending-cursor.json');
 
@@ -75,9 +75,10 @@ const out = {
     })),
   })),
   babies: babies.map((b) => ({
-    id: b.id, name: b.name, species: b.species, birthday: b.birthday,
-    zoo: zooName.get(b.zoo_id) || null, status: b.display_status,
+    id: b.id, name: b.name, name_status: b.name_status, species: b.species, birthday: b.birthday,
+    zoo: zooName.get(b.zoo_id) || null, zoo_id: b.zoo_id, status: b.display_status,
   })),
+  zoos: zoos.map((z) => ({ id: z.id, name: z.name })),
 };
 console.log(JSON.stringify(out, null, 1));
 console.error(`記事 ${events.length}件を確認 → 関係しそうな話題 ${groups.size}件（今回 ${picked.length}件を出力）`);

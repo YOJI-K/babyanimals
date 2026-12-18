@@ -1,0 +1,91 @@
+# 日次調査 手順書（PROP-20261218-01）
+
+予約タスク（Claude）が **毎日1回（17:41 JST）** 実行する「赤ちゃん情報の調査と登録」の正本。
+2026-12-18 から、赤ちゃんの登録・名前・公開日・移動・死亡の反映は、自動処理ではなくこの調査で行う。
+
+- 記事集め（公式サイト巡回・YouTube・RSS・Google News）は Worker と GitHub Actions が続ける。ここで読む素材になる。
+- 本番DBへの書き込みは **登録ファイルを置くだけ**。反映は GitHub Actions（apply-registrations.yml）が行い、
+  そのあとサイトの再生成まで自動で走る。Claude は書き込み用の鍵に触れない。
+
+## 0. 大原則
+1. **公式発表がない情報は登録しない。** 公式＝園・自治体・運営会社のサイト、園の公式X/YouTube/Instagram。
+   テレビ局・新聞・ファンのブログや動画は「手がかり」にはするが、登録の根拠（evidence_url）にはしない。
+2. **一度「誤り」と判断した話題は二度と拾わない。** `data/research/rejections.jsonl` に必ず記録し、毎回まずこれを読む。
+3. **迷ったら登録しない。** 報告に「保留」として書き、オーナー判断に回す。
+4. 写真は **園の公式投稿の埋め込み（X/YouTube/Instagram のURL）だけ**。第三者の画像・動物園サイトの画像の直リンクは使わない。
+5. Xは閲覧しない（2026-12-17 に運営アカウントが凍結。原因は連続閲覧と推定）。公式X投稿のURLは、園サイトや検索結果に載っているものだけ使う。
+
+## 1. 手順
+1. `git pull` してから `cat data/research/rejections.jsonl` を読む。
+2. 素材を集める：`MAX_GROUPS=80 node scripts/extract/next-batch.mjs > /tmp/batch.json`
+   - 前回の続きからの記事（話題ごとにまとめ済み）、DBの赤ちゃん一覧（2024年以降生まれ＋誕生日なし）、動物園一覧（id付き）が出る。
+3. 見回り（記事集めが拾えない所を自分で見る）：
+   - 東京都の報道発表（上野・多摩・井の頭・葛西）：WebSearch「site:metro.tokyo.lg.jp 動物公園 生まれました」「…命名」など、直近2週間分。
+     ※ 2026-12-18 時点で、多摩のオオカミ3頭・ゴールデンターキン・チンパンジー「ハヤテ」が丸ごと未登録だった。ここは自動では拾えていない。
+   - WebSearch「動物園 赤ちゃん 誕生」「動物園 赤ちゃん 名前 決定」「動物園 赤ちゃん 公開」を、直近1週間に絞る気持ちで1回ずつ。
+   - 手順2の batch で「命名投票中」「公開予定」になっている子（naming_deadline・public_date が近いもの）の結果発表。
+4. 話題ごとに判断する（`docs/extraction/GUIDE.md` の「2. 読み方」の注意をすべて守る。特に：タイトルだけで誕生にしない／
+   「誕生日」「◯年ぶり」「まとめ記事」は過去の話の再浮上を疑う／誕生日なしの既存の子とも照合する）。
+   - 新しい誕生・命名・公開・移動・死亡で、**公式発表を開いて事実を確認できたもの**だけを登録候補にする。
+   - 誤りだった話題は rejections.jsonl に1行追記（形式は下の「4」）。
+5. 登録ファイルを作る：`data/registrations/YYYY-MM-DD.json`（形式は下の「3」）。
+   - その日に登録がなければファイルは作らない。
+   - 検証：`node scripts/apply-registrations.mjs --dry-run data/registrations/YYYY-MM-DD.json` がエラーなしで通ること。
+6. 報告を書く：`data/research/YYYY-MM-DD.md`（登録がない日も必ず書く。健康診断が毎日これを確認する）。
+   - 登録したもの（園・種・名前・何をしたか・根拠URL）／保留にしたもの（理由）／誤りとして記録したもの、を短く。
+7. コミットとプッシュ：
+   - `git add data/research data/registrations data/extractions/cursor.json && node scripts/extract/next-batch.mjs --commit-cursor`
+   - コミットメッセージは `research: YYYY-MM-DD 日次調査（登録N件）`。**登録ファイルがあるときは [skip ci] を付けない**
+     （付けると GitHub が反映処理ごと飛ばす）。登録がない日は `[skip ci]` を付ける。
+   - `git push origin HEAD:main`
+8. 登録ファイルを push した場合、約3分後に `gh api repos/YOJI-K/babyanimals/actions/workflows/apply-registrations.yml/runs?per_page=1`
+   で結果を見る。失敗していたらログを読んで登録ファイルを直し、再度 push する。
+9. 最後に、報告の要約をオーナーに送る（登録した子の名前・園、保留の件、失敗があればその旨）。
+
+## 2. 登録してよいこと
+| やること | 条件 |
+|---|---|
+| 新しい赤ちゃんの追加（insert_baby） | 公式発表で「園・種・誕生日（少なくとも年月）」を確認できた。DBに同じ園・同じ種・近い誕生日の子がいない（誕生日なしの子も含めて確認） |
+| 名前の確定（update_baby: name, name_status=confirmed） | 公式発表で名前が決まったと確認できた |
+| 公開日（public_date）・名前募集（naming_url, naming_deadline） | 公式発表で確認できた |
+| 移動（zoo_id の変更＋紹介文の書き直し） | 公式発表で移動が確認でき、移動先の園がDBにある。ない場合は紹介文に「◯◯へ移動」と書くだけ |
+| 死亡 | **登録しない。** 報告に書いてオーナー判断（追悼ページにするか非公開にするかは毎回オーナーが決める） |
+| 写真（thumbnail_url） | 園の公式X/YouTube/Instagram の投稿URLで、その子が写っていると本文で確認できたもの |
+
+紹介文（editorial_note）の書き方：公式発表の事実だけを、自分の言葉で、2〜4文。どこで・いつ・何が生まれたか、
+両親、珍しさ（◯年ぶり、国内唯一など発表に書いてあるもの）、公開・名前の状況。推測・誇張・発表にない形容は書かない。
+双子・三つ子は1件にまとめ、名前は「A・B」のようにつなぐ（既存のやり方）。名前が未定なら name は null、name_status は provisional。
+
+## 3. 登録ファイルの形式
+```json
+{
+  "date": "2026-12-18",
+  "operations": [
+    {
+      "op": "insert_baby",
+      "id": "新しいUUID（uuidgen などで作る。同じ子を二度登録しないよう、作ったら変えない）",
+      "baby": {
+        "name": null, "name_status": "provisional", "species": "タイリクオオカミ", "birthday": "2026-04-26",
+        "zoo_id": "動物園のUUID", "display_status": "public", "editorial_note": "紹介文"
+      },
+      "evidence_url": "公式発表のURL",
+      "reason": "一言（なぜ登録するか）"
+    },
+    {
+      "op": "update_baby",
+      "id": "既存の赤ちゃんのUUID",
+      "set": { "name": "サザンカ", "name_status": "confirmed" },
+      "evidence_url": "公式発表のURL",
+      "reason": "命名式で決定"
+    }
+  ]
+}
+```
+書ける列：name, species, birthday, zoo_id, thumbnail_url, display_status(public/pre/hidden), name_status(confirmed/provisional),
+public_date, naming_url, naming_deadline, editorial_note, family。日付はすべて YYYY-MM-DD。
+
+## 4. 却下リスト（data/research/rejections.jsonl）
+誤りと判断した話題を1行1件で残す。次回以降、同じ話題は読まずに飛ばす。
+```json
+{"date":"2026-12-18","zoo":"神戸市立王子動物園","species":"コアラ","topic":"記事タイトルの要約","reason":"2024年生まれの子の話題の再浮上","url":"記事URL"}
+```

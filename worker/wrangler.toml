@@ -9,10 +9,12 @@ SUPABASE_URL = "https://hvhpfrksyytthupboaeo.supabase.co"  # ← あなたのURL
 [triggers]
 crons = [
   "0 * * * *",    # runNewsJob              — RSS/YouTube/GoogleNews → baby_events + news_items（毎時）
-  "5 * * * *",    # runSiteNewsJob          — 公式サイト一覧 → 記事抽出 → baby_events（毎時）
+  "5 * * * *"     # runSiteNewsJob          — 公式サイト一覧 → 記事抽出 → baby_events（毎時）
   # "30 18 * * *", # runZoosJob — 2026-12-15 停止：Wikipediaの園名を毎日upsertするだけで効果がなく、重複zoo行の発生源にもなるため
-  "10 * * * *",   # resolveBabyEntitiesJob  — イベント → babies 確定/更新（毎時）
-  "25 * * * *"    # runNameFillJob          — 名前未判明の babies を baby_events から補完（毎時）
+  # 2026-12-18 PROP-20261218-01 で停止：赤ちゃんの登録・名前の確定は日次調査（Claude＋公式発表の裏取り）が行う。
+  #   自動登録は誤登録の主な発生源だったため。記事集め（上の2本）は日次調査の素材として残す。
+  # "10 * * * *",  # resolveBabyEntitiesJob  — イベント → babies 確定/更新（※X自動投稿の相乗りもここ）
+  # "25 * * * *"   # runNameFillJob          — 名前未判明の babies を baby_events から補完
   # "40 * * * *"  # runSocialJob — X APIキー設定後に有効化（Free上限5cron超過のため一時停止）
 ]
 
