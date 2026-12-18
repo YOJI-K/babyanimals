@@ -39,7 +39,8 @@ async function rest(method, p, body, extra = {}) {
   const key = KEY || ANON;
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${p}`, {
     method,
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...extra },
+    // 新形式の鍵（sb_secret_...）は apikey ヘッダーだけで送る。旧形式（JWT）は Authorization にも入れる
+    headers: { apikey: key, ...(key.startsWith('sb_') ? {} : { Authorization: `Bearer ${key}` }), 'Content-Type': 'application/json', ...extra },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await r.text();
