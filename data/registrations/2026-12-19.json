@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-19",
+  "operations": [
+    {
+      "op": "insert_baby",
+      "id": "62d17d0f-7980-4788-92d5-a418818dc041",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "タイリクオオカミ",
+        "birthday": "2026-04-26",
+        "zoo_id": "e8aee1b0-6d9f-4ef7-ae49-be96a49a326a",
+        "display_status": "public",
+        "editorial_note": "多摩動物公園で2026年4月26日、タイリクオオカミ（亜種ヨーロッパオオカミ）の赤ちゃん3頭が生まれました。母はスイス・ベルン動物園生まれのスイ、父はドイツ生まれのカヨランです。誕生時点では性別は未確認で、母子の体調が安定してから公開される予定と発表されました。"
+      },
+      "evidence_url": "https://www.metro.tokyo.lg.jp/information/press/2026/04/2026042810",
+      "reason": "東京都報道発表で誕生を確認（12/18分の登録ファイルが未コミットだったため再登録）"
+    },
+    {
+      "op": "insert_baby",
+      "id": "d656f6d9-51b1-4441-a9b1-1d98705b76d3",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "ゴールデンターキン",
+        "birthday": "2026-06-11",
+        "zoo_id": "e8aee1b0-6d9f-4ef7-ae49-be96a49a326a",
+        "display_status": "public",
+        "editorial_note": "多摩動物公園で2026年6月11日、ゴールデンターキンのオスの赤ちゃんが生まれました。母ナズナ、父ハマはどちらも多摩動物公園生まれです。公開日は決まり次第、園から知らされる予定です。"
+      },
+      "evidence_url": "https://www.metro.tokyo.lg.jp/information/press/2026/06/2026061806",
+      "reason": "東京都報道発表で誕生を確認（12/18分の再登録）"
+    },
+    {
+      "op": "insert_baby",
+      "id": "cc0aff68-35d0-49fa-b1eb-b309dea8e0fa",
+      "baby": {
+        "name": "ハヤテ",
+        "name_status": "confirmed",
+        "species": "チンパンジー",
+        "birthday": "2025-09-30",
+        "zoo_id": "e8aee1b0-6d9f-4ef7-ae49-be96a49a326a",
+        "display_status": "public",
+        "editorial_note": "多摩動物公園で2025年9月30日、チンパンジーのオス「ハヤテ」が生まれました。母サクラにとっては初めての出産で、父フブキの名前が持つ風のイメージから名付けられました。発表時点では、親子で群れに入るための訓練が進められていました。"
+      },
+      "evidence_url": "https://www.metro.tokyo.lg.jp/information/press/2025/10/2025101502",
+      "reason": "東京都報道発表で誕生・名前を確認（12/18分の再登録）"
+    },
+    {
+      "op": "update_baby",
+      "id": "2e0310c2-8e8b-437f-ada5-5ee80119447b",
+      "set": {
+        "public_date": "2026-10-17",
+        "naming_url": "https://www.city.nagoya.jp/houdou/3003942/3003950/3006444.html",
+        "naming_deadline": "2026-12-20"
+      },
+      "evidence_url": "https://www.city.nagoya.jp/houdou/3003942/3003950/3006444.html",
+      "reason": "名古屋市報道発表：10/17公開開始、愛称投票は12/20まで"
+    }
+  ]
+}
