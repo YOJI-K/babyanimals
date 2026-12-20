@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-20",
+  "operations": [
+    {
+      "op": "update_baby",
+      "id": "bb124131-e8ad-4640-aefc-5994eec40167",
+      "set": {
+        "public_date": "2026-10-17"
+      },
+      "evidence_url": "https://www.city.nagoya.jp/houdou/3003942/3003949/3006038.html",
+      "reason": "名古屋市報道発表「コビトカバの仔を公開します」：令和8年10月17日から公開"
+    }
+  ]
+}
