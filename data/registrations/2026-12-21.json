@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-21",
+  "operations": [
+    {
+      "op": "update_baby",
+      "id": "bb124131-e8ad-4640-aefc-5994eec40167",
+      "set": {
+        "name": "にくまる",
+        "name_status": "confirmed",
+        "naming_url": null,
+        "naming_deadline": null,
+        "editorial_note": "東山動植物園で2026年8月11日、コビトカバのオスの赤ちゃんが生まれました。母はコユリ、父はミライです。来園者による愛称投票（候補：にくまる・こむぎ・とく）の結果、12月20日の命名式で「にくまる」と名付けられました。"
+      },
+      "evidence_url": "https://www.higashiyama.city.nagoya.jp/news/2026/12/post-1598.html",
+      "reason": "東山動植物園公式サイトで命名式の結果（にくまる）を確認。投票は終了したので募集リンクを外す"
+    },
+    {
+      "op": "insert_baby",
+      "id": "44b83a33-e800-45a5-bf44-b27269c2ff4c",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "ジェフロイクモザル",
+        "birthday": "2026-04-30",
+        "zoo_id": "54473d9f-988f-48f8-a7ed-2c4070ea5977",
+        "display_status": "public",
+        "public_date": "2026-05-01",
+        "editorial_note": "東武動物公園で2026年4月30日の早朝、ジェフロイクモザルの赤ちゃん1頭が生まれました。母は28歳のウエノで、同園でのジェフロイクモザルの出産は約5年ぶりです。5月1日からモンキーワールドの展示場で、母親に抱っこされた姿の公開が予定されました。"
+      },
+      "evidence_url": "https://www.tobuzoo.com/fs/5/8/2/0/3/_/_________________WEB__.pdf",
+      "reason": "東武動物公園公式サイトのニュースリリース（2026-05-01）で誕生を確認。DBに同園のクモザルなし"
+    },
+    {
+      "op": "update_baby",
+      "id": "8d1f7c70-a9d5-4f7f-b1fc-02db62984247",
+      "set": { "birthday": "2026-05-16", "public_date": "2026-05-16" },
+      "evidence_url": "https://www.tobuzoo.com/fs/5/9/2/6/6/_/______________HP__.pdf",
+      "reason": "公式リリースの出生日は5月16日（DBの5月18日はリリース日）。公開は5月16日から"
+    }
+  ]
+}
