@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-23",
+  "operations": [
+    {
+      "op": "insert_baby",
+      "id": "a6ecb07e-83e2-4f9e-985d-e3c4d8f35622",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "コツメカワウソ",
+        "birthday": "2026-10-18",
+        "zoo_id": "54473d9f-988f-48f8-a7ed-2c4070ea5977",
+        "display_status": "public",
+        "public_date": "2026-12-26",
+        "editorial_note": "東武動物公園で2026年10月18日、コツメカワウソの赤ちゃん3頭（オス1頭・メス2頭）が生まれました。母親は「ホオバ」、父親は「ココロ」で、同園でコツメカワウソが繁殖したのは今回が初めてです。12月26日から2027年1月15日まで小獣舎の室内展示場で公開される予定で、1月11日には名前の発表会が予定されています。"
+      },
+      "evidence_url": "https://www.tobuzoo.com/news/13932.html",
+      "reason": "運営会社（東武レジャー企画）の12/22付プレスリリース（園サイトのニュース13932と同じ発表、本文は https://www.zaikei.co.jp/releases/3780330/ で確認）。誕生日・性別・両親・展示期間を確認。DBに同園のコツメカワウソなし"
+    }
+  ]
+}
