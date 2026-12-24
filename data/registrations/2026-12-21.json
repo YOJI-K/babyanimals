@@ -33,7 +33,10 @@
     {
       "op": "update_baby",
       "id": "8d1f7c70-a9d5-4f7f-b1fc-02db62984247",
-      "set": { "birthday": "2026-05-16", "public_date": "2026-05-16" },
+      "set": {
+        "birthday": "2026-05-16",
+        "public_date": "2026-05-16"
+      },
       "evidence_url": "https://www.tobuzoo.com/fs/5/9/2/6/6/_/______________HP__.pdf",
       "reason": "公式リリースの出生日は5月16日（DBの5月18日はリリース日）。公開は5月16日から"
     }
