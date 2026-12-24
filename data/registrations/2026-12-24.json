@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-24",
+  "operations": [
+    {
+      "op": "update_baby",
+      "id": "62d17d0f-7980-4788-92d5-a418818dc041",
+      "set": {
+        "thumbnail_url": "https://www.youtube.com/watch?v=z4Ab06Z9XAk"
+      },
+      "evidence_url": "https://www.youtube.com/watch?v=z4Ab06Z9XAk",
+      "reason": "東京ズーネット公式YouTube「2026年4月26日、タイリクオオカミが生まれました：多摩動物公園」。この子の誕生の動画なので埋め込みに使う"
+    },
+    {
+      "op": "insert_baby",
+      "id": "80d442f6-31da-4bb5-8129-0bb389c7abe7",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "アムールトラ",
+        "birthday": "2025-07-15",
+        "zoo_id": "80c03a47-f9db-4e72-8ccc-2230abf4e407",
+        "display_status": "public",
+        "public_date": "2025-12-26",
+        "editorial_note": "アドベンチャーワールドで2025年7月15日、アムールトラの赤ちゃんが生まれ、オス2頭・メス1頭の3頭が育っています。母はソウル大公園生まれのメス、父はドイツのハーゲンベック動物園生まれのオスです。生後5か月を迎えた2025年12月26日から、金・土・日・祝日限定でサファリワールドのトラエリアにて親子での公開が始まりました。"
+      },
+      "evidence_url": "https://resemom.jp/release/prtimes/20251225/167203.html",
+      "reason": "運営会社（アワーズ）のプレスリリース本文で出生日・頭数・公開日を確認。DBに同園のアムールトラなし"
+    },
+    {
+      "op": "insert_baby",
+      "id": "8431a1cd-b9b5-4dcd-b05d-bdec6245cb18",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "オウサマペンギン",
+        "birthday": "2026-07-17",
+        "zoo_id": "80c03a47-f9db-4e72-8ccc-2230abf4e407",
+        "display_status": "public",
+        "public_date": "2026-09-25",
+        "thumbnail_url": "https://www.youtube.com/shorts/3ke-m4lww1A",
+        "editorial_note": "アドベンチャーワールドで2026年7月17日と8月4日に、オウサマペンギンの赤ちゃんが1羽ずつ誕生しました。両親はいずれも同園生まれです。茶色い綿羽に包まれた2羽は、9月25日から海獣館2階で一般公開されています。性別は孵化から約1年後に調べる予定です。"
+      },
+      "evidence_url": "https://www.zaikei.co.jp/releases/3628551/",
+      "reason": "運営会社のプレスリリース（2026-09-24）で孵化日2羽・公開日を確認。写真は同園公式YouTubeの2羽の動画。DBの同園「ペンギン」(5/29生)とは誕生日が違う"
+    },
+    {
+      "op": "insert_baby",
+      "id": "49f23236-4716-4426-8427-1faa597621e5",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "キボシイワハイラックス",
+        "birthday": "2026-10-01",
+        "zoo_id": "1d7f631e-8f1d-4324-830a-14f791b27344",
+        "display_status": "public",
+        "editorial_note": "埼玉県こども動物自然公園で2026年10月1日、キボシイワハイラックスの赤ちゃんが1頭生まれました。キリンテラス前の展示場で、親といっしょに過ごす姿を見ることができます。"
+      },
+      "evidence_url": "https://www.parks.or.jp/sczoo/news_special/detail/009438.html",
+      "reason": "園公式ニュース（2026-12-01掲載）で誕生日を確認。DBに同園のハイラックスなし"
+    }
+  ]
+}
