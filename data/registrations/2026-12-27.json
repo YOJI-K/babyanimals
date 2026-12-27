@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-27",
+  "operations": [
+    {
+      "op": "update_baby",
+      "id": "4bc8dcd3-afaf-4102-b4b4-36ed30928c07",
+      "set": {
+        "name": "ぴょん",
+        "name_status": "confirmed",
+        "editorial_note": "アドベンチャーワールドで2026年10月28日、キタイワトビペンギンのメスのひなが生まれました。園によると世界で初めて人工授精によって誕生したキタイワトビペンギンです。12月14日から海獣館2階で一般公開されており、12月13日から21日までの名前募集を経て、12月26日に名前が「ぴょん」に決まりました。両足をそろえて元気に跳ねる姿が名前の由来です。"
+      },
+      "evidence_url": "https://www.aws-s.com/topics/detail?id=top4840",
+      "reason": "公式トピックス（top4840・12/26）で名前「ぴょん」の決定を確認"
+    },
+    {
+      "op": "insert_baby",
+      "id": "c99fe77e-6066-4a4b-be6d-c67ba29b6111",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "エランド",
+        "birthday": "2026-12-24",
+        "zoo_id": "80c03a47-f9db-4e72-8ccc-2230abf4e407",
+        "display_status": "public",
+        "editorial_note": "アドベンチャーワールドで2026年12月24日、エランドのオスの赤ちゃん1頭が生まれました。父は2015年に九州自然動物公園で、母は2013年に同園で生まれた個体で、母にとっては3度目の出産です。現在はバックヤードで過ごしており、公開の時期は決まり次第お知らせされる予定です。"
+      },
+      "evidence_url": "https://www.aws-s.com/topics/detail?id=top4839",
+      "reason": "公式トピックス（top4839・12/25）で12/24のオス1頭誕生を確認。DBの同園エランド（b95a814b、2026-06-11生）とは別個体"
+    }
+  ]
+}
