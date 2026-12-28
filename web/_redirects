@@ -4,6 +4,7 @@
 
 # --- SSG:special-redirects:start ---
 /specials/kobitokaba/ /species/コビトカバ/ 301
+/specials/spring-2026/ /specials/spring/ 301
 # --- SSG:special-redirects:end ---
 
 # --- SSG:old-slug-redirects:start ---
