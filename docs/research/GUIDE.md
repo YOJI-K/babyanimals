@@ -31,10 +31,13 @@
 5. 登録ファイルを作る：`data/registrations/YYYY-MM-DD.json`（形式は下の「3」）。
    - その日に登録がなければファイルは作らない。
    - 検証：`node scripts/apply-registrations.mjs --dry-run data/registrations/YYYY-MM-DD.json` がエラーなしで通ること。
+   - **これからの予定**：命名式・名前発表・公開開始・期間限定公開の日程を公式発表で確認したら `data/upcoming-events.json` に足す
+     （date, 期間なら end_date, 時刻が分かれば time, title, zoo_name, baby_id, note, source_url）。トップと春の特集に出る。
+     延期・中止・日程変更が分かったら直す。終わった予定はビルド時に自動で消えるので、消し忘れは気にしなくてよい。
 6. 報告を書く：`data/research/YYYY-MM-DD.md`（登録がない日も必ず書く。健康診断が毎日これを確認する）。
    - 登録したもの（園・種・名前・何をしたか・根拠URL）／保留にしたもの（理由）／誤りとして記録したもの、を短く。
 7. コミットとプッシュ：
-   - `git add data/research data/registrations data/extractions/cursor.json && node scripts/extract/next-batch.mjs --commit-cursor`
+   - `git add data/research data/registrations data/upcoming-events.json data/extractions/cursor.json && node scripts/extract/next-batch.mjs --commit-cursor`
    - コミットメッセージは `research: YYYY-MM-DD 日次調査（登録N件）`。**登録ファイルがあるときは [skip ci] を付けない**
      （付けると GitHub が反映処理ごと飛ばす）。登録がない日は `[skip ci]` を付ける。
    - `git push origin HEAD:main`

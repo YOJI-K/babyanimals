@@ -2642,7 +2642,7 @@ function areaQuickNav() {
 
 function seasonCrossNav(current) {
   const all = [
-    { key: 'spring', href: '/specials/spring-2026/', label: '\u{1F338} 2026年春の赤ちゃん特集' },
+    { key: 'spring', href: '/specials/spring/', label: `\u{1F338} ${SPRING_YEAR}年春の赤ちゃん特集` },
     { key: 'summer', href: '/specials/summer-2026/', label: '☀️ 2026年夏の赤ちゃん特集' },
     { key: 'holiday', href: '/specials/july-holiday-2026/', label: '\u{1F3D6}\u{FE0F} 7月の3連休に会える赤ちゃん' },
     { key: 'rush', href: '/specials/baby-rush-2026/', label: '\u{1F389} 2026年ベビーラッシュ全記録' },
@@ -2753,7 +2753,7 @@ function kantoBabyAnimalsSpecialHtml(babies, slugMap) {
       const cards = bs.map(b => zooBabyCardHtml(b, slugMap)).join('');
       return `<div style="margin:0 0 1.6rem;">
         <h3 style="font-size:1.08rem;margin:0 0 .2rem;">${head} <span style="color:#888;font-size:.8rem;font-weight:normal;">${esc(pref)}・${bs.length}頭</span></h3>
-        ${infoBox}
+        ${infoBox}${zooTicketLine(zname)}
         <div class="baby-grid">${cards}</div>
       </div>`;
     }).join('');
@@ -2871,7 +2871,7 @@ function kansaiBabyAnimalsSpecialHtml(babies, slugMap) {
       const cards = bs.map(b => zooBabyCardHtml(b, slugMap)).join('');
       return `<div style="margin:0 0 1.6rem;">
         <h3 style="font-size:1.08rem;margin:0 0 .2rem;">${head} <span style="color:#888;font-size:.8rem;font-weight:normal;">${esc(pref)}・${bs.length}頭</span></h3>
-        ${infoBox}
+        ${infoBox}${zooTicketLine(zname)}
         <div class="baby-grid">${cards}</div>
       </div>`;
     }).join('');
@@ -2954,16 +2954,90 @@ ${siteFooter()}
 </html>`;
 }
 
+// ─── これからの予定（命名式・名前発表・公開開始など） 2026-12-28 ──
+// 再訪のきっかけ用。正本は data/upcoming-events.json（公式発表で確認できた予定だけを載せる）。
+// 終了日を過ぎた予定はビルド時に自動で消える（1日2回ビルド）。
+function jstToday() {
+  return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function loadUpcomingEvents() {
+  try {
+    const rows = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/upcoming-events.json'), 'utf-8')).events || [];
+    const today = jstToday();
+    return rows
+      .filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && e.title && e.source_url && (e.end_date || e.date) >= today)
+      .sort((a, b) => a.date.localeCompare(b.date));
+  } catch (e) {
+    console.warn(`   ⚠️  upcoming-events.json 読込スキップ: ${e.message}`);
+    return [];
+  }
+}
+
+function fmtEventDate(ymd) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return `${m}/${d}（${'日月火水木金土'[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}）`;
+}
+
+/** スマホのカレンダーに予定を入れるリンク（Googleカレンダー） */
+function calendarAddUrl(e, pageUrl) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const compact = (s) => s.replace(/-/g, '');
+  let dates;
+  if (e.time && !e.end_date) {
+    const [h, mi] = e.time.split(':').map(Number);
+    const total = h * 60 + mi + 30;
+    dates = `${compact(e.date)}T${pad(h)}${pad(mi)}00/${compact(e.date)}T${pad(Math.floor(total / 60))}${pad(total % 60)}00`;
+  } else {
+    const next = new Date(`${e.end_date || e.date}T00:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    dates = `${compact(e.date)}/${compact(next.toISOString().slice(0, 10))}`;
+  }
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: `${e.title}（${e.zoo_name}）`, dates, ctz: 'Asia/Tokyo', location: e.zoo_name, details: `${pageUrl}\n公式発表: ${e.source_url}` });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
+}
+
+function upcomingEventsHtml(babies, slugMap, { limit = 0 } = {}) {
+  const all = loadUpcomingEvents();
+  const events = limit ? all.slice(0, limit) : all;
+  return events.map(e => {
+    const baby = e.baby_id ? babies.find(b => b.id === e.baby_id) : null;
+    const href = baby ? `/babies/${slugMap?.get(baby.id) || baby.id}/` : '';
+    const when = e.end_date ? `${fmtEventDate(e.date)}〜${fmtEventDate(e.end_date)}` : `${fmtEventDate(e.date)}${e.time ? ` ${e.time}〜` : ''}`;
+    return `<li style="margin:0 0 .7rem;padding:.8rem 1rem;background:#fff;border:1px solid #d6efe4;border-radius:12px;line-height:1.65;">
+      <div style="color:#0a7a5c;font-weight:700;font-size:.92rem;">${esc(when)}</div>
+      <div style="font-weight:700;">${href ? `<a href="${esc(href)}" style="color:inherit;">${esc(e.title)}</a>` : esc(e.title)}</div>
+      <div style="font-size:.88rem;color:#4d655b;">${esc(e.zoo_name)}${e.note ? `｜${esc(e.note)}` : ''}</div>
+      <div style="font-size:.85rem;margin-top:.3rem;"><a href="${esc(calendarAddUrl(e, href ? SITE_BASE + href : SITE_BASE + '/'))}" target="_blank" rel="noopener" data-link-type="calendar-add" data-zoo-name="${esc(e.zoo_name)}" style="color:#0a7a5c;font-weight:700;">カレンダーに入れる</a>　<a href="${esc(e.source_url)}" target="_blank" rel="noopener" data-link-type="official" data-zoo-name="${esc(e.zoo_name)}" style="color:#0a7a5c;">公式発表</a></div>
+    </li>`;
+  }).join('');
+}
+
+/** 園ごとのチケット導線（その園の販売ページがある場合だけ1行出す） 2026-12-28 */
+function zooTicketLine(zooName) {
+  const data = ZOO_AFFILIATE_MAP[zooName];
+  if (!data || !data.asoview_url) return '';
+  return `<p style="margin:.2rem 0 .8rem;font-size:.9rem;"><a href="${esc(data.asoview_url)}" target="_blank" rel="noopener sponsored" data-link-type="ticket-special" data-zoo-name="${esc(zooName)}" style="color:#0a7a5c;font-weight:700;">🎟️ ${esc(zooName)}のチケットを事前予約</a> <small style="color:#777;">広告</small></p>`;
+}
+
+// 春の特集：年が変わっても同じURL（/specials/spring/）を使い、検索評価を引き継ぐ。
+// 年次更新は SPRING_YEAR と SPRING_HOLIDAYS を変えるだけ。旧 /specials/spring-2026/ は301。
+const SPRING_YEAR = 2027;
+const SPRING_HOLIDAYS = [
+  ['春分の日の3連休', '3月20日（土）〜22日（月・振替休日）'],
+  ['ゴールデンウィーク後半', '5月1日（土）〜5日（水・祝）'],
+];
+
+/** 前年3月〜当年5月生まれ＝その春に会える、おおむね1歳までの子 */
+function inSpringWindow(b) {
+  const d = String((b && b.birthday) || '').slice(0, 10);
+  return d >= `${SPRING_YEAR - 1}-03-01` && d <= `${SPRING_YEAR}-05-31`;
+}
+
 function springSpecialHtml(babies, slugMap) {
-  // 季節ウィンドウ: 2025-09〜2026-05 生まれ
-  const inWindow = (b) => {
-    if (!b.birthday) return false;
-    const m = b.birthday.match(/^(\d{4})-(\d{2})-/);
-    if (!m) return false;
-    const y = Number(m[1]), mo = Number(m[2]);
-    return (y === 2026 && mo >= 1 && mo <= 5) || (y === 2025 && mo >= 7);
-  };
-  const hasPhoto = (b) => !!b.thumbnail_url;
+  const inWindow = inSpringWindow;
+  // 直リンク写真だけでなく、公式投稿の埋め込みがある子も含める（以前はここで落ちていた）
+  const hasPhoto = (b) => !!(b.thumbnail_url || b.official_post_url);
   const byNewest = (a, b) => String(b.birthday).localeCompare(String(a.birthday));
 
   // 写真あり＆誕生日ありに限定（PROP-20260608-01。inWindow が null 誕生日を除外）。
@@ -2974,7 +3048,7 @@ function springSpecialHtml(babies, slugMap) {
   REGIONS.forEach(([rn, prefs]) => prefs.forEach(p => { prefRegion[p] = rn; }));
   const regionMap = new Map();
   for (const b of springBabies) {
-    const rn = prefRegion[b.prefecture] || 'その他';
+    const rn = prefRegion[b.prefecture || ZOOS.find(z => z.db_name === b.zoo_name)?.prefecture] || 'その他';
     if (!regionMap.has(rn)) regionMap.set(rn, []);
     regionMap.get(rn).push(b);
   }
@@ -2986,9 +3060,12 @@ function springSpecialHtml(babies, slugMap) {
   const speciesPhrase = speciesList.slice(0, 4).join('・') || '人気の動物';
   const prefSet = new Set(springBabies.map(b => b.prefecture).filter(Boolean));
 
-  const title = '2026年春の動物園赤ちゃんラッシュ — 地域別・会いに行けるベビー特集｜どうベビ';
-  const desc = `2026年春、全国の動物園で会える赤ちゃん${springBabies.length}頭を地域別にご紹介。${speciesPhrase}など、いまお近くの動物園で会えるベビーを公開状況つきでまとめました。お出かけ先選びの完全ガイド。`.slice(0, 200);
-  const canonical = `${SITE_BASE}/specials/spring-2026/`;
+  const title = `${SPRING_YEAR}年春 動物園で会える赤ちゃん｜地域別ガイドと命名式・公開予定｜どうベビ`;
+  const desc = `${SPRING_YEAR}年の春休み・ゴールデンウィークに動物園で会いたい赤ちゃん${springBabies.length}頭を地域別に紹介。${speciesPhrase}など。命名式や公開開始の予定も公式発表をもとに随時更新しています。`.slice(0, 200);
+  const canonical = `${SITE_BASE}/specials/spring/`;
+
+  const upcoming = upcomingEventsHtml(babies, slugMap);
+  const ticketZoos = [...new Set(springBabies.map(b => b.zoo_name).filter(Boolean))].map(zooTicketLine).join('');
 
   const sections = regionOrder.map(rn => {
     const list = regionMap.get(rn).sort(byNewest);
@@ -3019,7 +3096,7 @@ function springSpecialHtml(babies, slugMap) {
 
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org', '@type': 'Article',
-    headline: '2026年春の動物園赤ちゃんラッシュ — 地域別ガイド',
+    headline: `${SPRING_YEAR}年春 動物園で会える赤ちゃん — 地域別ガイド`,
     description: desc, url: canonical,
     datePublished: '2026-05-21', dateModified: new Date().toISOString().slice(0, 10),
     publisher: { '@type': 'Organization', name: 'どうベビ', url: SITE_BASE },
@@ -3031,7 +3108,7 @@ function springSpecialHtml(babies, slugMap) {
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_BASE}/` },
       { '@type': 'ListItem', position: 2, name: '特集', item: `${SITE_BASE}/specials/` },
-      { '@type': 'ListItem', position: 3, name: '2026年春の赤ちゃんラッシュ', item: canonical },
+      { '@type': 'ListItem', position: 3, name: `${SPRING_YEAR}年春の赤ちゃん特集`, item: canonical },
     ],
   });
 
@@ -3044,21 +3121,31 @@ ${siteHeader()}
 ${siteNav('/')}
 <main class="container" id="main">
   <section class="page-hero">
-    <h1 class="page-title">\u{1F338} 2026年春の<br>動物園赤ちゃんラッシュ</h1>
-    <p class="page-subtitle">全国 ${prefSet.size}都道府県・${springBabies.length}頭の最新ベビーに会いに行こう</p>
+    <h1 class="page-title">\u{1F338} ${SPRING_YEAR}年春<br>動物園で会える赤ちゃん</h1>
+    <p class="page-subtitle">春休み・ゴールデンウィークに会いたい${springBabies.length}頭を地域別に</p>
   </section>
 
   <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.8;">
-    <p>春は動物園に新しい命があふれる季節。<strong>${esc(speciesPhrase)}</strong>──いま全国の動物園では、たくさんの赤ちゃんがすくすく育っています。</p>
-    <p>このページでは、<strong>2025年夏〜2026年春に誕生</strong>した写真つきの赤ちゃんを<strong>地域別</strong>にご紹介。各カードの<strong>公開状況バッジ</strong>で「いま会えるか」もひと目でわかります。お近くの動物園を見つけて、会いに行く参考にどうぞ。</p>
-    <p style="margin-top:.6rem;"><a href="/area/" style="color:#0a7a5c;font-weight:700;text-decoration:none;">\u{1F5FE} 地域・エリアからもっと探す →</a>　<a href="/specials/baby-rush-2026/" style="color:#0a7a5c;font-weight:700;text-decoration:none;">\u{1F389} 2026年生まれ全頭の記録はこちら →</a></p>
+    <p>${SPRING_YEAR}年の春に会える、<strong>${SPRING_YEAR - 1}年3月以降に生まれた赤ちゃん</strong>を地域別にまとめました。新しい誕生や名前の決定があるたびに書き足しています。</p>
+    <p style="margin:.6rem 0 0;">おでかけしやすい連休：</p>
+    <ul style="margin:.2rem 0 0;padding-left:1.3rem;">${SPRING_HOLIDAYS.map(([n, d]) => `<li><strong>${esc(n)}</strong> ${esc(d)}</li>`).join('')}</ul>
+    <p style="margin:.6rem 0 0;">気になる子はカードのハートを押すと<a href="/favorites/" style="color:#0a7a5c;font-weight:700;">お気に入り</a>に残り、次に来たときすぐ見つかります。</p>
   </section>
+
+  ${upcoming ? `<section style="margin:1.8rem 0;">
+    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">これからの予定</h2>
+    <ul style="list-style:none;margin:0;padding:0;">${upcoming}</ul>
+    <p style="font-size:.85rem;color:#666;margin:.3rem 0 0;">動物の体調などで変わることがあります。おでかけ前に公式発表をご確認ください。</p>
+  </section>` : ''}
 
   ${sections || '<p>赤ちゃん情報を準備中です。</p>'}
 
   ${featuredZoosBlock(babies)}
 
-  ${genericAsoviewCta('お近くの動物園の電子チケット。当日窓口と同じ料金で、並ばず入園。')}
+  ${ticketZoos ? `<section style="margin:1.8rem 0;">
+    <h2 style="font-size:1.2rem;margin:0 0 .6rem;">事前にチケットを買える園</h2>
+    ${ticketZoos}
+  </section>` : ''}
 
   ${visibleFaq}
 
@@ -4174,13 +4261,7 @@ function specialsIndexHtml(babies) {
   const canonical = `${SITE_BASE}/specials/`;
 
   const endangeredCount = babies.filter(b => b.species && SPECIES_INFO[b.species] && /CR|EN|VU|NT/.test(SPECIES_INFO[b.species].iucn || '')).length;
-  const springCount = babies.filter(b => {
-    if (!b.birthday) return false;
-    const m = b.birthday.match(/^(\d{4})-(\d{2})-/);
-    if (!m) return false;
-    const y = Number(m[1]); const mo = Number(m[2]);
-    return (y === 2026 && mo >= 1 && mo <= 5) || (y === 2025 && mo >= 7);
-  }).length;
+  const springCount = babies.filter(b => inSpringWindow(b) && (b.thumbnail_url || b.official_post_url)).length;
   const summerCount = babies.filter(b => {
     if (!b.birthday) return false;
     const m = b.birthday.match(/^(\d{4})-(\d{2})-/);
@@ -4260,10 +4341,10 @@ function specialsIndexHtml(babies) {
       text: `日本の動物園で会える希少種の赤ちゃん${endangeredCount}頭を、IUCN保全ランク順にご紹介。`,
     },
     {
-      href: '/specials/spring-2026/',
+      href: '/specials/spring/',
       emoji: '🌸',
-      heading: '2026年春の動物園赤ちゃんラッシュ',
-      text: `2025年秋〜2026年春に生まれた最新ベビー${springCount}頭をピックアップ。`,
+      heading: `${SPRING_YEAR}年春 動物園で会える赤ちゃん`,
+      text: `春休み・ゴールデンウィークに会いたい${springCount}頭を地域別に。命名式や公開開始の予定も掲載。`,
     },
   ];
 
@@ -4335,7 +4416,7 @@ function buildSitemapHtml(babies, newsItems, slugMap) {
       <li><a href="/species/">動物種別一覧</a></li>
       <li><a href="/specials/">📚 特集・まとめ記事一覧</a></li>
       <li><a href="/specials/endangered/">🌍 絶滅危惧種の赤ちゃん特集</a></li>
-      <li><a href="/specials/spring-2026/">🌸 2026年春の赤ちゃんラッシュ特集</a></li>
+      <li><a href="/specials/spring/">🌸 ${SPRING_YEAR}年春の赤ちゃん特集</a></li>
       <li><a href="/specials/summer-2026/">☀️ 2026年夏の動物園赤ちゃん特集</a></li>
       <li><a href="/specials/july-holiday-2026/">🏖️ 7月の3連休に会える赤ちゃん2026</a></li>
       <li><a href="/specials/baby-rush-2026/">🎉 2026年ベビーラッシュ 全記録</a></li>
@@ -4416,7 +4497,7 @@ function buildSitemap(babies, newsItems, slugMap) {
     { loc: `${SITE_BASE}/sitemap/`,                  priority: '0.8', changefreq: 'daily',   lastmod: today },
     { loc: `${SITE_BASE}/species/`,                  priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/area/`,                     priority: '0.8', changefreq: 'weekly',  lastmod: today },
-    { loc: `${SITE_BASE}/specials/spring-2026/`,     priority: '0.8', changefreq: 'weekly',  lastmod: today },
+    { loc: `${SITE_BASE}/specials/spring/`,          priority: '0.9', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/summer-2026/`,     priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/july-holiday-2026/`, priority: '0.9', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/`,                 priority: '0.8', changefreq: 'weekly',  lastmod: today },
@@ -4717,7 +4798,7 @@ function patchIndexHtml(babies, newsItems, slugMap) {
   // 案1: 季節で「今の特集」カードを自動切替（春→夏→秋→冬）。特集が増えてもトップは3カード維持。
   const __mon = new Date().getMonth() + 1;
   let __ss;
-  if (__mon >= 3 && __mon <= 5)      __ss = { href: './specials/spring-2026/', emoji: '🌸', label: '2026年春の<br>赤ちゃん特集' };
+  if (__mon === 12 || __mon <= 5)    __ss = { href: './specials/spring/', emoji: '🌸', label: `${SPRING_YEAR}年春の<br>赤ちゃん特集` };
   else if (__mon >= 6 && __mon <= 8) __ss = { href: './specials/summer-2026/', emoji: '☀️', label: '2026年夏の<br>赤ちゃん特集' };
   else                               __ss = { href: './specials/', emoji: '📚', label: '季節の<br>赤ちゃん特集' };
   const __seasonCard = `<a href="${__ss.href}" style="display:block;padding:14px 12px;border-radius:14px;background:linear-gradient(135deg,#ffd6e7,#fff1d4);text-decoration:none;color:#5a3a3a;">
@@ -4725,6 +4806,16 @@ function patchIndexHtml(babies, newsItems, slugMap) {
           <div style="font-weight:700;margin-top:4px;font-size:0.95rem;">${__ss.label}</div>
         </a>`;
   html = patchSection(html, 'seasonspecial', __seasonCard);
+  const __upcoming = upcomingEventsHtml(babies, slugMap, { limit: 3 });
+  html = patchSection(html, 'upcoming', __upcoming ? `
+    <section class="dbb-sec" aria-labelledby="upcoming-title" style="margin-top:22px">
+      <div class="dbb-sech">
+        <h2 id="upcoming-title" class="dbb-sect"><span class="dbb-dot" style="background:#0a7a5c"></span>これからの予定</h2>
+        <a class="dbb-sec__more" href="/specials/spring/">すべて見る ›</a>
+      </div>
+      <ul style="list-style:none;margin:0;padding:0;">${__upcoming}</ul>
+    </section>
+` : '');
   html = patchSection(html, 'hero', __hero.html);
   html = patchSection(html, 'heromonth', __hero.label);
   html = patchSection(html, 'recent', `\n${recentHtml}\n`);
@@ -4875,7 +4966,7 @@ function updateRedirects(slugMap) {
     content = content.replace('/sitemap.xml  /sitemap.xml  200\n', `/sitemap.xml  /sitemap.xml  200\n\n${section}\n`);
   }
   // 特集の301統合セクション（PROP-20260702 P5）
-  const spSection = `# --- SSG:special-redirects:start ---\n/specials/kobitokaba/ /species/コビトカバ/ 301\n# --- SSG:special-redirects:end ---`;
+  const spSection = `# --- SSG:special-redirects:start ---\n/specials/kobitokaba/ /species/コビトカバ/ 301\n/specials/spring-2026/ /specials/spring/ 301\n# --- SSG:special-redirects:end ---`;
   const spRe = /# --- SSG:special-redirects:start ---[\s\S]*?# --- SSG:special-redirects:end ---/;
   if (spRe.test(content)) {
     content = content.replace(spRe, spSection);
@@ -5424,9 +5515,10 @@ async function main() {
   console.log(`   ✅ /specials/kanto-baby-animals/ 出力`);
 
   // ── 春の特集ページ ──
-  console.log('\n🌸 2026年春特集ページ生成中...');
-  writeHtml(path.join(WEB_DIR, 'specials', 'spring-2026', 'index.html'), springSpecialHtml(babies, slugMap));
-  console.log(`   ✅ /specials/spring-2026/ 出力`);
+  console.log(`\n🌸 ${SPRING_YEAR}年春特集ページ生成中...`);
+  writeHtml(path.join(WEB_DIR, 'specials', 'spring', 'index.html'), springSpecialHtml(babies, slugMap));
+  fs.rmSync(path.join(WEB_DIR, 'specials', 'spring-2026'), { recursive: true, force: true }); // 旧URLは _redirects で301
+  console.log(`   ✅ /specials/spring/ 出力`);
 
   // ── 夏の特集ページ ──
   console.log('\n☀️ 2026年夏特集ページ生成中...');
