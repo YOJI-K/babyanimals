@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-29",
+  "operations": [
+    {
+      "op": "update_baby",
+      "id": "2e0310c2-8e8b-437f-ada5-5ee80119447b",
+      "set": { "public_date": "2026-10-17" },
+      "evidence_url": "https://www.city.nagoya.jp/houdou/3003942/3003949/3006039.html",
+      "reason": "名古屋市報道発表（2026-10-16）で、7/10生まれのシセンレッサーパンダの仔を10/17から公開と確認"
+    }
+  ]
+}
