@@ -715,15 +715,6 @@ function zooLinksHtml(zooName, animalName) {
          data-animal-name="${safeAnimal}">
       ${svgTicket} チケットを事前予約 <small class="zoo-link__pr">広告</small>
     </a>`);
-  } else {
-    buttons.push(`<a class="zoo-link zoo-link--ticket"
-         href="${asoviewAffiliate()}"
-         target="_blank" rel="noopener sponsored"
-         data-link-type="ticket-generic"
-         data-zoo-name="${safeZoo}"
-         data-animal-name="${safeAnimal}">
-      ${svgTicket} チケットを事前予約 <small class="zoo-link__pr">広告</small>
-    </a>`);
   }
   if (data.official_url) {
     buttons.push(`<a class="zoo-link zoo-link--official"
@@ -732,19 +723,27 @@ function zooLinksHtml(zooName, animalName) {
          data-link-type="official"
          data-zoo-name="${safeZoo}"
          data-animal-name="${safeAnimal}">
-      ${svgMapPin} 公式サイト（アクセス・料金）
+      ${svgMapPin} ${data.asoview_url ? '公式サイト（アクセス・料金）' : '公式サイトで料金・アクセスを見る'}
     </a>`);
   }
   if (!buttons.length) return '';
 
+  // asoview で売っていない園に「事前予約」を出すと、押した人が園のチケットを買えずに終わる。
+  // その場合は公式サイトだけを案内し、アソビュー前提の文言も出さない。
+  const lead = data.asoview_url
+    ? `${safeZoo}で待っています。当日窓口と同じ料金で、並ばず入園できます。`
+    : `${safeZoo}で待っています。開園日と料金は、お出かけ前に公式サイトで確認できます。`;
+  const note = data.asoview_url
+    ? `\n    <p class="zoo-link__note">アソビュー（正規取扱）｜お支払額は当日窓口と変わりません</p>`
+    : '';
+
   return `<section class="visit-cta" id="visit">
-    <h2 class="visit-cta__title">🎟️ この子に会いに行こう</h2>
-    <p class="visit-cta__lead">${safeZoo}で待っています。${data.asoview_url ? '当日窓口と同じ料金で、並ばず入園できます。' : 'お出かけ前に営業時間と休園日をご確認ください。'}</p>
+    <h2 class="visit-cta__title">${data.asoview_url ? '🎟️' : '📍'} この子に会いに行こう</h2>
+    <p class="visit-cta__lead">${lead}</p>
     ${visitInfoHtml(zooName)}
     <div class="zoo-links" aria-label="${safeZoo}へのリンク">
       ${buttons.join('\n      ')}
-    </div>
-    <p class="zoo-link__note">${data.asoview_url ? 'アソビュー（正規取扱）｜お支払額は当日窓口と変わりません' : 'アソビューのトップページが開きます。取り扱いのない動物園もあります'}</p>
+    </div>${note}
   </section>`;
 }
 
@@ -1602,13 +1601,7 @@ function zooHtml(zoo, babies, slugMap = null) {
            data-zoo-name="${esc(zoo.db_name)}">
         🎟️ チケットを事前予約 <small class="zoo-link__pr">広告</small>
       </a>`
-    : `<a class="zoo-link zoo-link--ticket"
-           href="${asoviewAffiliate()}"
-           target="_blank" rel="noopener sponsored"
-           data-link-type="ticket-generic"
-           data-zoo-name="${esc(zoo.db_name)}">
-        🎟️ チケットを事前予約 <small class="zoo-link__pr">広告</small>
-      </a>`;
+    : '';
   const officialBtn = zoo.official_url
     ? `<a class="zoo-link zoo-link--official"
            href="${esc(zoo.official_url)}"
@@ -1723,7 +1716,7 @@ ${siteNav('/zoos/')}
       ${ticketBtn}
       ${officialBtn}
     </div>
-    <p class="zoo-link__note">${zoo.asoview_url ? 'アソビュー（正規取扱）｜お支払額は当日窓口と変わりません' : 'アソビューのトップページが開きます。取り扱いのない動物園もあります'}</p>
+    ${zoo.asoview_url ? '<p class="zoo-link__note">アソビュー（正規取扱）｜お支払額は当日窓口と変わりません</p>' : ''}
   </section>
 
   <div class="ssg-detail__actions">
