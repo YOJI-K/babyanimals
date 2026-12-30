@@ -18,6 +18,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import crypto from 'crypto';
 import { ZOOS, HOTEL_AREAS, groupByPrefecture, hotelLink, toAffiliateMap } from './zoos-data.js';
+import { SPECIES_GUIDES, ZOO_GUIDES, active as guideActive } from './page-guides.js';
 
 // GitHub Actions は UTC で動くため、JST 06:00 のビルドでは「今日」が前日になり、
 // 月初はカレンダーが前月のまま・誕生日当日の年齢が1つ若いまま出ていた。日付計算は日本時間にそろえる。
@@ -564,7 +565,7 @@ const SPECIES_INFO = {
   },
   'ホワイトタイガー': {
     iucn: 'EN（絶滅危惧種）',
-    desc: 'ホワイトタイガーはベンガルトラの白色変異個体で、白い体毛と青い瞳が美しい希少な存在です。白色の毛色は劣性遺伝子によるもので、野生ではほとんど見られません。トラ全体としてIUCNレッドリストでは「絶滅危惧種（EN）」に指定されており、野生個体数は世界全体で4,000頭以下とされています。赤ちゃんは生後2週間ほどで目が開き、生後6ヶ月ごろから母親と学びながら成長します。動物園での繁殖が種の保全に貢献しています。',
+    desc: 'ホワイトタイガーは、毛の白いベンガルトラ（白変種）です。白い毛色は両親から受け継ぐ劣性の遺伝子によるもので、野生ではほとんど見られません。独立した種ではありませんが、トラ全体はIUCNレッドリストで「絶滅危惧種（EN）」に指定されています。赤ちゃんは生後2週間ほどで目が開きます。',
   },
   'レッサーパンダ': {
     iucn: 'EN（絶滅危惧種）',
@@ -1678,11 +1679,15 @@ function zooHtml(zoo, babies, slugMap = null) {
   const pubBabies = zooBabies.filter(b => b.display_status === 'public');
   const preBabies = zooBabies.filter(b => b.display_status === 'pre');
 
+  const guide = count > 0 ? (ZOO_GUIDES[zoo.slug] || null) : null;
+  const gHead = guideHead(guide);
+  const zooEvents = upcomingEventsHtml(babies, slugMap, { zooName: zoo.db_name });
+
   // SEO: 「○○ 赤ちゃん」検索でヒットしやすい title（コアキーワード前置＋公開状況・年号）
-  const title = count > 0
+  const title = gHead ? gHead.title : count > 0
     ? `${zoo.name}の赤ちゃん動物 ${currentYearJst()}｜公開中${pubBabies.length}頭${preBabies.length ? `・公開前${preBabies.length}頭` : ''}の最新情報 | どうベビ`
     : `${zoo.name}の赤ちゃん情報 | どうベビ`;
-  const desc = count > 0
+  const desc = gHead ? gHead.desc : count > 0
     ? `${zoo.name}の赤ちゃん動物の公開状況まとめ。${sampleLead}${count}頭のうち公開中は${pubBabies.length}頭。誕生日・種類・公開日・写真を掲載。${zoo.description ? zoo.description.slice(0, 60) : ''}`.slice(0, 160)
     : `${zoo.name}の赤ちゃん動物情報。入園料・営業時間・アクセスもまとめて掲載。${zoo.description || ''}`.slice(0, 160);
   const canonical = `${SITE_BASE}/zoos/${zoo.slug}/`;
@@ -1824,6 +1829,13 @@ ${siteNav('/zoos/')}
       <p class="zoo-hero__count">現在 <strong>${count}</strong> 頭の赤ちゃんが暮らしています${count > 0 ? `（\u{1F7E2} 公開中 ${pubBabies.length}頭${preBabies.length ? ` ・ \u{1F7E1} 公開前 ${preBabies.length}頭` : ''}）` : ''}</p>
     </div>
   </section>
+
+  ${guideHtml(guide)}
+
+  ${zooEvents ? `<section style="margin:1.5rem 0;">
+    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">これからの予定</h2>
+    <ul style="list-style:none;padding:0;margin:0;">${zooEvents}</ul>
+  </section>` : ''}
 
   ${count > 0 ? `
   <section class="card zoo-section" aria-labelledby="zoo-status-title">
@@ -2236,7 +2248,49 @@ ${siteFooter()}
 
 // ─── 動物種別ページ（SSG） ──────────────────────────────────────
 
+/** 種類ページを検索対象にするか（robots とサイトマップで同じ判定を使う） */
+function isSpeciesIndexable(species, babies) {
+  if (!SPECIES_INFO[species]) return false;
+  if (SPECIES_GUIDES[species]?.forceIndex) return true;
+  return recentBabies(babies.filter(b => b.species === species)).length >= MIN_RECENT_FOR_HUB_INDEX;
+}
+
+/** 手書きガイド（page-guides.js）の題名・説明文。なければ null */
+function guideHead(guide) {
+  const h = guide && guide.heads.find(x => guideActive(x, jstToday()));
+  return h ? { title: h.title(currentYearJst()), desc: h.desc } : null;
+}
+
+/** 手書きガイドの本文（会える時間・場所・予定） */
+function guideHtml(guide) {
+  if (!guide) return '';
+  const on = list => list.filter(x => guideActive(x, jstToday()));
+  const zooLink = name => {
+    const z = name && ZOOS.find(x => x.db_name === name || x.name === name);
+    return z ? `<a href="/zoos/${esc(z.slug)}/" style="color:#0a7a5c;">${esc(name)}</a>` : esc(name || '');
+  };
+  const events = on(guide.events);
+  return `<section style="margin:1.5rem 0;">
+    ${on(guide.lead).map(x => `<p style="margin:0 0 .8rem;line-height:1.8;">${esc(x.text)}</p>`).join('')}
+    <h2 style="font-size:1.2rem;margin:1.2rem 0 .8rem;">${esc(guide.rowsTitle)}</h2>
+    <ul style="list-style:none;padding:0;margin:0;">${on(guide.rows).map(x => `
+      <li style="margin:0 0 .7rem;padding:.9rem 1rem;background:#fff;border:1px solid #d6efe4;border-radius:12px;line-height:1.7;">
+        <div style="font-weight:700;">${esc(x.name)}</div>
+        ${x.zoo ? `<div>${zooLink(x.zoo)}</div>` : ''}
+        <div><strong style="color:#0a7a5c;">${esc(x.when)}</strong></div>
+        ${x.where ? `<div>${esc(x.where)}</div>` : ''}
+        <div style="font-size:.9rem;color:#4d655b;">${esc(x.note)} <a href="${esc(x.source)}" target="_blank" rel="noopener" data-link-type="official" style="color:#0a7a5c;">公式発表</a></div>
+      </li>`).join('')}
+    </ul>
+    ${events.length ? `<h2 style="font-size:1.2rem;margin:1.2rem 0 .6rem;">これからの予定</h2>
+    <ul style="margin:0;padding-left:1.2rem;line-height:1.9;">${events.map(x => `<li><strong>${esc(x.when)}</strong> ${esc(x.text)}</li>`).join('')}</ul>` : ''}
+    <p style="margin:.8rem 0 0;font-size:.82rem;color:#4d655b;">${esc(fmtBirthdayYMD(guide.checked))}に公式発表で確認。体調や天候で変わることがあるので、お出かけ前に各園の公式サイトを見てください。</p>
+  </section>`;
+}
+
 function speciesHtml(species, babies, slugMap) {
+  const guide = SPECIES_GUIDES[species] || null;
+  const indexable = isSpeciesIndexable(species, babies);
   const info = SPECIES_INFO[species] || null;
   const otherSpecies = [...new Set(babies.map(b => b.species).filter(s => s && s !== species))].sort().slice(0, 12);
   const otherSpeciesLinks = otherSpecies.length ? `<section style="margin:1.5rem 0;">
@@ -2244,7 +2298,8 @@ function speciesHtml(species, babies, slugMap) {
     <div style="display:flex;flex-wrap:wrap;gap:.5rem;">${otherSpecies.map(s => `<a href="/species/${esc(s)}/" style="display:inline-block;padding:.35rem .8rem;background:#f0f7f4;border-radius:999px;font-size:.9rem;color:#0a7a5c;text-decoration:none;">${esc(s)}</a>`).join('')}</div>
     <p style="margin:1rem 0 0;font-size:.95rem;">${species === 'レッサーパンダ' ? '<a href="/specials/red-panda/">レッサーパンダの赤ちゃん特集</a> ・ ' : ''}${(SINGLE_SPECIES_SPECIALS.find(c => c.species === species) ? `<a href="/specials/${SINGLE_SPECIES_SPECIALS.find(c => c.species === species).slug}/">${species}の赤ちゃん特集</a> ・ ` : '')}<a href="/specials/endangered/">絶滅危惧種の赤ちゃん特集</a> ・ <a href="/species/">すべての種を見る</a></p>
   </section>` : '';
-  const speciesBabies = babies.filter(b => b.species === species);
+  // ガイドのあるページでは、名前も誕生日も分からない登録（重複の疑いがある）を載せない
+  const speciesBabies = babies.filter(b => b.species === species && !(guide && !b.birthday && displayBabyName(b) === PROVISIONAL_BABY_NAME));
   const count = speciesBabies.length;
   const sampleList  = speciesBabies.map(b => displayBabyName(b)).filter(n => n && n !== PROVISIONAL_BABY_NAME).slice(0, 3);
   const sampleNames = sampleList.join('・');
@@ -2252,8 +2307,9 @@ function speciesHtml(species, babies, slugMap) {
   const zooSet = new Set(speciesBabies.map(b => b.zoo_name).filter(Boolean));
   const slug = encodeURI(species);  // 日本語URL用（% は二重エンコード防止のため使わない）
 
-  const title = `${species}の赤ちゃん ${currentYearJst()}｜会える動物園${zooSet.size}園${count}頭【最新】 | どうベビ`;
-  const desc = (count > 0
+  const gHead = guideHead(guide);
+  const title = gHead ? gHead.title : `${species}の赤ちゃん ${currentYearJst()}｜会える動物園${zooSet.size}園${count}頭【最新】 | どうベビ`;
+  const desc = gHead ? gHead.desc : (count > 0
     ? `動物園にいる${species}の赤ちゃんをまとめて紹介。${sampleLead}${count}頭が全国${zooSet.size}園で暮らしています。${info ? info.desc.slice(0, 80) + '…' : ''}`
     : `${species}の赤ちゃんを動物園で探す。${info ? info.desc.slice(0, 140) + '…' : ''}`
   ).slice(0, 160);
@@ -2300,10 +2356,12 @@ function speciesHtml(species, babies, slugMap) {
         ? `現在、${species}の赤ちゃんは全国${zooSet.size}園で会えます。${Array.from(zooSet).slice(0, 5).join('・')}${zooSet.size > 5 ? 'など' : ''}で飼育されています。`
         : `現在、${species}の赤ちゃんの登録はありません。新しい情報が入り次第このページで掲載します。`,
     },
+    ...(guide ? guide.faq.filter(x => guideActive(x, jstToday())) : [
     ...(viewingAnswer ? [{ q: `${species}の赤ちゃんの見頃はいつですか？`, a: viewingAnswer }] : []),
     ...(info ? [{ q: `${species}はどんな動物ですか？`, a: info.desc }] : []),
     ...(info ? [{ q: `${species}の保全状況（IUCN）はどうなっていますか？`, a: `${species}は IUCN レッドリストで「${info.iucn}」に指定されています。` }] : []),
     ...(info && /CR|EN|VU|NT/.test(info.iucn || '') ? [{ q: `${species}は絶滅危惧種ですか？`, a: `はい。${species}はIUCNレッドリストで「${info.iucn}」に指定されている絶滅危惧種です。生息地の減少などにより野生での数が減っており、動物園での飼育・繁殖が種の保全に役立っています。` }] : []),
+    ]),
     ...(SPECIES_LIFESPAN[species] ? [{ q: `${species}の寿命はどのくらいですか？`, a: SPECIES_LIFESPAN[species] }] : []),
   ];
 
@@ -2346,7 +2404,7 @@ function speciesHtml(species, babies, slugMap) {
 
   return `<!doctype html>
 <html lang="ja">
-${htmlHead({ ogImage: pickOgPhoto(speciesBabies) || ogSpeciesCard(species), title, desc, canonical, jsonLd, extraJsonLd: speciesExtraJsonLd, robots: (info && recentBabies(speciesBabies).length >= MIN_RECENT_FOR_HUB_INDEX) ? undefined : 'noindex,follow' })}
+${htmlHead({ ogImage: pickOgPhoto(speciesBabies) || ogSpeciesCard(species), title, desc, canonical, jsonLd, extraJsonLd: speciesExtraJsonLd, robots: indexable ? undefined : 'noindex,follow' })}
 <script type="application/ld+json">${breadcrumbLd}</script>
 <body class="theme">
 ${siteHeader()}
@@ -2363,6 +2421,8 @@ ${siteNav('/babies/')}
     <h1 class="page-title">${esc(species)}の赤ちゃん</h1>
     <p class="page-subtitle">${count}頭・${zooSet.size}園で会える</p>
   </section>
+
+  ${guideHtml(guide)}
 
   ${info ? `<section class="species-info" style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;">
     <p style="margin:0 0 0.5rem;font-size:0.9rem;color:#666;">🌿 IUCNレッドリスト: <strong>${esc(info.iucn)}</strong></p>
@@ -2381,7 +2441,7 @@ ${siteNav('/babies/')}
 
   ${visibleFaqHtml}
 
-  ${(info && recentBabies(speciesBabies).length >= MIN_RECENT_FOR_HUB_INDEX) ? zooTicketSection(speciesBabies, 3) : ''}
+  ${indexable ? zooTicketSection(speciesBabies, 3) : ''}
 
   ${otherSpeciesLinks}
 
@@ -3210,8 +3270,8 @@ function calendarAddUrl(e, pageUrl) {
   return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }
 
-function upcomingEventsHtml(babies, slugMap, { limit = 0, from = '', to = '' } = {}) {
-  const all = loadUpcomingEvents().filter(e => (!from || (e.end_date || e.date) >= from) && (!to || e.date <= to));
+function upcomingEventsHtml(babies, slugMap, { limit = 0, from = '', to = '', zooName = '' } = {}) {
+  const all = loadUpcomingEvents().filter(e => (!from || (e.end_date || e.date) >= from) && (!to || e.date <= to) && (!zooName || e.zoo_name === zooName));
   const events = limit ? all.slice(0, limit) : all;
   return events.map(e => {
     const baby = e.baby_id ? babies.find(b => b.id === e.baby_id) : null;
@@ -3945,12 +4005,6 @@ ${siteFooter()}
 }
 
 const SINGLE_SPECIES_SPECIALS = [
-  {
-    species: 'ホワイトタイガー', slug: 'white-tiger', emoji: '🐯', datePublished: '2026-06-26',
-    hook: '白い体毛と青い瞳が美しい、ベンガルトラの白色変異個体として世界的に人気の<strong>ホワイトタイガー</strong>。',
-    growth: '赤ちゃんは生後2週間ほどで目が開き、生後6ヶ月ごろから母親に暮らし方を学びながら大きく育っていきます。白い毛色は劣性遺伝子によるもので、野生ではほとんど見られない希少な存在です。',
-    season: '出産の時期は決まっておらず通年で生まれる可能性があり、赤ちゃんが公開されるのは健康状態が安定する生後しばらくしてからです。',
-  },
   {
     species: 'ライオン', slug: 'lion', emoji: '🦁', datePublished: '2026-06-26',
     hook: '「百獣の王」として親しまれ、群れ（プライド）で暮らす唯一のネコ科動物<strong>ライオン</strong>。',
@@ -4819,7 +4873,7 @@ function buildSitemapHtml(babies, newsItems, slugMap) {
       <li><a href="/specials/red-panda/">🐼 レッサーパンダの赤ちゃん特集</a></li>
       <li><a href="/specials/kanto-baby-animals/">🗾 関東で会える動物の赤ちゃんまとめ</a></li>
       <li><a href="/specials/kansai-baby-animals/">⛩️ 関西で会える動物の赤ちゃんまとめ</a></li>
-      <li><a href="/specials/white-tiger/">🐯 ホワイトタイガーの赤ちゃん特集</a></li>
+      <li><a href="/species/ホワイトタイガー/">🐯 ホワイトタイガーの赤ちゃん</a></li>
       <li><a href="/specials/lion/">🦁 ライオンの赤ちゃん特集</a></li>
       <li><a href="/specials/sea-otter/">🦦 ラッコに会える水族館（国内全5頭）</a></li>
       <li><a href="/specials/otter/">🦦 コツメカワウソの赤ちゃん特集</a></li>
@@ -4910,7 +4964,7 @@ function buildSitemap(babies, newsItems, slugMap) {
   ];
 
   const speciesSet = new Set(babies.map(b => b.species).filter(Boolean));
-  const speciesUrls = Array.from(speciesSet).filter(sp => SPECIES_INFO[sp] && recentBabies(babies.filter(b => b.species === sp)).length >= MIN_RECENT_FOR_HUB_INDEX).map(sp => ({
+  const speciesUrls = Array.from(speciesSet).filter(sp => isSpeciesIndexable(sp, babies)).map(sp => ({
     // 生の日本語URL（sitemap側の encodeURI() が一度だけエンコードする）
     loc:        `${SITE_BASE}/species/${sp}/`,
     priority:   '0.7',
@@ -5365,7 +5419,7 @@ function updateRedirects(slugMap) {
     content = content.replace('/sitemap.xml  /sitemap.xml  200\n', `/sitemap.xml  /sitemap.xml  200\n\n${section}\n`);
   }
   // 特集の301統合セクション（PROP-20260702 P5）
-  const spSection = `# --- SSG:special-redirects:start ---\n/specials/kobitokaba/ /species/コビトカバ/ 301\n/specials/spring-2026/ /specials/spring/ 301\n# --- SSG:special-redirects:end ---`;
+  const spSection = `# --- SSG:special-redirects:start ---\n/specials/kobitokaba/ /species/コビトカバ/ 301\n/specials/white-tiger/ /species/ホワイトタイガー/ 301\n/specials/spring-2026/ /specials/spring/ 301\n# --- SSG:special-redirects:end ---`;
   const spRe = /# --- SSG:special-redirects:start ---[\s\S]*?# --- SSG:special-redirects:end ---/;
   if (spRe.test(content)) {
     content = content.replace(spRe, spSection);
@@ -5959,6 +6013,8 @@ async function main() {
   // ── コビトカバ特集は /species/コビトカバ/ へ301統合（PROP-20260702 P5・評価一本化）──
   console.log('\n🦛 コビトカバ特集: 生成停止・旧ディレクトリ削除（301は_redirectsで配信）');
   try { fs.rmSync(path.join(WEB_DIR, 'specials', 'kobitokaba'), { recursive: true, force: true }); } catch (e) { /* noop */ }
+  // ホワイトタイガー特集も種類ページへ統合（2026-12-30：同じ内容の2ページが検索で競合していたため）
+  try { fs.rmSync(path.join(WEB_DIR, 'specials', 'white-tiger'), { recursive: true, force: true }); } catch (e) { /* noop */ }
 
   // ── 年別まとめ特集（2026ベビーラッシュ／2025年生まれ）──
   console.log('\n🎉 年別まとめ特集ページ生成中...');
