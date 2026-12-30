@@ -227,6 +227,48 @@
    "label": "市川市動植物園 ニホンザル パンチ",
    "status": "memorial",
    "note": "2026年12月11日に亡くなりました"
+  },
+  "5b83b731-78bf-4afc-812c-0e20ad02cdc5": {
+   "label": "東山動植物園 ミナミコアリクイ",
+   "status": "pre",
+   "note": "経過を見守るため非公開。公開日は決まりしだい園から発表",
+   "checked": "2026-12-30",
+   "source_url": "https://www.higashiyama.city.nagoya.jp/news/2026/11/post-1577.html"
+  },
+  "0738339b-032c-4bd7-81ef-688615751b6f": {
+   "label": "日本モンキーセンター ワオキツネザル",
+   "status": "paused",
+   "note": "施設整備のため、10月19日から全園で休園中",
+   "checked": "2026-12-30",
+   "source_url": "https://www.j-monkey.jp/information/index.html"
+  },
+  "4bdc4d93-9eb1-411e-b139-511032758d53": {
+   "label": "日本モンキーセンター バーバリーマカク",
+   "status": "paused",
+   "note": "施設整備のため、10月19日から全園で休園中",
+   "checked": "2026-12-30",
+   "source_url": "https://www.j-monkey.jp/information/index.html"
+  },
+  "dd0bb014-4d02-42d3-8600-bc46679df4a3": {
+   "label": "日本モンキーセンター スンダスローロリス",
+   "status": "paused",
+   "note": "施設整備のため、10月19日から全園で休園中",
+   "checked": "2026-12-30",
+   "source_url": "https://www.j-monkey.jp/information/index.html"
+  },
+  "40db102f-158e-4010-a8ee-92b45b6cbb2f": {
+   "label": "日本モンキーセンター ボリビアリスザル",
+   "status": "paused",
+   "note": "施設整備のため、10月19日から全園で休園中",
+   "checked": "2026-12-30",
+   "source_url": "https://www.j-monkey.jp/information/index.html"
+  },
+  "e99bbd9b-df2b-4f29-9c53-449e478d67d0": {
+   "label": "日本モンキーセンター ニホンザル",
+   "status": "paused",
+   "note": "施設整備のため、10月19日から全園で休園中",
+   "checked": "2026-12-30",
+   "source_url": "https://www.j-monkey.jp/information/index.html"
   }
  }
 }
