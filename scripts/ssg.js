@@ -17,7 +17,7 @@ import fs   from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import crypto from 'crypto';
-import { ZOOS, groupByPrefecture, toAffiliateMap } from './zoos-data.js';
+import { ZOOS, HOTEL_AREAS, groupByPrefecture, hotelLink, toAffiliateMap } from './zoos-data.js';
 import { SPECIES_GUIDES, ZOO_GUIDES, active as guideActive } from './page-guides.js';
 
 // GitHub Actions は UTC で動くため、JST 06:00 のビルドでは「今日」が前日になり、
@@ -1617,6 +1617,18 @@ function zooHtml(zoo, babies, slugMap = null) {
       </a>`
     : '';
 
+  // 宿泊（楽天トラベル）。チケットと同じ場所に並べ、広告が1ページ1か所に収まるようにする
+  const hotel = hotelLink(zoo.db_name);
+  const hotelBtn = hotel
+    ? `<a class="zoo-link zoo-link--official"
+           href="${esc(hotel.href)}"
+           target="_blank" rel="noopener sponsored"
+           data-link-type="hotel"
+           data-zoo-name="${esc(zoo.db_name)}">
+        🏨 ${esc(hotel.label)}の宿を探す（楽天トラベル） <small class="zoo-link__pr" style="white-space:nowrap;flex-shrink:0;">広告</small>
+      </a>`
+    : '';
+
   const babiesGrid = count > 0
     ? `<div class="baby-grid">${zooBabies.map(b => zooBabyCardHtml(b, slugMap)).join('')}</div>`
     : `<div class="empty-state">
@@ -1726,6 +1738,7 @@ ${siteNav('/zoos/')}
     </dl>
     <div class="zoo-links">
       ${ticketBtn}
+      ${hotelBtn}
       ${officialBtn}
     </div>
     ${zoo.asoview_url ? '<p class="zoo-link__note">アソビュー（正規取扱）｜お支払額は当日窓口と変わりません</p>' : ''}
@@ -5888,6 +5901,18 @@ async function main() {
   console.log('\n🏠 index.html SSG注入中...');
   patchIndexHtml(babies, newsItems, slugMap);
   console.log('   ✅ index.html 新着セクション注入完了');
+
+  // ── プライバシーポリシー：宿泊リンクを出しているときだけ楽天アフィリエイトの説明を入れる ──
+  const privacyPath = path.join(WEB_DIR, 'privacy', 'index.html');
+  if (fs.existsSync(privacyPath)) {
+    const hotelOn = Object.keys(HOTEL_AREAS).some(name => hotelLink(name));
+    fs.writeFileSync(privacyPath, patchSection(fs.readFileSync(privacyPath, 'utf-8'), 'rakuten', hotelOn ? `
+      <p>
+        一部の動物園ページでは、<strong>楽天グループ株式会社</strong>の「楽天アフィリエイト」を利用し、楽天トラベルの宿泊ページを紹介しています。
+        リンク経由で予約した場合、本サイトが一定の報酬を受け取ることがあります。リンクには「広告」と表示しています。
+      </p>
+      ` : ''), 'utf-8');
+  }
 
   // ── calendar/index.html SSG注入 ──
   console.log('\n📅 calendar/index.html SSG注入中...');
