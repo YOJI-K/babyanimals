@@ -1512,7 +1512,7 @@ function zooHtml(zoo, babies, slugMap = null) {
 
   // SEO: 「○○ 赤ちゃん」検索でヒットしやすい title（コアキーワード前置＋公開状況・年号）
   const title = count > 0
-    ? `${zoo.name}の赤ちゃん動物 2026｜公開中${pubBabies.length}頭${preBabies.length ? `・近日公開${preBabies.length}頭` : ''}の最新情報 | どうベビ`
+    ? `${zoo.name}の赤ちゃん動物 ${currentYearJst()}｜公開中${pubBabies.length}頭${preBabies.length ? `・近日公開${preBabies.length}頭` : ''}の最新情報 | どうベビ`
     : `${zoo.name}の赤ちゃん情報 | どうベビ`;
   const desc = count > 0
     ? `${zoo.name}の赤ちゃん動物の公開状況まとめ。${sampleLead}${count}頭のうち公開中は${pubBabies.length}頭。誕生日・種類・公開日・写真を掲載。${zoo.description ? zoo.description.slice(0, 60) : ''}`.slice(0, 160)
@@ -2077,7 +2077,7 @@ function speciesHtml(species, babies, slugMap) {
   const zooSet = new Set(speciesBabies.map(b => b.zoo_name).filter(Boolean));
   const slug = encodeURI(species);  // 日本語URL用（% は二重エンコード防止のため使わない）
 
-  const title = `${species}の赤ちゃん ${new Date().getFullYear()}｜会える動物園${zooSet.size}園${count}頭【最新】 | どうベビ`;
+  const title = `${species}の赤ちゃん ${currentYearJst()}｜会える動物園${zooSet.size}園${count}頭【最新】 | どうベビ`;
   const desc = (count > 0
     ? `動物園にいる${species}の赤ちゃんをまとめて紹介。${sampleLead}${count}頭が全国${zooSet.size}園で暮らしています。${info ? info.desc.slice(0, 80) + '…' : ''}`
     : `${species}の赤ちゃんを動物園で探す。${info ? info.desc.slice(0, 140) + '…' : ''}`
@@ -2206,7 +2206,7 @@ ${siteNav('/babies/')}
 
   ${visibleFaqHtml}
 
-  ${genericAsoviewCta(`${esc(species)}に会える動物園の電子チケット。当日窓口と同じ料金で、並ばず入園できます。`)}
+  ${(info && recentBabies(speciesBabies).length >= MIN_RECENT_FOR_HUB_INDEX) ? zooTicketSection(speciesBabies, 3) : ''}
 
   ${otherSpeciesLinks}
 
@@ -2677,6 +2677,7 @@ function seasonCrossNav(current) {
     { key: 'spring', href: '/specials/spring/', label: `\u{1F338} ${SPRING_YEAR}年春の赤ちゃん特集` },
     { key: 'summer', href: '/specials/summer-2026/', label: '☀️ 2026年夏の赤ちゃん特集' },
     { key: 'holiday', href: '/specials/july-holiday-2026/', label: '\u{1F3D6}\u{FE0F} 7月の3連休に会える赤ちゃん' },
+    ...(rush2027Active() ? [{ key: 'rush2027', href: '/specials/baby-rush-2027/', label: '\u{1F389} 2027年ベビーラッシュ' }] : []),
     { key: 'rush', href: '/specials/baby-rush-2026/', label: '\u{1F389} 2026年ベビーラッシュ全記録' },
     { key: 'y2025', href: '/specials/born-2025/', label: '\u{1F43E} 2025年生まれの赤ちゃんまとめ' },
     { key: 'kanto', href: '/specials/kanto-baby-animals/', label: '\u{1F5FE} 関東で会える赤ちゃんまとめ' },
@@ -2795,7 +2796,7 @@ function kantoBabyAnimalsSpecialHtml(babies, slugMap) {
     </section>`;
   }).join('');
 
-  const title = `関東で“動物の赤ちゃん”に会える動物園まとめ2026｜今いる赤ちゃんを園別に紹介`;
+  const title = `関東で“動物の赤ちゃん”に会える動物園まとめ${currentYearJst()}｜今いる赤ちゃんを園別に紹介`;
   const desc = `関東（東京・神奈川・埼玉・千葉・栃木ほか）でいま動物の赤ちゃんに会える動物園${zoosCount}園・${list.length}頭を園別にまとめました。${speciesPhrase}など、料金・アクセス・授乳室やベビーカーなど子連れおでかけ情報つき。毎日更新。`.slice(0, 200);
   const canonical = `${SITE_BASE}/specials/kanto-baby-animals/`;
 
@@ -2813,7 +2814,7 @@ function kantoBabyAnimalsSpecialHtml(babies, slugMap) {
       <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
     </details>`).join('')}
   </section>`;
-  const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: '関東で動物の赤ちゃんに会える動物園まとめ2026', description: desc, url: canonical, datePublished: '2026-07-02', dateModified: new Date().toISOString().slice(0, 10), publisher: { '@type': 'Organization', name: 'どうベビ', url: SITE_BASE }, mainEntityOfPage: canonical });
+  const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: `関東で動物の赤ちゃんに会える動物園まとめ${currentYearJst()}`, description: desc, url: canonical, datePublished: '2026-07-02', dateModified: new Date().toISOString().slice(0, 10), publisher: { '@type': 'Organization', name: 'どうベビ', url: SITE_BASE }, mainEntityOfPage: canonical });
   const extraJsonLd = `<script type="application/ld+json">${faqLd}</script>`;
   const breadcrumbLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_BASE}/` },
@@ -2913,7 +2914,7 @@ function kansaiBabyAnimalsSpecialHtml(babies, slugMap) {
     </section>`;
   }).join('');
 
-  const title = `関西で“動物の赤ちゃん”に会える動物園まとめ2026｜園別に料金・アクセスつきで紹介`;
+  const title = `関西で“動物の赤ちゃん”に会える動物園まとめ${currentYearJst()}｜園別に料金・アクセスつきで紹介`;
   const desc = `関西（大阪・兵庫・京都ほか）でいま動物の赤ちゃんに会える動物園${zoosCount}園・${list.length}頭を園別に掲載。${speciesPhrase}など、入園料・アクセス・子連れ向け情報とあわせて毎日更新しています。`.slice(0, 200);
   const canonical = `${SITE_BASE}/specials/kansai-baby-animals/`;
 
@@ -2931,7 +2932,7 @@ function kansaiBabyAnimalsSpecialHtml(babies, slugMap) {
       <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
     </details>`).join('')}
   </section>`;
-  const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: '関西で動物の赤ちゃんに会える動物園まとめ2026', description: desc, url: canonical, datePublished: '2026-07-02', dateModified: new Date().toISOString().slice(0, 10), publisher: { '@type': 'Organization', name: 'どうベビ', url: SITE_BASE }, mainEntityOfPage: canonical });
+  const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: `関西で動物の赤ちゃんに会える動物園まとめ${currentYearJst()}`, description: desc, url: canonical, datePublished: '2026-07-02', dateModified: new Date().toISOString().slice(0, 10), publisher: { '@type': 'Organization', name: 'どうベビ', url: SITE_BASE }, mainEntityOfPage: canonical });
   const extraJsonLd = `<script type="application/ld+json">${faqLd}</script>`;
   const breadcrumbLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_BASE}/` },
@@ -2989,6 +2990,10 @@ ${siteFooter()}
 // ─── これからの予定（命名式・名前発表・公開開始など） 2026-12-28 ──
 // 再訪のきっかけ用。正本は data/upcoming-events.json（公式発表で確認できた予定だけを載せる）。
 // 終了日を過ぎた予定はビルド時に自動で消える（1日2回ビルド）。
+function currentYearJst() {
+  return Number(jstToday().slice(0, 4)); // ビルドはUTCで動くため、元日の朝もJSTの年を返す
+}
+
 function jstToday() {
   return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 }
@@ -3050,6 +3055,15 @@ function zooTicketLine(zooName) {
   const data = ZOO_AFFILIATE_MAP[zooName];
   if (!data || !data.asoview_url) return '';
   return `<p style="margin:.2rem 0 .8rem;font-size:.9rem;"><a href="${esc(data.asoview_url)}" target="_blank" rel="noopener sponsored" data-link-type="ticket-special" data-zoo-name="${esc(zooName)}" style="color:#0a7a5c;font-weight:700;">🎟️ ${esc(zooName)}のチケットを事前予約</a> <small style="color:#777;">広告</small></p>`;
+}
+
+/** 特集ページ用：掲載園のうち販売ページがある園だけを1か所にまとめる（なければ何も出さない） */
+function zooTicketSection(babies, limit = 8) {
+  const lines = [...new Set(babies.map(b => b.zoo_name).filter(Boolean))].map(zooTicketLine).filter(Boolean).slice(0, limit);
+  return lines.length ? `<section style="margin:1.8rem 0;">
+    <h2 style="font-size:1.2rem;margin:0 0 .6rem;">事前にチケットを買える園</h2>
+    ${lines.join('')}
+  </section>` : '';
 }
 
 // 春の特集：年が変わっても同じURL（/specials/spring/）を使い、検索評価を引き継ぐ。
@@ -3438,7 +3452,7 @@ ${siteNav('/')}
     <ul style="line-height:2;margin:0;padding-left:1.2rem;">${zooListHtml}</ul>
   </section>` : ''}
 
-  ${genericAsoviewCta('レッサーパンダに会える動物園の電子チケット。当日窓口と同じ料金で、並ばず入園できます。')}
+  ${zooTicketSection(targets)}
 
   <section style="margin:2rem 0;">
     <h2 style="font-size:1.2rem;margin:0 0 .6rem;">❓ レッサーパンダの赤ちゃん よくある質問</h2>
@@ -3726,7 +3740,7 @@ ${siteNav('/')}
     <ul style="line-height:2;margin:0;padding-left:1.2rem;">${zooListHtml}</ul>
   </section>` : ''}
 
-  ${genericAsoviewCta(`${SPECIES}に会える動物園の電子チケット。当日窓口と同じ料金で、並ばず入園できます。`)}
+  ${zooTicketSection(targets)}
 
   <section style="margin:2rem 0;">
     <h2 style="font-size:1.2rem;margin:0 0 .6rem;">❓ ${esc(SPECIES)}の赤ちゃん よくある質問</h2>
@@ -3754,9 +3768,18 @@ ${siteFooter()}
 // ─── 年別まとめ特集（2026ベビーラッシュ／2025年生まれ）PROP-20260702 P2・P3 ──
 // 検索実態: 「2026年 ベビーラッシュ」8〜12位（受け皿強化）／「動物園 赤ちゃん 2025」45表示・32位（受け皿新設）
 const YEAR_SPECIALS = [
+  { year: 2027, slug: 'baby-rush-2027', emoji: '\u{1F389}', datePublished: '2027-01-01', groupBy: 'month', crossKey: 'rush2027' },
   { year: 2026, slug: 'baby-rush-2026', emoji: '\u{1F389}', datePublished: '2026-07-02', groupBy: 'month', crossKey: 'rush' },
   { year: 2025, slug: 'born-2025', emoji: '\u{1F43E}', datePublished: '2026-07-02', groupBy: 'region', crossKey: 'y2025' },
 ];
+
+// 新しい年の特集は、赤ちゃんが3頭そろうまで作らない（薄いページを出さない）。そろえば自動で公開し、各所からリンクする。
+const YEAR_SPECIAL_MIN = 3;
+let activeYearSpecials = [];
+function setActiveYearSpecials(babies) {
+  activeYearSpecials = YEAR_SPECIALS.filter(cfg => babies.filter(b => (b.birthday || '').startsWith(String(cfg.year))).length >= YEAR_SPECIAL_MIN);
+}
+const rush2027Active = () => activeYearSpecials.some(cfg => cfg.year === 2027);
 
 function yearSpecialHtml(cfg, babies, slugMap) {
   const yearStr = String(cfg.year);
@@ -3764,6 +3787,8 @@ function yearSpecialHtml(cfg, babies, slugMap) {
     .filter(b => (b.birthday || '').startsWith(yearStr))
     .sort((a, b) => String(b.birthday).localeCompare(String(a.birthday)));
   const count = targets.length;
+  const isRush = cfg.groupBy === 'month';           // 月別タイムライン型（ベビーラッシュ）
+  const isThisYear = cfg.year === currentYearJst(); // 「今年」と書くのはその年の間だけ
   const zooSet = new Set(targets.map(b => b.zoo_name).filter(Boolean));
   const speciesList = [...new Set(targets.map(b => b.species).filter(Boolean))];
   const spPhrase = speciesList.slice(0, 4).join('・') || '人気の動物';
@@ -3776,31 +3801,31 @@ function yearSpecialHtml(cfg, babies, slugMap) {
   }
 
   let title, desc, h1, sub, intro, faqItems;
-  if (cfg.year === 2026) {
-    title = `2026年の動物園ベビーラッシュ｜今年生まれた赤ちゃん${count}頭を月別に総まとめ｜どうベビ`;
-    desc = `2026年に日本の動物園で誕生した赤ちゃん${count}頭を月別タイムラインで総まとめ。${spPhrase}など今年のベビーラッシュを、誕生日・公開状況・会える動物園とあわせて随時更新中。`.slice(0, 200);
-    h1 = `${cfg.emoji} 2026年<br>動物園ベビーラッシュ`;
-    sub = `今年生まれた赤ちゃん${count}頭の誕生タイムライン【随時更新】`;
+  if (isRush) {
+    title = `${cfg.year}年の動物園ベビーラッシュ｜${isThisYear ? '今年' : ''}生まれた赤ちゃん${count}頭を月別に総まとめ｜どうベビ`;
+    desc = `${cfg.year}年に日本の動物園で誕生した赤ちゃん${count}頭を月別タイムラインで総まとめ。${spPhrase}など${isThisYear ? '今年' : `${cfg.year}年`}のベビーラッシュを、誕生日・公開状況・会える動物園とあわせて紹介。`.slice(0, 200);
+    h1 = `${cfg.emoji} ${cfg.year}年<br>動物園ベビーラッシュ`;
+    sub = `${isThisYear ? '今年' : `${cfg.year}年に`}生まれた赤ちゃん${count}頭の誕生タイムライン【随時更新】`;
     intro = `
-    <p>「今年はどの動物園で、どんな赤ちゃんが生まれた？」に一気に答える、<strong>2026年生まれ全頭の記録ページ</strong>です。掲載するのは各園の公式発表・プレスリリースで誕生を確認できた子だけ。新しい誕生がわかりしだい、このタイムラインに追加していきます。</p>
+    <p>「${isThisYear ? '今年' : `${cfg.year}年`}はどの動物園で、どんな赤ちゃんが生まれた？」に一気に答える、<strong>${cfg.year}年生まれ全頭の記録ページ</strong>です。掲載するのは各園の公式発表・プレスリリースで誕生を確認できた子だけ。新しい誕生がわかりしだい、このタイムラインに追加していきます。</p>
     <p>いちばん新しいのは${esc(latestPhrase)}。名前がまだ決まっていない子は「なまえ待ちベビー」として掲載し、命名されたら更新します。<a href="/naming/" style="color:#0a7a5c;font-weight:700;text-decoration:none;">\u{1F5F3}\u{FE0F} 命名投票うけつけ中の子はこちら →</a></p>`;
     faqItems = [
-      { q: '2026年は動物園で何頭の赤ちゃんが生まれましたか？', a: `当サイトが園公式・プレスリリースで確認できた2026年生まれは現在${count}頭です（新しい発表があり次第追加します）。園が公表していない誕生もあるため、実際の総数はこれより多くなります。` },
+      { q: `${cfg.year}年は動物園で何頭の赤ちゃんが生まれましたか？`, a: `当サイトが園公式・プレスリリースで確認できた${cfg.year}年生まれは現在${count}頭です（新しい発表があり次第追加します）。園が公表していない誕生もあるため、実際の総数はこれより多くなります。` },
       { q: '生まれたばかりの赤ちゃんにはいつ会えますか？', a: '多くの園では母子の健康状態が安定するまで非公開で育て、生後数週間〜数か月してから一般公開が始まります。各カードの公開状況バッジで「いま会えるか」を確認できます。' },
       { q: '赤ちゃんの名前はいつ決まりますか？', a: '園によってさまざまで、飼育員が名付ける園もあれば、公式の愛称投票で来園者と一緒に決める園もあります。投票を受付中の子は当サイトの命名投票ハブでまとめています。' },
     ];
   } else {
     title = `動物園の赤ちゃん 2025年生まれ${count}頭まとめ｜成長中のこどもたちに会いに行く｜どうベビ`;
-    desc = `2025年に日本の動物園で生まれた赤ちゃん${count}頭を地域別に掲載。${spPhrase}など、生後半年〜1年のいちばん活発な時期を迎えたこどもたちの誕生日・公開状況・会える動物園がわかります。`.slice(0, 200);
+    desc = `2025年に日本の動物園で生まれた赤ちゃん${count}頭を地域別に掲載。${spPhrase}など、よちよち期を卒業して活発に動きまわるこどもたちの誕生日・公開状況・会える動物園がわかります。`.slice(0, 200);
     h1 = `${cfg.emoji} 2025年生まれの<br>赤ちゃんたち`;
     sub = `全国${zooSet.size}園・${count}頭。よちよち期を卒業した、いまが見頃`;
     intro = `
-    <p>2025年に生まれた子たちは、いま生後半年〜1年ほど。よちよち歩きを卒業して、走る・登る・じゃれ合うが日ごとに上手になる、<strong>見ていていちばん飽きない時期</strong>を迎えています。</p>
+    <p>2025年に生まれた子たちは、よちよち歩きを卒業して、走る・登る・じゃれ合うが日ごとに上手になる、<strong>見ていていちばん飽きない時期</strong>を迎えています。</p>
     <p>「赤ちゃんのうちに会いそびれた」という方もご安心を。体は少し大きくなっても、遊び盛りの今しか見られない表情があります。お住まいの地域のセクションからどうぞ。</p>`;
     faqItems = [
       { q: '2025年生まれはまだ「赤ちゃん」ですか？', a: 'ゾウやキリンのように成長がゆっくりな種では、1歳前後はまだ母親と一緒に過ごす立派な「こども」です。小型の種でも遊び盛りで、幼い仕草がたくさん残る時期です。' },
       { q: 'どの地域で会えますか？', a: `2025年生まれの${count}頭は全国${zooSet.size}園で暮らしています。このページの地域別セクションからお近くの園を探せます。` },
-      { q: '今年（2026年）生まれの最新ベビーはどこで見られますか？', a: '「2026年ベビーラッシュ」特集で、今年生まれた赤ちゃんを月別タイムラインで随時更新しています。' },
+      { q: '2026年生まれのベビーはどこで見られますか？', a: '「2026年ベビーラッシュ」特集で、2026年に生まれた赤ちゃんを月別タイムラインで紹介しています。' },
     ];
   }
 
@@ -3842,7 +3867,7 @@ function yearSpecialHtml(cfg, babies, slugMap) {
 
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org', '@type': 'Article',
-    headline: cfg.year === 2026 ? '2026年の動物園ベビーラッシュ — 今年生まれた赤ちゃん総まとめ' : '動物園の赤ちゃん 2025年生まれまとめ',
+    headline: isRush ? `${cfg.year}年の動物園ベビーラッシュ — 生まれた赤ちゃん総まとめ` : '動物園の赤ちゃん 2025年生まれまとめ',
     description: desc, url: canonical,
     datePublished: cfg.datePublished, dateModified: new Date().toISOString().slice(0, 10),
     author: { '@type': 'Organization', name: 'どうベビ編集部', url: SITE_BASE },
@@ -3858,7 +3883,7 @@ function yearSpecialHtml(cfg, babies, slugMap) {
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_BASE}/` },
       { '@type': 'ListItem', position: 2, name: '特集', item: `${SITE_BASE}/specials/` },
-      { '@type': 'ListItem', position: 3, name: cfg.year === 2026 ? '2026年ベビーラッシュ' : '2025年生まれまとめ', item: canonical },
+      { '@type': 'ListItem', position: 3, name: isRush ? `${cfg.year}年ベビーラッシュ` : '2025年生まれまとめ', item: canonical },
     ],
   });
   const extraJsonLd = `<script type="application/ld+json">${faqLd}</script>`;
@@ -3885,7 +3910,7 @@ ${siteNav('/')}
     <span aria-hidden="true"> › </span>
     <a href="/specials/">特集</a>
     <span aria-hidden="true"> › </span>
-    <span aria-current="page">${cfg.year === 2026 ? '2026年ベビーラッシュ' : '2025年生まれまとめ'}</span>
+    <span aria-current="page">${isRush ? `${cfg.year}年ベビーラッシュ` : '2025年生まれまとめ'}</span>
   </nav>
 
   <section class="page-hero">
@@ -3898,7 +3923,7 @@ ${siteNav('/')}
 
   ${sections || '<p>情報を準備中です。</p>'}
 
-  ${genericAsoviewCta()}
+  ${zooTicketSection(targets)}
 
   ${visibleFaq}
 
@@ -4330,17 +4355,23 @@ function specialsIndexHtml(babies) {
       heading: '関西で会える動物の赤ちゃんまとめ',
       text: `関西の動物園でいま会える赤ちゃん${kansaiCount}頭を、園別に料金・アクセス・子連れ情報つきで紹介します。`,
     },
+    ...(rush2027Active() ? [{
+      href: '/specials/baby-rush-2027/',
+      emoji: '\u{1F389}',
+      heading: '2027年ベビーラッシュ',
+      text: '2027年に日本の動物園で生まれた赤ちゃんを、月別タイムラインで紹介します。',
+    }] : []),
     {
       href: '/specials/baby-rush-2026/',
       emoji: '\u{1F389}',
       heading: '2026年ベビーラッシュ 全記録',
-      text: `今年、日本の動物園で生まれた赤ちゃん${rush26Count}頭を月別タイムラインで総まとめ。随時更新中。`,
+      text: `2026年に日本の動物園で生まれた赤ちゃん${rush26Count}頭を月別タイムラインで総まとめ。`,
     },
     {
       href: '/specials/born-2025/',
       emoji: '\u{1F43E}',
       heading: '2025年生まれの赤ちゃんまとめ',
-      text: `去年生まれの${born25Count}頭はいまが見頃。成長した姿に、地域別で会いに行けます。`,
+      text: `2025年生まれの${born25Count}頭。成長した姿に、地域別で会いに行けます。`,
     },
     {
       href: '/specials/sea-otter/',
@@ -4451,6 +4482,7 @@ function buildSitemapHtml(babies, newsItems, slugMap) {
       <li><a href="/specials/spring/">🌸 ${SPRING_YEAR}年春の赤ちゃん特集</a></li>
       <li><a href="/specials/summer-2026/">☀️ 2026年夏の動物園赤ちゃん特集</a></li>
       <li><a href="/specials/july-holiday-2026/">🏖️ 7月の3連休に会える赤ちゃん2026</a></li>
+      ${rush2027Active() ? '<li><a href="/specials/baby-rush-2027/">🎉 2027年ベビーラッシュ</a></li>' : ''}
       <li><a href="/specials/baby-rush-2026/">🎉 2026年ベビーラッシュ 全記録</a></li>
       <li><a href="/specials/born-2025/">🐾 2025年生まれの赤ちゃんまとめ</a></li>
       <li><a href="/specials/red-panda/">🐼 レッサーパンダの赤ちゃん特集</a></li>
@@ -4537,6 +4569,7 @@ function buildSitemap(babies, newsItems, slugMap) {
     { loc: `${SITE_BASE}/specials/kanto-baby-animals/`, priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/kansai-baby-animals/`, priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/endangered/`,      priority: '0.8', changefreq: 'weekly',  lastmod: today },
+    ...(rush2027Active() ? [{ loc: `${SITE_BASE}/specials/baby-rush-2027/`, priority: '0.8', changefreq: 'daily', lastmod: today }] : []),
     { loc: `${SITE_BASE}/specials/baby-rush-2026/`,  priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/born-2025/`,       priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/red-panda/`,        priority: '0.8', changefreq: 'weekly',  lastmod: today },
@@ -5460,6 +5493,7 @@ async function main() {
   console.log(`   ✅ ${zooCount} 園完了`);
 
   // ── 動物園一覧ページ ──
+  setActiveYearSpecials(babies);
   console.log(`\n🏛️  動物園一覧ページ生成中...`);
   writeHtml(path.join(WEB_DIR, 'zoos', 'index.html'), zooIndexHtml(babies));
   console.log(`   ✅ /zoos/ 出力`);
@@ -5573,7 +5607,7 @@ async function main() {
 
   // ── 年別まとめ特集（2026ベビーラッシュ／2025年生まれ）──
   console.log('\n🎉 年別まとめ特集ページ生成中...');
-  for (const cfg of YEAR_SPECIALS) {
+  for (const cfg of activeYearSpecials) {
     writeHtml(path.join(WEB_DIR, 'specials', cfg.slug, 'index.html'), yearSpecialHtml(cfg, babies, slugMap));
     console.log(`   ✅ /specials/${cfg.slug}/ 出力`);
   }
