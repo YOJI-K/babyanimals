@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-30",
+  "operations": [
+    {
+      "op": "update_baby",
+      "id": "5b83b731-78bf-4afc-812c-0e20ad02cdc5",
+      "set": {
+        "display_status": "pre"
+      },
+      "evidence_url": "https://www.higashiyama.city.nagoya.jp/news/2026/11/post-1577.html",
+      "reason": "公式発表で当面非公開と確認。公開中と表示されていたのを公開前に直す"
+    }
+  ]
+}
