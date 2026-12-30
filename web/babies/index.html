@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>赤ちゃん一覧（全158頭）| どうベビ</title>
-  <meta name="description" content="日本の動物園にいる赤ちゃん動物を一覧表示。現在158頭を掲載中。名前・種・誕生日・所属動物園で検索できます。" />
+  <title>赤ちゃん一覧（全160頭）| どうベビ</title>
+  <meta name="description" content="日本の動物園にいる赤ちゃん動物を一覧表示。現在160頭を掲載中。名前・種・誕生日・所属動物園で検索できます。" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="赤ちゃん一覧（全158頭）| どうベビ" />
-  <meta property="og:description" content="日本の動物園にいる赤ちゃん動物を一覧表示。現在158頭を掲載中。名前・種・誕生日・所属動物園で検索できます。" />
+  <meta property="og:title" content="赤ちゃん一覧（全160頭）| どうベビ" />
+  <meta property="og:description" content="日本の動物園にいる赤ちゃん動物を一覧表示。現在160頭を掲載中。名前・種・誕生日・所属動物園で検索できます。" />
   <meta property="og:url" content="https://zoobabies.jp/babies/" />
   <meta property="og:image" content="https://zoobabies.jp/assets/img/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -18,11 +18,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="/assets/css/style.css?v=7c4e5c59" />
+  <link rel="stylesheet" href="/assets/css/style.css?v=0d34df9b" />
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-YRQJXRMEN2"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-YRQJXRMEN2');</script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7279120932069417" crossorigin="anonymous"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"赤ちゃん一覧","description":"日本の動物園にいる赤ちゃん動物を一覧表示。現在158頭を掲載中。名前・種・誕生日・所属動物園で検索できます。","url":"https://zoobabies.jp/babies/","numberOfItems":158}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"赤ちゃん一覧","description":"日本の動物園にいる赤ちゃん動物を一覧表示。現在160頭を掲載中。名前・種・誕生日・所属動物園で検索できます。","url":"https://zoobabies.jp/babies/","numberOfItems":160}</script>
 </head>
 <body class="theme" data-page-size="12">
 <header class="site-header site-header--candy">
@@ -66,8 +66,8 @@
   <section class="page-hero"><h1 class="page-title">赤ちゃん一覧 ― いま会いに行ける</h1></section>
 
   <div id="controls" class="controls sticky" role="region" aria-label="検索と絞り込み">
-    <input id="q" type="search" placeholder="名前・動物種・園名で検索" aria-label="名前・動物種・園名で検索">
-    <select id="zoo" aria-label="所属動物園で絞り込み"><option value="">すべての動物園</option></select>
+    <input id="q" type="search" placeholder="名前・動物・動物園・県名で検索" aria-label="名前・動物種・動物園・都道府県で検索">
+    <select id="zoo" aria-label="都道府県・動物園で絞り込み"><option value="">すべての地域・動物園</option></select>
     <select id="sort" aria-label="並び替え">
       <option value="desc" selected>誕生日が新しい順</option>
       <option value="asc">誕生日が古い順</option>
@@ -84,18 +84,19 @@
   </div>
 
   <!-- SSG事前レンダリング: JS読み込み後は babies.js が最新データで上書き -->
+  <p id="count" class="list-count" role="status"></p>
   <div id="skeleton-babies" class="baby-grid" aria-hidden="true" style="display:none"></div>
   <div id="error" role="alert" style="display:none"></div>
   <div id="list" class="baby-grid" aria-live="polite" data-ssg-count="48">
     <div class="baby-card baby-card--v2">
         <a class="dbb-bc" role="listitem" href="/babies/エランド-アドベンチャーワールド/" aria-label="なまえ待ちベビー（エランド、アドベンチャーワールド）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦌</span><span class="ph-tile__icon">🦌</span><span class="ph-tile__label">ひづめのなかま</span></span><div class="dbb-bc__age">0歳</div></div>
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦌</span><span class="ph-tile__icon">🦌</span><span class="ph-tile__label">ひづめのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
           <div class="dbb-bc__body">
             <div class="dbb-bc__name">エランドのなまえ待ちベビー</div>
             <div class="dbb-bc__species">エランド</div>
             <div class="dbb-bc__zoo">📍 アドベンチャーワールド</div>
             <div class="dbb-bc__bday">🎂 2026/12/24</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -119,7 +120,7 @@
             <div class="dbb-bc__species">コガタペンギン</div>
             <div class="dbb-bc__zoo">📍 アドベンチャーワールド</div>
             <div class="dbb-bc__bday">🎂 2026/12/6</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -131,7 +132,7 @@
             <div class="dbb-bc__species">エランド</div>
             <div class="dbb-bc__zoo">📍 愛媛県立とべ動物園</div>
             <div class="dbb-bc__bday">🎂 2026/11/25</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -149,13 +150,13 @@
       </div>
       <div class="baby-card baby-card--v2">
         <a class="dbb-bc" role="listitem" href="/babies/コツメカワウソ-東武動物公園/" aria-label="なまえ待ちベビー（コツメカワウソ、東武動物公園）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--sea ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦦</span><span class="ph-tile__icon">🦦</span><span class="ph-tile__label">水べのなかま</span></span><div class="dbb-bc__age">0歳</div></div>
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--sea ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦦</span><span class="ph-tile__icon">🦦</span><span class="ph-tile__label">水べのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
           <div class="dbb-bc__body">
             <div class="dbb-bc__name">コツメカワウソのなまえ待ちベビー</div>
             <div class="dbb-bc__species">コツメカワウソ</div>
             <div class="dbb-bc__zoo">📍 東武動物公園</div>
             <div class="dbb-bc__bday">🎂 2026/10/18</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -179,19 +180,7 @@
             <div class="dbb-bc__species">キボシイワハイラックス</div>
             <div class="dbb-bc__zoo">📍 埼玉県こども動物自然公園</div>
             <div class="dbb-bc__bday">🎂 2026/10/1</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
-          </div>
-        </a>
-      </div>
-      <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/どんべえ-ケープハイラックス-長野市城山動物園/" aria-label="どんべえ（ケープハイラックス、長野市城山動物園）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐾</span><span class="ph-tile__icon">🐾</span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
-          <div class="dbb-bc__body">
-            <div class="dbb-bc__name">どんべえ</div>
-            <div class="dbb-bc__species">ケープハイラックス</div>
-            <div class="dbb-bc__zoo">📍 長野市城山動物園</div>
-            <div class="dbb-bc__bday">🎂 2026/9/28</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -208,6 +197,18 @@
         </a>
       </div>
       <div class="baby-card baby-card--v2">
+        <a class="dbb-bc" role="listitem" href="/babies/どんべえ-ケープハイラックス-長野市城山動物園/" aria-label="どんべえ（ケープハイラックス、長野市城山動物園）の詳細">
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐾</span><span class="ph-tile__icon">🐾</span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
+          <div class="dbb-bc__body">
+            <div class="dbb-bc__name">どんべえ</div>
+            <div class="dbb-bc__species">ケープハイラックス</div>
+            <div class="dbb-bc__zoo">📍 長野市城山動物園</div>
+            <div class="dbb-bc__bday">🎂 2026/9/28</div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="baby-card baby-card--v2">
         <a class="dbb-bc" role="listitem" href="/babies/シロテテナガザル-釧路市動物園/" aria-label="なまえ待ちベビー（シロテテナガザル、釧路市動物園）の詳細">
           <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--primate ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐒</span><span class="ph-tile__icon">🐒</span><span class="ph-tile__label">サルのなかま</span></span><div class="dbb-bc__age">0歳</div></div>
           <div class="dbb-bc__body">
@@ -215,7 +216,7 @@
             <div class="dbb-bc__species">シロテテナガザル</div>
             <div class="dbb-bc__zoo">📍 釧路市動物園</div>
             <div class="dbb-bc__bday">🎂 2026/9/6</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -251,7 +252,7 @@
             <div class="dbb-bc__species">アメリカビーバー</div>
             <div class="dbb-bc__zoo">📍 日立市かみね動物園</div>
             <div class="dbb-bc__bday">🎂 2026/8/17</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -287,7 +288,7 @@
             <div class="dbb-bc__species">アムールヒョウ</div>
             <div class="dbb-bc__zoo">📍 旭山動物園</div>
             <div class="dbb-bc__bday">🎂 2026/8/4</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -299,7 +300,19 @@
             <div class="dbb-bc__species">チンパンジー</div>
             <div class="dbb-bc__zoo">📍 福岡市動物園</div>
             <div class="dbb-bc__bday">🎂 2026/7/31</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="baby-card baby-card--v2">
+        <a class="dbb-bc" role="listitem" href="/babies/マンドリル-東山動植物園/" aria-label="なまえ待ちベビー（マンドリル、東山動植物園）の詳細">
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--primate ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐒</span><span class="ph-tile__icon">🐒</span><span class="ph-tile__label">サルのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
+          <div class="dbb-bc__body">
+            <div class="dbb-bc__name">マンドリルのなまえ待ちベビー</div>
+            <div class="dbb-bc__species">マンドリル</div>
+            <div class="dbb-bc__zoo">📍 東山動植物園</div>
+            <div class="dbb-bc__bday">🎂 2026/7/31</div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -323,7 +336,7 @@
             <div class="dbb-bc__species">オウサマペンギン</div>
             <div class="dbb-bc__zoo">📍 アドベンチャーワールド</div>
             <div class="dbb-bc__bday">🎂 2026/7/17</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -335,19 +348,19 @@
             <div class="dbb-bc__species">カピバラ</div>
             <div class="dbb-bc__zoo">📍 日立市かみね動物園</div>
             <div class="dbb-bc__bday">🎂 2026/7/14</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
       <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/レッサーパンダ-桐生が岡動物園/" aria-label="なまえ待ちベビー（レッサーパンダ、桐生が岡動物園）の詳細">
+        <a class="dbb-bc" role="listitem" href="/babies/つむぐ-さや-レッサーパンダ-桐生が岡動物園/" aria-label="つむぐ・さや（レッサーパンダ、桐生が岡動物園）の詳細">
           <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm"><img class="ph-tile__img" src="/assets/img/species/red-panda.svg" alt="" data-allow-big></span><span class="ph-tile__icon"><img class="ph-tile__img" src="/assets/img/species/red-panda.svg" alt="" data-allow-big></span><span class="ph-tile__label">けもののなかま</span></span><div class="dbb-bc__age">0歳</div></div>
           <div class="dbb-bc__body">
-            <div class="dbb-bc__name">レッサーパンダのなまえ待ちベビー</div>
+            <div class="dbb-bc__name">つむぐ・さや</div>
             <div class="dbb-bc__species">レッサーパンダ</div>
             <div class="dbb-bc__zoo">📍 桐生が岡動物園</div>
             <div class="dbb-bc__bday">🎂 2026/7/12</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
           </div>
         </a>
       </div>
@@ -359,7 +372,7 @@
             <div class="dbb-bc__species">レッサーパンダ</div>
             <div class="dbb-bc__zoo">📍 東山動植物園</div>
             <div class="dbb-bc__bday">🎂 2026/7/10</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -371,7 +384,19 @@
             <div class="dbb-bc__species">ケープハイラックス</div>
             <div class="dbb-bc__zoo">📍 京都市動物園</div>
             <div class="dbb-bc__bday">🎂 2026/7/8</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="baby-card baby-card--v2">
+        <a class="dbb-bc" role="listitem" href="/babies/あかり-みのり-レッサーパンダ-鯖江市西山動物園/" aria-label="あかり・みのり（レッサーパンダ、鯖江市西山動物園）の詳細">
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm"><img class="ph-tile__img" src="/assets/img/species/red-panda.svg" alt="" data-allow-big></span><span class="ph-tile__icon"><img class="ph-tile__img" src="/assets/img/species/red-panda.svg" alt="" data-allow-big></span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
+          <div class="dbb-bc__body">
+            <div class="dbb-bc__name">あかり・みのり</div>
+            <div class="dbb-bc__species">レッサーパンダ</div>
+            <div class="dbb-bc__zoo">📍 鯖江市西山動物園</div>
+            <div class="dbb-bc__bday">🎂 2026/7/8</div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
           </div>
         </a>
       </div>
@@ -425,13 +450,13 @@
       </div>
       <div class="baby-card baby-card--v2">
         <a class="dbb-bc" role="listitem" href="/babies/バンドウイルカ-アドベンチャーワールド/" aria-label="なまえ待ちベビー（バンドウイルカ、アドベンチャーワールド）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--sea ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐬</span><span class="ph-tile__icon">🐬</span><span class="ph-tile__label">水べのなかま</span></span><div class="dbb-bc__age">0歳</div></div>
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--sea ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐬</span><span class="ph-tile__icon">🐬</span><span class="ph-tile__label">水べのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
           <div class="dbb-bc__body">
             <div class="dbb-bc__name">バンドウイルカのなまえ待ちベビー</div>
             <div class="dbb-bc__species">バンドウイルカ</div>
             <div class="dbb-bc__zoo">📍 アドベンチャーワールド</div>
             <div class="dbb-bc__bday">🎂 2026/6/22</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -443,6 +468,42 @@
             <div class="dbb-bc__species">マレーバク</div>
             <div class="dbb-bc__zoo">📍 千葉市動物公園</div>
             <div class="dbb-bc__bday">🎂 2026/6/22</div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="baby-card baby-card--v2">
+        <a class="dbb-bc" role="listitem" href="/babies/アメリカビーバー-宇都宮動物園/" aria-label="なまえ待ちベビー（アメリカビーバー、宇都宮動物園）の詳細">
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦫</span><span class="ph-tile__icon">🦫</span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
+          <div class="dbb-bc__body">
+            <div class="dbb-bc__name">アメリカビーバーのなまえ待ちベビー</div>
+            <div class="dbb-bc__species">アメリカビーバー</div>
+            <div class="dbb-bc__zoo">📍 宇都宮動物園</div>
+            <div class="dbb-bc__bday">🎂 2026/6/21</div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="baby-card baby-card--v2">
+        <a class="dbb-bc" role="listitem" href="/babies/アメリカビーバー-長崎バイオパーク/" aria-label="なまえ待ちベビー（アメリカビーバー、長崎バイオパーク）の詳細">
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦫</span><span class="ph-tile__icon">🦫</span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
+          <div class="dbb-bc__body">
+            <div class="dbb-bc__name">アメリカビーバーのなまえ待ちベビー</div>
+            <div class="dbb-bc__species">アメリカビーバー</div>
+            <div class="dbb-bc__zoo">📍 長崎バイオパーク</div>
+            <div class="dbb-bc__bday">🎂 2026/6/18</div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="baby-card baby-card--v2">
+        <a class="dbb-bc" role="listitem" href="/babies/砥黄-砥黒-ジャガー-愛媛県立とべ動物園/" aria-label="砥黄・砥黒（ジャガー、愛媛県立とべ動物園）の詳細">
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--cat ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐆</span><span class="ph-tile__icon">🐆</span><span class="ph-tile__label">ネコのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
+          <div class="dbb-bc__body">
+            <div class="dbb-bc__name">砥黄・砥黒</div>
+            <div class="dbb-bc__species">ジャガー</div>
+            <div class="dbb-bc__zoo">📍 愛媛県立とべ動物園</div>
+            <div class="dbb-bc__bday">🎂 2026/6/16</div>
             <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
           </div>
         </a>
@@ -460,14 +521,14 @@
         </a>
       </div>
       <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/砥黄-砥黒-ジャガー-愛媛県立とべ動物園/" aria-label="砥黄・砥黒（ジャガー、愛媛県立とべ動物園）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--cat ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐆</span><span class="ph-tile__icon">🐆</span><span class="ph-tile__label">ネコのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
+        <a class="dbb-bc" role="listitem" href="/babies/カリフォルニアアシカ-東山動植物園/" aria-label="なまえ待ちベビー（カリフォルニアアシカ、東山動植物園）の詳細">
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--sea ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦭</span><span class="ph-tile__icon">🦭</span><span class="ph-tile__label">水べのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
           <div class="dbb-bc__body">
-            <div class="dbb-bc__name">砥黄・砥黒</div>
-            <div class="dbb-bc__species">ジャガー</div>
-            <div class="dbb-bc__zoo">📍 愛媛県立とべ動物園</div>
-            <div class="dbb-bc__bday">🎂 2026/6/16</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
+            <div class="dbb-bc__name">カリフォルニアアシカのなまえ待ちベビー</div>
+            <div class="dbb-bc__species">カリフォルニアアシカ</div>
+            <div class="dbb-bc__zoo">📍 東山動植物園</div>
+            <div class="dbb-bc__bday">🎂 2026/6/11</div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -479,31 +540,19 @@
             <div class="dbb-bc__species">エランド</div>
             <div class="dbb-bc__zoo">📍 アドベンチャーワールド</div>
             <div class="dbb-bc__bday">🎂 2026/6/11</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
       <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/ゴールデンターキン-多摩動物公園/" aria-label="なまえ待ちベビー（ゴールデンターキン、多摩動物公園）の詳細">
+        <a class="dbb-bc" role="listitem" href="/babies/ミナト-ゴールデンターキン-多摩動物公園/" aria-label="ミナト（ゴールデンターキン、多摩動物公園）の詳細">
           <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐾</span><span class="ph-tile__icon">🐾</span><span class="ph-tile__label">けもののなかま</span></span><div class="dbb-bc__age">0歳</div></div>
           <div class="dbb-bc__body">
-            <div class="dbb-bc__name">ゴールデンターキンのなまえ待ちベビー</div>
+            <div class="dbb-bc__name">ミナト</div>
             <div class="dbb-bc__species">ゴールデンターキン</div>
             <div class="dbb-bc__zoo">📍 多摩動物公園</div>
             <div class="dbb-bc__bday">🎂 2026/6/11</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
-          </div>
-        </a>
-      </div>
-      <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/カリフォルニアアシカ-東山動植物園/" aria-label="なまえ待ちベビー（カリフォルニアアシカ、東山動植物園）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--sea ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦭</span><span class="ph-tile__icon">🦭</span><span class="ph-tile__label">水べのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
-          <div class="dbb-bc__body">
-            <div class="dbb-bc__name">カリフォルニアアシカのなまえ待ちベビー</div>
-            <div class="dbb-bc__species">カリフォルニアアシカ</div>
-            <div class="dbb-bc__zoo">📍 東山動植物園</div>
-            <div class="dbb-bc__bday">🎂 2026/6/11</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
           </div>
         </a>
       </div>
@@ -515,19 +564,19 @@
             <div class="dbb-bc__species">カピバラ</div>
             <div class="dbb-bc__zoo">📍 神戸どうぶつ王国</div>
             <div class="dbb-bc__bday">🎂 2026/6/9</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
       <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/アメリカバク-神戸どうぶつ王国/" aria-label="なまえ待ちベビー（アメリカバク、神戸どうぶつ王国）の詳細">
+        <a class="dbb-bc" role="listitem" href="/babies/ムム-アメリカバク-神戸どうぶつ王国/" aria-label="ムム（アメリカバク、神戸どうぶつ王国）の詳細">
           <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦛</span><span class="ph-tile__icon">🦛</span><span class="ph-tile__label">ひづめのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
           <div class="dbb-bc__body">
-            <div class="dbb-bc__name">アメリカバクのなまえ待ちベビー</div>
+            <div class="dbb-bc__name">ムム</div>
             <div class="dbb-bc__species">アメリカバク</div>
             <div class="dbb-bc__zoo">📍 神戸どうぶつ王国</div>
             <div class="dbb-bc__bday">🎂 2026/6/6</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
           </div>
         </a>
       </div>
@@ -539,19 +588,43 @@
             <div class="dbb-bc__species">ヤクシカ</div>
             <div class="dbb-bc__zoo">📍 長野市城山動物園</div>
             <div class="dbb-bc__bday">🎂 2026/6/5</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
       <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/ペンギン-アドベンチャーワールド/" aria-label="なまえ待ちベビー（ペンギン、アドベンチャーワールド）の詳細">
+        <a class="dbb-bc" role="listitem" href="/babies/コガタペンギン-アドベンチャーワールド-b1a0b43f/" aria-label="なまえ待ちベビー（コガタペンギン、アドベンチャーワールド）の詳細">
           <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--bird ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐧</span><span class="ph-tile__icon">🐧</span><span class="ph-tile__label">鳥のなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
           <div class="dbb-bc__body">
-            <div class="dbb-bc__name">ペンギンのなまえ待ちベビー</div>
-            <div class="dbb-bc__species">ペンギン</div>
+            <div class="dbb-bc__name">コガタペンギンのなまえ待ちベビー</div>
+            <div class="dbb-bc__species">コガタペンギン</div>
             <div class="dbb-bc__zoo">📍 アドベンチャーワールド</div>
             <div class="dbb-bc__bday">🎂 2026/5/29</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="baby-card baby-card--v2">
+        <a class="dbb-bc" role="listitem" href="/babies/フッカー-アメリカビーバー-那須どうぶつ王国/" aria-label="フッカー（アメリカビーバー、那須どうぶつ王国）の詳細">
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦫</span><span class="ph-tile__icon">🦫</span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
+          <div class="dbb-bc__body">
+            <div class="dbb-bc__name">フッカー</div>
+            <div class="dbb-bc__species">アメリカビーバー</div>
+            <div class="dbb-bc__zoo">📍 那須どうぶつ王国</div>
+            <div class="dbb-bc__bday">🎂 2026/5/29</div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="baby-card baby-card--v2">
+        <a class="dbb-bc" role="listitem" href="/babies/アカカンガルー-宮崎市フェニックス自然動物園/" aria-label="なまえ待ちベビー（アカカンガルー、宮崎市フェニックス自然動物園）の詳細">
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦘</span><span class="ph-tile__icon">🦘</span><span class="ph-tile__label">けもののなかま</span></span><img src="https://www.miyazaki-city-zoo.jp/wp-content/uploads/2026/06/5bea5879659a1cd54a3822c723b821df.jpg" alt="なまえ待ちベビー" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove();"><div class="dbb-bc__age">0歳</div></div>
+          <div class="dbb-bc__body">
+            <div class="dbb-bc__name">アカカンガルーのなまえ待ちベビー</div>
+            <div class="dbb-bc__species">アカカンガルー</div>
+            <div class="dbb-bc__zoo">📍 宮崎市フェニックス自然動物園</div>
+            <div class="dbb-bc__bday">🎂 2026/5/28</div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -568,6 +641,18 @@
         </a>
       </div>
       <div class="baby-card baby-card--v2">
+        <a class="dbb-bc" role="listitem" href="/babies/アマニ-チンパンジー-天王寺動物園/" aria-label="アマニ（チンパンジー、天王寺動物園）の詳細">
+          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--primate ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐒</span><span class="ph-tile__icon">🐒</span><span class="ph-tile__label">サルのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
+          <div class="dbb-bc__body">
+            <div class="dbb-bc__name">アマニ</div>
+            <div class="dbb-bc__species">チンパンジー</div>
+            <div class="dbb-bc__zoo">📍 天王寺動物園</div>
+            <div class="dbb-bc__bday">🎂 2026/5/26</div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="baby-card baby-card--v2">
         <a class="dbb-bc" role="listitem" href="/babies/アクシスジカ-東武動物公園/" aria-label="なまえ待ちベビー（アクシスジカ、東武動物公園）の詳細">
           <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦌</span><span class="ph-tile__icon">🦌</span><span class="ph-tile__label">ひづめのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
           <div class="dbb-bc__body">
@@ -575,91 +660,7 @@
             <div class="dbb-bc__species">アクシスジカ</div>
             <div class="dbb-bc__zoo">📍 東武動物公園</div>
             <div class="dbb-bc__bday">🎂 2026/5/16</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
-          </div>
-        </a>
-      </div>
-      <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/サン-コモレビ-ボノ-ハク-ナギ-マヌルネコ-神戸どうぶつ王国/" aria-label="サン・コモレビ・ボノ・ハク・ナギ（マヌルネコ、神戸どうぶつ王国）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--cat ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐱</span><span class="ph-tile__icon">🐱</span><span class="ph-tile__label">ネコのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
-          <div class="dbb-bc__body">
-            <div class="dbb-bc__name">サン・コモレビ・ボノ・ハク・ナギ</div>
-            <div class="dbb-bc__species">マヌルネコ</div>
-            <div class="dbb-bc__zoo">📍 神戸どうぶつ王国</div>
-            <div class="dbb-bc__bday">🎂 2026/5/12</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
-          </div>
-        </a>
-      </div>
-      <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/マリカ-マンドリル-千葉市動物公園/" aria-label="マリカ（マンドリル、千葉市動物公園）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--primate ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐒</span><span class="ph-tile__icon">🐒</span><span class="ph-tile__label">サルのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
-          <div class="dbb-bc__body">
-            <div class="dbb-bc__name">マリカ</div>
-            <div class="dbb-bc__species">マンドリル</div>
-            <div class="dbb-bc__zoo">📍 千葉市動物公園</div>
-            <div class="dbb-bc__bday">🎂 2026/5/9</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
-          </div>
-        </a>
-      </div>
-      <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/タンチョウ-神戸市立王子動物園/" aria-label="なまえ待ちベビー（タンチョウ、神戸市立王子動物園）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--bird ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐦</span><span class="ph-tile__icon">🐦</span><span class="ph-tile__label">鳥のなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
-          <div class="dbb-bc__body">
-            <div class="dbb-bc__name">タンチョウのなまえ待ちベビー</div>
-            <div class="dbb-bc__species">タンチョウ</div>
-            <div class="dbb-bc__zoo">📍 神戸市立王子動物園</div>
-            <div class="dbb-bc__bday">🎂 2026/5/6</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
-          </div>
-        </a>
-      </div>
-      <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/オオアリクイ-よこはま動物園ズーラシア/" aria-label="なまえ待ちベビー（オオアリクイ、よこはま動物園ズーラシア）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐾</span><span class="ph-tile__icon">🐾</span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
-          <div class="dbb-bc__body">
-            <div class="dbb-bc__name">オオアリクイのなまえ待ちベビー</div>
-            <div class="dbb-bc__species">オオアリクイ</div>
-            <div class="dbb-bc__zoo">📍 よこはま動物園ズーラシア</div>
-            <div class="dbb-bc__bday">🎂 2026/5/2</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
-          </div>
-        </a>
-      </div>
-      <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/ヒバナ-ツボミ-アムールトラ-多摩動物公園/" aria-label="ヒバナ・ツボミ（アムールトラ、多摩動物公園）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--cat ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐯</span><span class="ph-tile__icon">🐯</span><span class="ph-tile__label">ネコのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
-          <div class="dbb-bc__body">
-            <div class="dbb-bc__name">ヒバナ・ツボミ</div>
-            <div class="dbb-bc__species">アムールトラ</div>
-            <div class="dbb-bc__zoo">📍 多摩動物公園</div>
-            <div class="dbb-bc__bday">🎂 2026/5/2</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
-          </div>
-        </a>
-      </div>
-      <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/ジェフロイクモザル-東武動物公園/" aria-label="なまえ待ちベビー（ジェフロイクモザル、東武動物公園）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--primate ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐒</span><span class="ph-tile__icon">🐒</span><span class="ph-tile__label">サルのなかま</span></span><div class="dbb-bc__age">0歳</div></div>
-          <div class="dbb-bc__body">
-            <div class="dbb-bc__name">ジェフロイクモザルのなまえ待ちベビー</div>
-            <div class="dbb-bc__species">ジェフロイクモザル</div>
-            <div class="dbb-bc__zoo">📍 東武動物公園</div>
-            <div class="dbb-bc__bday">🎂 2026/4/30</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
-          </div>
-        </a>
-      </div>
-      <div class="baby-card baby-card--v2">
-        <a class="dbb-bc" role="listitem" href="/babies/タイリクオオカミ-多摩動物公園/" aria-label="なまえ待ちベビー（タイリクオオカミ、多摩動物公園）の詳細">
-          <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐺</span><span class="ph-tile__icon">🐺</span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">0歳</div></div>
-          <div class="dbb-bc__body">
-            <div class="dbb-bc__name">タイリクオオカミのなまえ待ちベビー</div>
-            <div class="dbb-bc__species">タイリクオオカミ</div>
-            <div class="dbb-bc__zoo">📍 多摩動物公園</div>
-            <div class="dbb-bc__bday">🎂 2026/4/26</div>
-            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span></div>
+            <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
           </div>
         </a>
       </div>
@@ -668,6 +669,7 @@
     <div class="empty-state">
       <p class="empty-state__title">赤ちゃんが見つかりませんでした</p>
       <p class="empty-state__desc">検索条件を変えて試してみてください</p>
+      <button id="reset" class="dbb-mtab is-on" type="button">条件をクリアして全員を見る</button>
     </div>
   </div>
   <div class="more-wrap"><button id="more" type="button" style="display:none;">もっと読む</button></div>
@@ -681,12 +683,12 @@
         data-cf-beacon='{"token":"5b85d28b47c74f79b6ad1c1f19c0a758"}'></script>
 <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){if(window.twemoji)twemoji.parse(document.body,{folder:'svg',ext:'.svg',base:'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/'});});</script>
-<script defer src="/assets/js/baby-tile.js?v=7c4e5c59"></script>
-<script defer src="/assets/js/favorites.js?v=7c4e5c59"></script>
-<script defer src="/assets/js/search.js?v=7c4e5c59"></script>
-<script defer src="/assets/js/app.js?v=7c4e5c59"></script>
-<script defer src="/assets/js/babies.js?v=7c4e5c59"></script>
-<script defer src="/assets/js/analytics.js?v=7c4e5c59"></script>
+<script defer src="/assets/js/baby-tile.js?v=0d34df9b"></script>
+<script defer src="/assets/js/favorites.js?v=0d34df9b"></script>
+<script defer src="/assets/js/search.js?v=0d34df9b"></script>
+<script defer src="/assets/js/app.js?v=0d34df9b"></script>
+<script defer src="/assets/js/babies.js?v=0d34df9b"></script>
+<script defer src="/assets/js/analytics.js?v=0d34df9b"></script>
 <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){if(window.twemoji)twemoji.parse(document.body,{folder:'svg',ext:'.svg',base:'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/'});});</script>
 </body>
