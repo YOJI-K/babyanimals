@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="./assets/css/style.css?v=0d34df9b" />
+  <link rel="stylesheet" href="./assets/css/style.css?v=e92197e2" />
   <meta name="google-site-verification" content="yqP_OZz3Qm_iPw3wLSlhofOmYHwrFf3CyU7psadeE-U" />
   <meta name="google-adsense-account" content="ca-pub-7279120932069417">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7279120932069417"
@@ -29,7 +29,7 @@
   <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5b85d28b47c74f79b6ad1c1f19c0a758"}'></script>
   <link rel="canonical" href="https://zoobabies.jp/" />
 <!--SSG:jsonld:start-->
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"どうベビ","alternateName":"動物の赤ちゃん図鑑 どうベビ","url":"https://zoobabies.jp","inLanguage":"ja","description":"全国の動物園・水族館で生まれた赤ちゃんの最新情報をまとめて紹介するサイト。"},{"@context":"https://schema.org","@type":"Organization","name":"どうベビ","url":"https://zoobabies.jp","logo":"https://zoobabies.jp/assets/img/og.png"},{"@context":"https://schema.org","@type":"ItemList","name":"新着の赤ちゃん","itemListElement":[{"@type":"ListItem","position":1,"url":"https://zoobabies.jp/babies/エランド-アドベンチャーワールド/","name":"なまえ待ちベビー（エランド）"},{"@type":"ListItem","position":2,"url":"https://zoobabies.jp/babies/リョウジ-ケンスケ-ライオン-群馬サファリパーク/","name":"リョウジ・ケンスケ（ライオン）"},{"@type":"ListItem","position":3,"url":"https://zoobabies.jp/babies/コガタペンギン-アドベンチャーワールド/","name":"なまえ待ちベビー（コガタペンギン）"},{"@type":"ListItem","position":4,"url":"https://zoobabies.jp/babies/エランド-愛媛県立とべ動物園/","name":"なまえ待ちベビー（エランド）"},{"@type":"ListItem","position":5,"url":"https://zoobabies.jp/babies/ぴょん-キタイワトビペンギン-アドベンチャーワールド/","name":"ぴょん（キタイワトビペンギン）"},{"@type":"ListItem","position":6,"url":"https://zoobabies.jp/babies/チュロス-エランド-伊豆シャボテン動物公園/","name":"チュロス（エランド）"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebSite","name":"どうベビ","alternateName":"動物の赤ちゃん図鑑 どうベビ","url":"https://zoobabies.jp","inLanguage":"ja","description":"全国の動物園・水族館で生まれた赤ちゃんの最新情報をまとめて紹介するサイト。"},{"@context":"https://schema.org","@type":"Organization","name":"どうベビ","url":"https://zoobabies.jp","logo":"https://zoobabies.jp/assets/img/og.png"},{"@context":"https://schema.org","@type":"ItemList","name":"新着の赤ちゃん","itemListElement":[{"@type":"ListItem","position":1,"url":"https://zoobabies.jp/babies/エランド-アドベンチャーワールド/","name":"なまえ待ちベビー（エランド）"},{"@type":"ListItem","position":2,"url":"https://zoobabies.jp/babies/リョウジ-ケンスケ-ライオン-群馬サファリパーク/","name":"リョウジ・ケンスケ（ライオン）"},{"@type":"ListItem","position":3,"url":"https://zoobabies.jp/babies/コガタペンギン-アドベンチャーワールド/","name":"なまえ待ちベビー（コガタペンギン）"},{"@type":"ListItem","position":4,"url":"https://zoobabies.jp/babies/エランド-愛媛県立とべ動物園/","name":"なまえ待ちベビー（エランド）"},{"@type":"ListItem","position":5,"url":"https://zoobabies.jp/babies/ぴょん-キタイワトビペンギン-アドベンチャーワールド/","name":"ぴょん（キタイワトビペンギン）"},{"@type":"ListItem","position":6,"url":"https://zoobabies.jp/babies/ミナミコアリクイ-東山動植物園/","name":"なまえ待ちベビー（ミナミコアリクイ）"}]}]</script>
 <!--SSG:jsonld:end-->
 </head>
 <body class="theme">
@@ -65,7 +65,288 @@
     </section>
 
     <!-- 今会える赤ちゃん（data/visit-checks.json の確認記録から） -->
-    <!--SSG:opennow:start--><!--SSG:opennow:end-->
+    <!--SSG:opennow:start-->
+    <section class="dbb-sec open-now" aria-labelledby="open-now-title" style="margin-top:18px">
+      <div class="dbb-sech">
+        <div>
+          <h2 id="open-now-title" class="dbb-sect"><span class="dbb-dot" style="background:#1fb574"></span>今会える赤ちゃん</h2>
+          <p class="dbb-sec__sub">園の発表で公開を確認した25組</p>
+        </div>
+        <a class="dbb-sec__more" href="/babies/">一覧 ›</a>
+      </div>
+      <div class="dbb-mtabs open-now__tabs" role="group" aria-label="地域でしぼりこむ">
+        <button class="dbb-mtab is-on" type="button" data-open-region="" aria-pressed="true">全国</button>
+        <button class="dbb-mtab" type="button" data-open-region="関東" aria-pressed="false">関東</button>
+        <button class="dbb-mtab" type="button" data-open-region="中部" aria-pressed="false">中部</button>
+        <button class="dbb-mtab" type="button" data-open-region="近畿" aria-pressed="false">近畿</button>
+      </div>
+      <div id="open-now-list" class="dbb-rail" role="list">
+<a class="dbb-bc" role="listitem" data-region="近畿" href="/babies/コガタペンギン-アドベンチャーワールド/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--bird ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐧</span><span class="ph-tile__icon">🐧</span><span class="ph-tile__label">鳥のなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">コガタペンギンのなまえ待ちベビー</div>
+    <div class="dbb-bc__species">コガタペンギン・生後1か月未満</div>
+    <div class="dbb-bc__zoo">📍 アドベンチャーワールド（和歌山県）</div>
+    <div class="open-now__note">ペンギンベース1階。開園から17時まで</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="近畿" href="/babies/ぴょん-キタイワトビペンギン-アドベンチャーワールド/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--bird ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐧</span><span class="ph-tile__icon">🐧</span><span class="ph-tile__label">鳥のなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">ぴょん</div>
+    <div class="dbb-bc__species">キタイワトビペンギン・0歳（2か月）</div>
+    <div class="dbb-bc__zoo">📍 アドベンチャーワールド（和歌山県）</div>
+    <div class="open-now__note">海獣館2階。開園から17時まで</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="関東" href="/babies/コツメカワウソ-東武動物公園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--sea ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦦</span><span class="ph-tile__icon">🦦</span><span class="ph-tile__label">水べのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">コツメカワウソのなまえ待ちベビー</div>
+    <div class="dbb-bc__species">コツメカワウソ・0歳（2か月）</div>
+    <div class="dbb-bc__zoo">📍 東武動物公園（埼玉県）</div>
+    <div class="open-now__note">小獣舎の室内展示場。開園から15時まで。1月15日までの予定</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="近畿" href="/babies/サザンカ-プーズー-神戸どうぶつ王国/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦌</span><span class="ph-tile__icon">🦌</span><span class="ph-tile__label">ひづめのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">サザンカ</div>
+    <div class="dbb-bc__species">プーズー・0歳（2か月）</div>
+    <div class="dbb-bc__zoo">📍 神戸どうぶつ王国（兵庫県）</div>
+    <div class="open-now__note">「熱帯の森」。10時から17時まで</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="関東" href="/babies/キボシイワハイラックス-埼玉県こども動物自然公園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐾</span><span class="ph-tile__icon">🐾</span><span class="ph-tile__label">けもののなかま</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">キボシイワハイラックスのなまえ待ちベビー</div>
+    <div class="dbb-bc__species">キボシイワハイラックス・0歳（2か月）</div>
+    <div class="dbb-bc__zoo">📍 埼玉県こども動物自然公園（埼玉県）</div>
+    <div class="open-now__note">キリンテラス前の展示場</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="関東" href="/babies/ジェマ-オカピ-よこはま動物園ズーラシア/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦒</span><span class="ph-tile__icon">🦒</span><span class="ph-tile__label">ひづめのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">ジェマ</div>
+    <div class="dbb-bc__species">オカピ・0歳（3か月）</div>
+    <div class="dbb-bc__zoo">📍 よこはま動物園ズーラシア（神奈川県）</div>
+    <div class="open-now__note">屋内展示場</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="近畿" href="/babies/アヌーシャ-ゾウ-姫路セントラルパーク/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐘</span><span class="ph-tile__icon">🐘</span><span class="ph-tile__label">ひづめのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">アヌーシャ</div>
+    <div class="dbb-bc__species">ゾウ・0歳（4か月）</div>
+    <div class="dbb-bc__zoo">📍 姫路セントラルパーク（兵庫県）</div>
+    <div class="open-now__note">特別展示場で時間を限って公開</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="中部" href="/babies/マタコミツオビアルマジロ-東山動植物園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐾</span><span class="ph-tile__icon">🐾</span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">マタコミツオビアルマジロのなまえ待ちベビー</div>
+    <div class="dbb-bc__species">マタコミツオビアルマジロ・0歳（4か月）</div>
+    <div class="dbb-bc__zoo">📍 東山動植物園（愛知県）</div>
+    <div class="open-now__note">巣箱に入っていて見られないこともあります</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="中部" href="/babies/スンダスローロリス-東山動植物園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐿️</span><span class="ph-tile__icon">🐿️</span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">スンダスローロリスのなまえ待ちベビー</div>
+    <div class="dbb-bc__species">スンダスローロリス・0歳（4か月）</div>
+    <div class="dbb-bc__zoo">📍 東山動植物園（愛知県）</div>
+    <div class="open-now__note">非公開エリアと行き来できるため、見られないこともあります</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="中部" href="/babies/にくまる-コビトカバ-東山動植物園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦛</span><span class="ph-tile__icon">🦛</span><span class="ph-tile__label">ひづめのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">にくまる</div>
+    <div class="dbb-bc__species">コビトカバ・0歳（4か月）</div>
+    <div class="dbb-bc__zoo">📍 東山動植物園（愛知県）</div>
+    <div class="open-now__note">コビトカバ舎の屋内展示室。10時から12時の間に1〜2時間ほど</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="関東" href="/babies/イチハ-プーズー-埼玉県こども動物自然公園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦌</span><span class="ph-tile__icon">🦌</span><span class="ph-tile__label">ひづめのなかま</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">イチハ</div>
+    <div class="dbb-bc__species">プーズー・0歳（5か月）</div>
+    <div class="dbb-bc__zoo">📍 埼玉県こども動物自然公園（埼玉県）</div>
+    <div class="open-now__note">プーズー舎の室内展示室。9月15日に展示を再開</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="近畿" href="/babies/オウサマペンギン-アドベンチャーワールド/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--bird ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐧</span><span class="ph-tile__icon">🐧</span><span class="ph-tile__label">鳥のなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">オウサマペンギンのなまえ待ちベビー</div>
+    <div class="dbb-bc__species">オウサマペンギン・0歳（5か月）</div>
+    <div class="dbb-bc__zoo">📍 アドベンチャーワールド（和歌山県）</div>
+    <div class="open-now__note">海獣館2階。開園から17時まで</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="関東" href="/babies/つむぐ-さや-レッサーパンダ-桐生が岡動物園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm"><img class="ph-tile__img" src="/assets/img/species/red-panda.svg" alt="" data-allow-big></span><span class="ph-tile__icon"><img class="ph-tile__img" src="/assets/img/species/red-panda.svg" alt="" data-allow-big></span><span class="ph-tile__label">けもののなかま</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">つむぐ・さや</div>
+    <div class="dbb-bc__species">レッサーパンダ・0歳（5か月）</div>
+    <div class="dbb-bc__zoo">📍 桐生が岡動物園（群馬県）</div>
+    <div class="open-now__note">開園日は毎日。寝室と行き来できるため、外にいない時間もあります</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="中部" href="/babies/レッサーパンダ-東山動植物園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm"><img class="ph-tile__img" src="/assets/img/species/red-panda.svg" alt="" data-allow-big></span><span class="ph-tile__icon"><img class="ph-tile__img" src="/assets/img/species/red-panda.svg" alt="" data-allow-big></span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">レッサーパンダのなまえ待ちベビー</div>
+    <div class="dbb-bc__species">レッサーパンダ・0歳（5か月）</div>
+    <div class="dbb-bc__zoo">📍 東山動植物園（愛知県）</div>
+    <div class="open-now__note">レッサーパンダ舎。寝室と行き来できるため、見られないこともあります</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="中部" href="/babies/あかり-みのり-レッサーパンダ-鯖江市西山動物園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm"><img class="ph-tile__img" src="/assets/img/species/red-panda.svg" alt="" data-allow-big></span><span class="ph-tile__icon"><img class="ph-tile__img" src="/assets/img/species/red-panda.svg" alt="" data-allow-big></span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">あかり・みのり</div>
+    <div class="dbb-bc__species">レッサーパンダ・0歳（5か月）</div>
+    <div class="dbb-bc__zoo">📍 鯖江市西山動物園（福井県）</div>
+    <div class="open-now__note">14時30分から14時50分まで。9時から配る整理券（先着75名）が必要。雨の日は中止</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="関東" href="/babies/きのこ-レッサーパンダ-羽村市動物公園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm"><img class="ph-tile__img" src="/assets/img/species/red-panda.svg" alt="" data-allow-big></span><span class="ph-tile__icon"><img class="ph-tile__img" src="/assets/img/species/red-panda.svg" alt="" data-allow-big></span><span class="ph-tile__label">けもののなかま</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">きのこ</div>
+    <div class="dbb-bc__species">レッサーパンダ・0歳（6か月）</div>
+    <div class="dbb-bc__zoo">📍 羽村市動物公園（東京都）</div>
+    <div class="open-now__note">9月19日にお披露目</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="関東" href="/babies/ミナト-ゴールデンターキン-多摩動物公園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐾</span><span class="ph-tile__icon">🐾</span><span class="ph-tile__label">けもののなかま</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">ミナト</div>
+    <div class="dbb-bc__species">ゴールデンターキン・0歳（6か月）</div>
+    <div class="dbb-bc__zoo">📍 多摩動物公園（東京都）</div>
+    <div class="open-now__note">ターキン舎の大放飼場。10時から11時30分ごろまで</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="近畿" href="/babies/カピバラ-神戸どうぶつ王国/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐾</span><span class="ph-tile__icon">🐾</span><span class="ph-tile__label">けもののなかま</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">カピバラのなまえ待ちベビー</div>
+    <div class="dbb-bc__species">カピバラ・0歳（6か月）</div>
+    <div class="dbb-bc__zoo">📍 神戸どうぶつ王国（兵庫県）</div>
+    <div class="open-now__note">「パンタナール」。10月31日に展示を再開</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="近畿" href="/babies/ムム-アメリカバク-神戸どうぶつ王国/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦛</span><span class="ph-tile__icon">🦛</span><span class="ph-tile__label">ひづめのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">ムム</div>
+    <div class="dbb-bc__species">アメリカバク・0歳（6か月）</div>
+    <div class="dbb-bc__zoo">📍 神戸どうぶつ王国（兵庫県）</div>
+    <div class="open-now__note">屋外の「パンタナール」</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="関東" href="/babies/フッカー-アメリカビーバー-那須どうぶつ王国/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦫</span><span class="ph-tile__icon">🦫</span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">フッカー</div>
+    <div class="dbb-bc__species">アメリカビーバー・0歳（7か月）</div>
+    <div class="dbb-bc__zoo">📍 那須どうぶつ王国（栃木県）</div>
+    <div class="open-now__note">王国タウンの「ビーバースワンプ」。終日</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="関東" href="/babies/アクシスジカ-東武動物公園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦌</span><span class="ph-tile__icon">🦌</span><span class="ph-tile__label">ひづめのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">アクシスジカのなまえ待ちベビー</div>
+    <div class="dbb-bc__species">アクシスジカ・0歳（7か月）</div>
+    <div class="dbb-bc__zoo">📍 東武動物公園（埼玉県）</div>
+    <div class="open-now__note">アクシスジカ展示場</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="近畿" href="/babies/サン-コモレビ-ボノ-ハク-ナギ-マヌルネコ-神戸どうぶつ王国/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--cat ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐱</span><span class="ph-tile__icon">🐱</span><span class="ph-tile__label">ネコのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">サン・コモレビ・ボノ・ハク・ナギ</div>
+    <div class="dbb-bc__species">マヌルネコ・0歳（7か月）</div>
+    <div class="dbb-bc__zoo">📍 神戸どうぶつ王国（兵庫県）</div>
+    <div class="open-now__note">「アジアの森」。10時から13時30分はナギ、13時30分から17時はサン・コモレビ・ボノ・ハク</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="関東" href="/babies/ヒバナ-ツボミ-アムールトラ-多摩動物公園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--cat ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐯</span><span class="ph-tile__icon">🐯</span><span class="ph-tile__label">ネコのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">ヒバナ・ツボミ</div>
+    <div class="dbb-bc__species">アムールトラ・0歳（7か月）</div>
+    <div class="dbb-bc__zoo">📍 多摩動物公園（東京都）</div>
+    <div class="open-now__note">ガラス展示場。9時30分から16時まで。寝室にいて見られないこともあります</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="関東" href="/babies/ジュリア-ボルネオオランウータン-多摩動物公園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--primate ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦧</span><span class="ph-tile__icon">🦧</span><span class="ph-tile__label">サルのなかま</span></span></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">ジュリア</div>
+    <div class="dbb-bc__species">ボルネオオランウータン・0歳（9か月）</div>
+    <div class="dbb-bc__zoo">📍 多摩動物公園（東京都）</div>
+    <div class="open-now__note">オランウータン舎の室内展示場。9時30分から13時30分ごろまで</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" data-region="関東" href="/babies/イロハ-コビトカバ-上野動物園/">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦛</span><span class="ph-tile__icon">🦛</span><span class="ph-tile__label">ひづめのなかま</span></span><img src="https://www.tokyo-zoo.net/image/DDGallery/268/02_pygmy_hippo_Iroha.jpg" alt="イロハ" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove();"></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">イロハ</div>
+    <div class="dbb-bc__species">コビトカバ・1歳</div>
+    <div class="dbb-bc__zoo">📍 上野動物園（東京都）</div>
+    <div class="open-now__note">西園コビトカバ舎。9時30分から15時まで</div>
+    <div class="open-now__checked">12/30 確認</div>
+  </div>
+</a>
+      </div>
+      <script>
+      (function () {
+        var tabs = document.querySelectorAll('[data-open-region]'), rail = document.getElementById('open-now-list');
+        tabs.forEach(function (t) {
+          t.addEventListener('click', function () {
+            var r = t.getAttribute('data-open-region');
+            tabs.forEach(function (x) { x.classList.toggle('is-on', x === t); x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); });
+            rail.querySelectorAll('[data-region]').forEach(function (c) { c.hidden = !!r && c.getAttribute('data-region') !== r; });
+            rail.scrollLeft = 0;
+          });
+        });
+      })();
+      </script>
+    </section>
+<!--SSG:opennow:end-->
 
     <!--SSG:upcoming:start-->
     <section class="dbb-sec" aria-labelledby="upcoming-title" style="margin-top:22px">
@@ -144,32 +425,12 @@
     <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
   </div>
 </a>
-<a class="dbb-bc" role="listitem" href="/babies/パイ-ミーアキャット-高知県立のいち動物公園/" aria-label="パイ（ミーアキャット）">
-  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐾</span><span class="ph-tile__icon">🐾</span><span class="ph-tile__label">けもののなかま</span></span><div class="dbb-bc__age">2歳</div></div>
-  <div class="dbb-bc__body">
-    <div class="dbb-bc__name">パイ</div>
-    <div class="dbb-bc__species">ミーアキャット</div>
-    <div class="dbb-bc__zoo">📍 高知県立のいち動物公園</div>
-    <div class="dbb-bc__bday">🎂 2024/12/20</div>
-    <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
-  </div>
-</a>
 <a class="dbb-bc" role="listitem" href="/babies/うみ-ホッキョクグマ-のんほいパーク-豊橋総合動植物公園/" aria-label="うみ（ホッキョクグマ）">
   <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐻‍❄️</span><span class="ph-tile__icon">🐻‍❄️</span><span class="ph-tile__label">けもののなかま</span></span><div class="dbb-bc__age">2歳</div></div>
   <div class="dbb-bc__body">
     <div class="dbb-bc__name">うみ</div>
     <div class="dbb-bc__species">ホッキョクグマ</div>
     <div class="dbb-bc__zoo">📍 のんほいパーク（豊橋総合動植物公園）</div>
-    <div class="dbb-bc__bday">🎂 2024/12/20</div>
-    <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
-  </div>
-</a>
-<a class="dbb-bc" role="listitem" href="/babies/ナツ-ミーアキャット-高知県立のいち動物公園/" aria-label="ナツ（ミーアキャット）">
-  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐾</span><span class="ph-tile__icon">🐾</span><span class="ph-tile__label">けもののなかま</span></span><div class="dbb-bc__age">2歳</div></div>
-  <div class="dbb-bc__body">
-    <div class="dbb-bc__name">ナツ</div>
-    <div class="dbb-bc__species">ミーアキャット</div>
-    <div class="dbb-bc__zoo">📍 高知県立のいち動物公園</div>
     <div class="dbb-bc__bday">🎂 2024/12/20</div>
     <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
   </div>
@@ -194,6 +455,26 @@
     <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
   </div>
 </a>
+<a class="dbb-bc" role="listitem" href="/babies/パイ-ミーアキャット-高知県立のいち動物公園/" aria-label="パイ（ミーアキャット）">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐾</span><span class="ph-tile__icon">🐾</span><span class="ph-tile__label">けもののなかま</span></span><div class="dbb-bc__age">2歳</div></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">パイ</div>
+    <div class="dbb-bc__species">ミーアキャット</div>
+    <div class="dbb-bc__zoo">📍 高知県立のいち動物公園</div>
+    <div class="dbb-bc__bday">🎂 2024/12/20</div>
+    <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
+  </div>
+</a>
+<a class="dbb-bc" role="listitem" href="/babies/ナツ-ミーアキャット-高知県立のいち動物公園/" aria-label="ナツ（ミーアキャット）">
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐾</span><span class="ph-tile__icon">🐾</span><span class="ph-tile__label">けもののなかま</span></span><div class="dbb-bc__age">2歳</div></div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">ナツ</div>
+    <div class="dbb-bc__species">ミーアキャット</div>
+    <div class="dbb-bc__zoo">📍 高知県立のいち動物公園</div>
+    <div class="dbb-bc__bday">🎂 2024/12/20</div>
+    <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span></div>
+  </div>
+</a>
 <a class="dbb-bc" role="listitem" href="/babies/キクタロー-コアラ-横浜市立金沢動物園/" aria-label="キクタロー（コアラ）">
   <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--other ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🐨</span><span class="ph-tile__icon">🐨</span><span class="ph-tile__label">けもののなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">1歳</div></div>
   <div class="dbb-bc__body">
@@ -205,7 +486,7 @@
   </div>
 </a>
 <a class="dbb-bc" role="listitem" href="/babies/クッキー-エランド-伊豆シャボテン動物公園/" aria-label="クッキー（エランド）">
-  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦌</span><span class="ph-tile__icon">🦌</span><span class="ph-tile__label">ひづめのなかま</span></span><div class="dbb-bc__age">1歳</div></div>
+  <div class="dbb-bc__img has-tile"><span class="ph-tile ph-tile--hoof ph-tile--card" aria-hidden="true"><span class="ph-tile__wm">🦌</span><span class="ph-tile__icon">🦌</span><span class="ph-tile__label">ひづめのなかま</span><span class="ph-tile__chip"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>公式写真</span></span><div class="dbb-bc__age">1歳</div></div>
   <div class="dbb-bc__body">
     <div class="dbb-bc__name">クッキー</div>
     <div class="dbb-bc__species">エランド</div>
@@ -261,7 +542,7 @@
     <div class="dbb-bc__species">エランド</div>
     <div class="dbb-bc__zoo">📍 アドベンチャーワールド</div>
     <div class="dbb-bc__bday">🎂 2026/12/24</div>
-    <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
+    <div class="dbb-bc__status"><span class="dbb-badge dbb-badge--pre"><span class="dbb-badge__dot"></span>公開前</span><span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span></div>
   </div>
 </a>
 <!--SSG:hero:end--></div>
@@ -329,12 +610,12 @@
   </div>
   <div class="dbb-brow__badge">2ヶ月前</div>
 </a>
-<a class="dbb-brow" href="/babies/チュロス-エランド-伊豆シャボテン動物公園/" role="listitem">
-  <div class="dbb-brow__thumb has-tile"><span class="ph-tile ph-tile--hoof ph-tile--row" aria-hidden="true"><span class="ph-tile__icon">🦌</span></span></div>
+<a class="dbb-brow" href="/babies/ミナミコアリクイ-東山動植物園/" role="listitem">
+  <div class="dbb-brow__thumb has-tile"><span class="ph-tile ph-tile--other ph-tile--row" aria-hidden="true"><span class="ph-tile__icon">🐾</span></span></div>
   <div class="dbb-brow__info">
-    <div class="dbb-brow__name">チュロス</div>
-    <div class="dbb-brow__species">エランド</div>
-    <div class="dbb-brow__zoo">📍 伊豆シャボテン動物公園</div>
+    <div class="dbb-brow__name">ミナミコアリクイのなまえ待ちベビー</div>
+    <div class="dbb-brow__species">ミナミコアリクイ</div>
+    <div class="dbb-brow__zoo">📍 東山動植物園</div>
   </div>
   <div class="dbb-brow__badge">2ヶ月前</div>
 </a>
@@ -359,22 +640,22 @@
       <p style="margin:0 0 .6rem;color:#555;font-size:.92rem;line-height:1.6;">どうベビは全国の動物園・水族館で生まれた赤ちゃんの最新情報をまとめています。気になる動物の種類から、今会える赤ちゃんを探してみましょう。</p>
       <div style="display:flex;flex-wrap:wrap;">
 <!--SSG:specieshub:start-->
-<a href="/species/%E3%83%A9%E3%82%A4%E3%82%AA%E3%83%B3/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">ライオン <span style="opacity:.55;font-size:.85em;">9</span></a>
+<a href="/species/%E3%83%A9%E3%82%A4%E3%82%AA%E3%83%B3/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">ライオン <span style="opacity:.55;font-size:.85em;">10</span></a>
 <a href="/species/%E3%83%AC%E3%83%83%E3%82%B5%E3%83%BC%E3%83%91%E3%83%B3%E3%83%80/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">レッサーパンダ <span style="opacity:.55;font-size:.85em;">9</span></a>
 <a href="/species/%E3%82%A2%E3%83%A1%E3%83%AA%E3%82%AB%E3%83%93%E3%83%BC%E3%83%90%E3%83%BC/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">アメリカビーバー <span style="opacity:.55;font-size:.85em;">7</span></a>
 <a href="/species/%E3%83%9F%E3%83%BC%E3%82%A2%E3%82%AD%E3%83%A3%E3%83%83%E3%83%88/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">ミーアキャット <span style="opacity:.55;font-size:.85em;">7</span></a>
+<a href="/species/%E3%82%B1%E3%83%BC%E3%83%97%E3%83%8F%E3%82%A4%E3%83%A9%E3%83%83%E3%82%AF%E3%82%B9/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">ケープハイラックス <span style="opacity:.55;font-size:.85em;">6</span></a>
 <a href="/species/%E3%82%AD%E3%83%AA%E3%83%B3/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">キリン <span style="opacity:.55;font-size:.85em;">6</span></a>
 <a href="/species/%E3%82%A8%E3%83%A9%E3%83%B3%E3%83%89/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">エランド <span style="opacity:.55;font-size:.85em;">5</span></a>
 <a href="/species/%E3%82%B3%E3%83%84%E3%83%A1%E3%82%AB%E3%83%AF%E3%82%A6%E3%82%BD/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">コツメカワウソ <span style="opacity:.55;font-size:.85em;">5</span></a>
-<a href="/species/%E3%82%B1%E3%83%BC%E3%83%97%E3%83%8F%E3%82%A4%E3%83%A9%E3%83%83%E3%82%AF%E3%82%B9/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">ケープハイラックス <span style="opacity:.55;font-size:.85em;">5</span></a>
 <a href="/species/%E3%82%B3%E3%82%A2%E3%83%A9/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">コアラ <span style="opacity:.55;font-size:.85em;">5</span></a>
 <a href="/species/%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%88%E3%82%BF%E3%82%A4%E3%82%AC%E3%83%BC/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">ホワイトタイガー <span style="opacity:.55;font-size:.85em;">5</span></a>
 <a href="/species/%E3%82%BE%E3%82%A6/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">ゾウ <span style="opacity:.55;font-size:.85em;">4</span></a>
 <a href="/species/%E3%83%9E%E3%83%B3%E3%83%89%E3%83%AA%E3%83%AB/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">マンドリル <span style="opacity:.55;font-size:.85em;">4</span></a>
 <a href="/species/%E3%83%81%E3%83%B3%E3%83%91%E3%83%B3%E3%82%B8%E3%83%BC/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">チンパンジー <span style="opacity:.55;font-size:.85em;">4</span></a>
 <a href="/species/%E3%83%9E%E3%83%8C%E3%83%AB%E3%83%8D%E3%82%B3/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">マヌルネコ <span style="opacity:.55;font-size:.85em;">4</span></a>
+<a href="/species/%E3%83%8B%E3%83%9B%E3%83%B3%E3%82%B6%E3%83%AB/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">ニホンザル <span style="opacity:.55;font-size:.85em;">4</span></a>
 <a href="/species/%E3%83%88%E3%83%A9/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">トラ <span style="opacity:.55;font-size:.85em;">4</span></a>
-<a href="/species/%E3%82%B3%E3%83%93%E3%83%88%E3%82%AB%E3%83%90/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">コビトカバ <span style="opacity:.55;font-size:.85em;">3</span></a>
 <!--SSG:specieshub:end-->
       </div>
     </section>
@@ -406,10 +687,10 @@
     <small>© どうベビ（動物園ベビー情報）　<a href="/specials/" style="color:inherit;opacity:0.7;font-size:0.9em;">特集</a>　<a href="/about/" style="color:inherit;opacity:0.7;font-size:0.9em;">運営者情報</a>　<a href="/sitemap/" style="color:inherit;opacity:0.7;font-size:0.9em;">サイトマップ</a>　<a href="/privacy/" style="color:inherit;opacity:0.7;font-size:0.9em;">プライバシーポリシー</a>　<a href="/contact/" style="color:inherit;opacity:0.7;font-size:0.9em;">お問い合わせ</a></small>
   </footer>
 
-  <script src="./assets/js/baby-tile.js?v=0d34df9b" defer></script>
-  <script src="./assets/js/app.js?v=0d34df9b" defer></script>
-  <script src="./assets/js/favorites.js?v=0d34df9b" defer></script>
-  <script src="./assets/js/analytics.js?v=0d34df9b" defer></script>
-  <script defer src="/assets/js/search.js?v=0d34df9b"></script>
+  <script src="./assets/js/baby-tile.js?v=e92197e2" defer></script>
+  <script src="./assets/js/app.js?v=e92197e2" defer></script>
+  <script src="./assets/js/favorites.js?v=e92197e2" defer></script>
+  <script src="./assets/js/analytics.js?v=e92197e2" defer></script>
+  <script defer src="/assets/js/search.js?v=e92197e2"></script>
 </body>
 </html>
