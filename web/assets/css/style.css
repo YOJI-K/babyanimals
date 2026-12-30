@@ -2958,3 +2958,45 @@ body.theme{ background: var(--bg); }
 .official-post__link{ text-align:center; font-size:12px; margin:6px 0 0; }
 .ssg-detail__fig{ margin:0; }
 .ssg-detail__credit{ font-size:11px; color:#6b7a70; text-align:right; padding:4px 12px 0; }
+
+/* ================================================================== */
+/* 2026-12-30 使いやすさ改善                                           */
+/* ================================================================== */
+
+/* 下のメニュー：選択中のタブは緑地なので、アイコンも白にする（緑に緑で見えなかった） */
+.tabbar--stack .tabbar__link.is-active .tab-icon,
+.tabbar--stack .tabbar__link[aria-current="page"] .tab-icon{ color: #fff; }
+
+/* クラスのない文章・リスト・区画が画面の端に張り付かないようにする */
+main.container > :is(p, ul, section, div):not([class]){ padding-inline: 18px; }
+.ssg-related__title{ padding-inline: 18px; }
+
+/* 赤ちゃん一覧：検索欄を1行目いっぱいに */
+@media (max-width: 599px){
+  .controls.sticky input[type="search"]{ grid-column: 1 / -1; }
+  .controls.sticky #sort{ grid-column: auto; }
+  /* 16px未満だと iPhone で入力時に画面が拡大する */
+  .controls.sticky input[type="search"]{ font-size: 16px; }
+}
+.list-count{ margin: 0; padding: 0 18px 8px; font-size: 13px; color: #666; }
+#reset{ margin-top: 14px; }
+.list-count:empty{ display: none; }
+
+/* 赤ちゃんページ：会いに行く情報 */
+.ssg-detail__pills .dbb-badge{ align-self: center; }
+.visit-jump{
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 14px; padding: 12px 14px; border-radius: 12px;
+  background: #f0fdf4; border: 1px solid #86efac;
+  color: #15803d; font-size: 14px; font-weight: 700; text-decoration: none;
+}
+.visit-jump small{ font-size: 12px; font-weight: 400; color: #4d655b; }
+.visit-jump > span{ margin-left: auto; }
+.visit-cta{ scroll-margin-top: 72px; }
+.visit-info{ margin: 0 0 14px; font-size: 13px; line-height: 1.6; }
+.visit-info > div{
+  display: grid; grid-template-columns: 88px 1fr; gap: 8px;
+  padding: 8px 0; border-top: 1px solid rgba(21,128,61,.15);
+}
+.visit-info dt{ font-weight: 700; color: #4d655b; }
+.visit-info dd{ margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
