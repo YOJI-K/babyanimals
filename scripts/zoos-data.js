@@ -976,6 +976,33 @@ export function zooBySlug(slug) {
 }
 
 /** 既存 ZOO_AFFILIATE_MAP 形式で返す（後方互換） */
+// ── 宿泊リンク（楽天トラベル） ────────────────────────────────────────
+// 楽天アフィリエイトのIDが入るまで、宿泊リンクはどこにも出ない。
+// IDを入れると、下の園の「動物園ページ」だけに、チケットと同じ場所（基本情報・アクセス）に1本ずつ出る。
+// 赤ちゃんページ・特集・一覧には出さない（1ページの広告は1か所という決まりのため）。
+// IDの形：xxxxxxxx.xxxxxxxx.xxxxxxxx.xxxxxxxx（楽天アフィリエイトで作ったリンクの /hgc/ の直後の文字列。ページに載る公開情報）
+export const RAKUTEN_AFFILIATE_ID = '';
+
+// 泊まりで訪ねる人が多そうな、観光地にある園だけ（2026-12-30 に各ページが開くことを確認）
+export const HOTEL_AREAS = {
+  '旭山動物園':                     { label: '旭川・層雲峡', url: 'https://travel.rakuten.co.jp/yado/hokkaido/asahikawa.html' },
+  '那須どうぶつ王国':               { label: '那須・板室', url: 'https://travel.rakuten.co.jp/yado/tochigi/nasu.html' },
+  '伊豆アニマルキングダム':         { label: '東伊豆・河津', url: 'https://travel.rakuten.co.jp/yado/shizuoka/higashi.html' },
+  '富士サファリパーク':             { label: '御殿場・沼津・三島', url: 'https://travel.rakuten.co.jp/yado/shizuoka/numazu.html' },
+  'アドベンチャーワールド':         { label: '南紀白浜', url: 'https://travel.rakuten.co.jp/yado/wakayama/shirahama.html' },
+  '長崎バイオパーク':               { label: 'ハウステンボス・佐世保', url: 'https://travel.rakuten.co.jp/yado/nagasaki/sasebo.html' },
+  'アフリカンサファリ（九州自然動物公園）': { label: '別府・日出', url: 'https://travel.rakuten.co.jp/yado/oita/beppu.html' },
+  '沖縄こどもの国':                 { label: '沖縄市・北谷・読谷', url: 'https://travel.rakuten.co.jp/yado/okinawa/chubu.html' },
+};
+
+/** 宿泊リンク。IDが未設定・形が違う・対象外の園なら null */
+export function hotelLink(zooName, affiliateId = RAKUTEN_AFFILIATE_ID) {
+  const area = Object.hasOwn(HOTEL_AREAS, zooName) ? HOTEL_AREAS[zooName] : null;
+  if (!area || !/^[0-9a-f]{8}(\.[0-9a-f]{8}){3}$/.test(affiliateId)) return null;
+  const to = encodeURIComponent(area.url);
+  return { label: area.label, href: `https://hb.afl.rakuten.co.jp/hgc/${affiliateId}/?pc=${to}&m=${to}` };
+}
+
 export function toAffiliateMap() {
   const map = {};
   for (const z of ZOOS) {
