@@ -2667,6 +2667,7 @@ function areaQuickNav() {
 
 function seasonCrossNav(current) {
   const all = [
+    ...(gwPublishedNow ? [{ key: 'gw', href: '/specials/golden-week/', label: '\u{1F38F} ゴールデンウィークに会える赤ちゃん' }] : []),
     { key: 'spring', href: '/specials/spring/', label: `\u{1F338} ${SPRING_YEAR}年春の赤ちゃん特集` },
     { key: 'summer', href: '/specials/summer-2026/', label: '☀️ 2026年夏の赤ちゃん特集' },
     { key: 'holiday', href: '/specials/july-holiday-2026/', label: '\u{1F3D6}\u{FE0F} 7月の3連休に会える赤ちゃん' },
@@ -3027,8 +3028,8 @@ function calendarAddUrl(e, pageUrl) {
   return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }
 
-function upcomingEventsHtml(babies, slugMap, { limit = 0 } = {}) {
-  const all = loadUpcomingEvents();
+function upcomingEventsHtml(babies, slugMap, { limit = 0, from = '', to = '' } = {}) {
+  const all = loadUpcomingEvents().filter(e => (!from || (e.end_date || e.date) >= from) && (!to || e.date <= to));
   const events = limit ? all.slice(0, limit) : all;
   return events.map(e => {
     const baby = e.baby_id ? babies.find(b => b.id === e.baby_id) : null;
@@ -3104,6 +3105,8 @@ function springSpecialHtml(babies, slugMap) {
   const canonical = `${SITE_BASE}/specials/spring/`;
 
   const upcoming = upcomingEventsHtml(babies, slugMap);
+  const gw = gwState(babies);
+  const gwLink = gw.active ? `<p style="margin:.6rem 0 0;"><a href="/specials/golden-week/" style="color:#0a7a5c;font-weight:700;">ゴールデンウィークに開いている園の一覧を見る →</a></p>` : '';
   const ticketZoos = [...new Set(springBabies.map(b => b.zoo_name).filter(Boolean))].map(zooTicketLine).join('');
 
   const sections = regionOrder.map(rn => {
@@ -3168,6 +3171,7 @@ ${siteNav('/')}
     <p>${SPRING_YEAR}年の春に会える、<strong>${SPRING_YEAR - 1}年3月以降に生まれた赤ちゃん</strong>を地域別にまとめました。新しい誕生や名前の決定があるたびに書き足しています。</p>
     <p style="margin:.6rem 0 0;">おでかけしやすい連休：</p>
     <ul style="margin:.2rem 0 0;padding-left:1.3rem;">${SPRING_HOLIDAYS.map(([n, d]) => `<li><strong>${esc(n)}</strong> ${esc(d)}</li>`).join('')}</ul>
+    ${gwLink}
     <p style="margin:.6rem 0 0;">気になる子はカードのハートを押すと<a href="/favorites/" style="color:#0a7a5c;font-weight:700;">お気に入り</a>に残り、次に来たときすぐ見つかります。</p>
   </section>
 
@@ -3196,6 +3200,150 @@ ${siteNav('/')}
 
   <p style="text-align:center;margin:2rem 0;"><a class="dbb-cta" href="/babies/">全ての赤ちゃんを見る →</a></p>
 
+</main>
+${siteFooter()}
+<script defer src="/assets/js/analytics.js"></script>
+</body>
+</html>`;
+}
+
+
+// ─── ゴールデンウィーク特集（/specials/golden-week/・毎年同じURL）──────────
+// 春の特集との違い：「どの園がGWのどの日に開いているか」を公式発表で確かめた園だけを載せる。
+// 正本は data/gw-info.json。赤ちゃんがいる確認済みの園が GW_MIN_ZOOS 園そろうまではページを作らず、
+// リンクもサイトマップも出さない（薄いページを検索に出さないため）。そろえば次のビルドで自動公開される。
+// 連休が終わってもページは残し、翌年ぶんがそろったら gw-info.json を年ごと差し替える。
+const GW_MIN_ZOOS = 8;
+let gwPublishedNow = false; // main() で赤ちゃんデータ取得後に確定する
+
+function loadGwInfo() {
+  try {
+    const g = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/gw-info.json'), 'utf-8'));
+    const ymd = /^\d{4}-\d{2}-\d{2}$/;
+    if (!ymd.test(g.start || '') || !ymd.test(g.end || '')) throw new Error('start / end がありません');
+    const zoos = (g.zoos || []).filter(z => {
+      const ok = z && ZOOS.some(x => x.db_name === z.zoo_name) && Array.isArray(z.closed) && z.closed.every(d => ymd.test(d))
+        && z.hours && /^https?:\/\//.test(z.source_url || '') && ymd.test(z.checked || '');
+      if (!ok) console.warn(`   ⚠️  gw-info.json: 項目不足のため除外 ${z && z.zoo_name}`);
+      return ok;
+    });
+    return { start: g.start, end: g.end, zoos };
+  } catch (e) {
+    console.warn(`   ⚠️  gw-info.json 読込スキップ: ${e.message}`);
+    return null;
+  }
+}
+
+let gwCache = null;
+function gwState(babies) {
+  if (gwCache && gwCache.src === babies) return gwCache;
+  const info = loadGwInfo();
+  const none = { src: babies, info, zoos: [], babies: [], published: false, active: false };
+  if (!info) return (gwCache = none);
+  // 連休の時点でおおむね1歳2か月までの子。写真か公式投稿があり、連休までに公開される子に限る
+  const from = `${Number(info.start.slice(0, 4)) - 1}-03-01`;
+  const ok = babies.filter(b => {
+    const d = String(b.birthday || '').slice(0, 10);
+    if (!(d >= from && d <= info.end) || !(b.thumbnail_url || b.official_post_url)) return false;
+    return b.display_status !== 'pre' || (b.public_date && String(b.public_date).slice(0, 10) <= info.end);
+  }).sort((a, b) => String(b.birthday).localeCompare(String(a.birthday)));
+  const zoos = info.zoos
+    .map(z => ({ ...z, master: ZOOS.find(x => x.db_name === z.zoo_name), babies: ok.filter(b => b.zoo_name === z.zoo_name) }))
+    .filter(z => z.babies.length)
+    .sort((a, b) => b.babies.length - a.babies.length);
+  const published = zoos.length >= GW_MIN_ZOOS;
+  gwCache = { src: babies, info, zoos, babies: zoos.flatMap(z => z.babies), published, active: published && jstToday() <= info.end };
+  return gwCache;
+}
+
+function goldenWeekSpecialHtml(babies, slugMap) {
+  const { info, zoos, babies: list, active } = gwState(babies);
+  const year = info.start.slice(0, 4);
+  const days = [];
+  for (let d = new Date(`${info.start}T00:00:00Z`); d.toISOString().slice(0, 10) <= info.end; d.setUTCDate(d.getUTCDate() + 1)) days.push(d.toISOString().slice(0, 10));
+  const canonical = `${SITE_BASE}/specials/golden-week/`;
+  const title = `${year}年ゴールデンウィーク 赤ちゃんに会える動物園｜開園日と休園日｜どうベビ`;
+  const desc = `${year}年のゴールデンウィークに赤ちゃんに会える動物園${zoos.length}園の開園日・休園日・開園時間を、公式発表で確認してまとめました。会える赤ちゃんは${list.length}頭。日ごとの早見表つきです。`;
+  const checked = zoos.map(z => z.checked).sort().pop();
+
+  const allOpen = zoos.filter(z => !days.some(d => z.closed.includes(d)));
+  const th = 'padding:.45rem .15rem;border-bottom:2px solid #d6efe4;text-align:center;white-space:nowrap;';
+  const td = 'padding:.45rem .15rem;border-bottom:1px solid #e3efe8;text-align:center;';
+  const table = `<div style="overflow-x:auto;background:#fff;border:1px solid #d6efe4;border-radius:12px;padding:.4rem;">
+    <table style="width:100%;border-collapse:collapse;font-size:.85rem;">
+      <thead><tr><th scope="col" style="${th}text-align:left;">園</th>${days.map(d => { const [md, w] = fmtEventDate(d).split('（'); return `<th scope="col" style="${th}">${md}<br><span style="font-weight:normal;">${w.replace('）', '')}</span></th>`; }).join('')}</tr></thead>
+      <tbody>${zoos.map(z => `<tr><th scope="row" style="${td}text-align:left;min-width:6.5rem;"><a href="#gw-${esc(z.master.slug)}" style="color:#0a7a5c;">${esc(z.master.name)}</a></th>${days.map(d => z.closed.includes(d) ? `<td style="${td}background:#f3f3f3;color:#b3402a;font-weight:700;">休</td>` : `<td style="${td}color:#0a7a5c;"><span role="img" aria-label="開園">○</span></td>`).join('')}</tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+
+  const events = active ? upcomingEventsHtml(babies, slugMap, { from: info.start, to: info.end }) : '';
+  const sections = zoos.map(z => {
+    const closed = days.filter(d => z.closed.includes(d));
+    return `<section id="gw-${esc(z.master.slug)}" style="margin:1.8rem 0;">
+      <h2 style="font-size:1.15rem;margin:0 0 .5rem;"><a href="/zoos/${esc(z.master.slug)}/" style="color:#0a7a5c;text-decoration:none;">${esc(z.master.name)}</a> <span style="font-size:.82rem;color:#666;font-weight:normal;">${esc(z.master.prefecture)}・${z.babies.length}頭</span></h2>
+      <div style="margin:0 0 .8rem;padding:.7rem .9rem;background:rgba(255,255,255,0.6);border-radius:10px;font-size:.88rem;line-height:1.7;">
+        <div><strong>休園日</strong> ${closed.length ? closed.map(d => esc(fmtEventDate(d))).join('、') : '期間中は毎日開園'}</div>
+        <div><strong>開園時間</strong> ${esc(z.hours)}</div>
+        ${z.note ? `<div>${esc(z.note)}</div>` : ''}
+        <div><a href="${esc(z.source_url)}" target="_blank" rel="noopener" data-link-type="official" data-zoo-name="${esc(z.zoo_name)}" style="color:#0a7a5c;">公式発表</a>（${esc(fmtEventDate(z.checked))}に確認）</div>
+      </div>
+      <div class="baby-grid">${z.babies.map(b => zooBabyCardHtml(b, slugMap)).join('')}</div>
+    </section>`;
+  }).join('');
+
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: `${year}年ゴールデンウィーク 赤ちゃんに会える動物園`,
+    description: desc, url: canonical, dateModified: checked,
+    publisher: { '@type': 'Organization', name: 'どうベビ', url: SITE_BASE },
+    mainEntityOfPage: canonical,
+  });
+  const breadcrumbLd = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_BASE}/` },
+      { '@type': 'ListItem', position: 2, name: '特集', item: `${SITE_BASE}/specials/` },
+      { '@type': 'ListItem', position: 3, name: 'ゴールデンウィーク特集', item: canonical },
+    ],
+  });
+  const p = 'margin:.6rem 0 0;';
+
+  return `<!doctype html>
+<html lang="ja">
+${htmlHead({ ogImage: pickOgPhoto(list), title, desc, canonical, jsonLd, extraJsonLd: `<script type="application/ld+json">${breadcrumbLd}</script>` })}
+<body class="theme">
+${siteHeader()}
+${siteNav('/')}
+<main class="container" id="main">
+  <section class="page-hero">
+    <h1 class="page-title">\u{1F38F} ${year}年ゴールデンウィーク<br>赤ちゃんに会える動物園</h1>
+    <p class="page-subtitle">開園日を確認できた${zoos.length}園・赤ちゃん${list.length}頭</p>
+  </section>
+
+  <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.8;">
+    ${active ? '' : `<p style="margin:0 0 .6rem;"><strong>${year}年のゴールデンウィークは終わりました。</strong>下の開園日は${year}年のものです。今会える子は<a href="/babies/" style="color:#0a7a5c;font-weight:700;">赤ちゃん一覧</a>で確認できます。</p>`}
+    <p style="margin:0;">${esc(fmtEventDate(info.start))}〜${esc(fmtEventDate(info.end))}の開園日を、各園の公式発表で確認できた園だけ載せています。${allOpen.length ? `期間中に休園日がないのは${allOpen.length}園です。` : ''}</p>
+    <p style="${p}font-size:.88rem;">最後に確認した日：${esc(fmtEventDate(checked))}。赤ちゃんの展示は体調や天候で変わります。おでかけ前に公式サイトをご確認ください。</p>
+  </section>
+
+  <section style="margin:1.8rem 0;">
+    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">開園日の早見表</h2>
+    ${table}
+    <p style="font-size:.82rem;color:#666;margin:.4rem 0 0;">○＝開園　休＝休園日</p>
+  </section>
+
+  ${events ? `<section style="margin:1.8rem 0;">
+    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">連休中の予定</h2>
+    <ul style="list-style:none;margin:0;padding:0;">${events}</ul>
+  </section>` : ''}
+
+  ${sections}
+
+  ${active ? zooTicketSection(list) : ''}
+
+  ${areaQuickNav()}
+
+  ${seasonCrossNav('gw')}
 </main>
 ${siteFooter()}
 <script defer src="/assets/js/analytics.js"></script>
@@ -4335,7 +4483,14 @@ function specialsIndexHtml(babies) {
     publisher: { '@type': 'Organization', name: 'どうベビ', url: SITE_BASE },
   });
 
+  const gw = gwState(babies);
   const features = [
+    ...(gw.published ? [{
+      href: '/specials/golden-week/',
+      emoji: '\u{1F38F}',
+      heading: 'ゴールデンウィークに会える赤ちゃん',
+      text: `公式発表で開園日を確認できた${gw.zoos.length}園の休園日・開園時間と、会える赤ちゃん${gw.babies.length}頭をまとめました。`,
+    }] : []),
     {
       href: '/specials/kanto-baby-animals/',
       emoji: '🗾',
@@ -4473,6 +4628,7 @@ function buildSitemapHtml(babies, newsItems, slugMap) {
       <li><a href="/specials/">📚 特集・まとめ記事一覧</a></li>
       <li><a href="/specials/endangered/">🌍 絶滅危惧種の赤ちゃん特集</a></li>
       <li><a href="/specials/spring/">🌸 ${SPRING_YEAR}年春の赤ちゃん特集</a></li>
+      ${gwPublishedNow ? '<li><a href="/specials/golden-week/">🎏 ゴールデンウィークに会える赤ちゃん</a></li>' : ''}
       <li><a href="/specials/summer-2026/">☀️ 2026年夏の動物園赤ちゃん特集</a></li>
       <li><a href="/specials/july-holiday-2026/">🏖️ 7月の3連休に会える赤ちゃん2026</a></li>
       ${rush2027Active() ? '<li><a href="/specials/baby-rush-2027/">🎉 2027年ベビーラッシュ</a></li>' : ''}
@@ -4555,6 +4711,7 @@ function buildSitemap(babies, newsItems, slugMap) {
     { loc: `${SITE_BASE}/species/`,                  priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/area/`,                     priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/spring/`,          priority: '0.9', changefreq: 'weekly',  lastmod: today },
+    ...(gwPublishedNow ? [{ loc: `${SITE_BASE}/specials/golden-week/`, priority: '0.9', changefreq: 'daily', lastmod: today }] : []),
     { loc: `${SITE_BASE}/specials/summer-2026/`,     priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/july-holiday-2026/`, priority: '0.9', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/`,                 priority: '0.8', changefreq: 'weekly',  lastmod: today },
@@ -4856,7 +5013,8 @@ function patchIndexHtml(babies, newsItems, slugMap) {
   // 案1: 季節で「今の特集」カードを自動切替（春→夏→秋→冬）。特集が増えてもトップは3カード維持。
   const __mon = new Date().getMonth() + 1;
   let __ss;
-  if (__mon === 12 || __mon <= 5)    __ss = { href: './specials/spring/', emoji: '🌸', label: `${SPRING_YEAR}年<br>春の特集` };
+  if (gwState(babies).active)        __ss = { href: './specials/golden-week/', emoji: '🎏', label: 'GWに会える<br>赤ちゃん' };
+  else if (__mon === 12 || __mon <= 5)    __ss = { href: './specials/spring/', emoji: '🌸', label: `${SPRING_YEAR}年<br>春の特集` };
   else if (__mon >= 6 && __mon <= 8) __ss = { href: './specials/summer-2026/', emoji: '☀️', label: '2026年<br>夏の特集' };
   else                               __ss = { href: './specials/', emoji: '📚', label: '季節の<br>特集' };
   const __seasonCard = `<a href="${__ss.href}" style="display:block;padding:14px 12px;border-radius:14px;background:linear-gradient(135deg,#ffd6e7,#fff1d4);text-decoration:none;color:#5a3a3a;">
@@ -5415,6 +5573,7 @@ async function main() {
 
   // ── slug マップ構築 ──
   const slugMap = buildSlugMap(babies);
+  gwPublishedNow = gwState(babies).published;
 
   // ── 赤ちゃん個別ページ（slug URL + UUID リダイレクトスタブ）──
   console.log(`\n🐣 赤ちゃん個別ページ生成中 (${babies.length} 件)...`);
@@ -5578,6 +5737,17 @@ async function main() {
   writeHtml(path.join(WEB_DIR, 'specials', 'spring', 'index.html'), springSpecialHtml(babies, slugMap));
   fs.rmSync(path.join(WEB_DIR, 'specials', 'spring-2026'), { recursive: true, force: true }); // 旧URLは _redirects で301
   console.log(`   ✅ /specials/spring/ 出力`);
+
+  // ── ゴールデンウィーク特集（公式発表で確認できた園がそろうまで出力しない）──
+  const __gw = gwState(babies);
+  const __gwDir = path.join(WEB_DIR, 'specials', 'golden-week');
+  if (__gw.published) {
+    writeHtml(path.join(__gwDir, 'index.html'), goldenWeekSpecialHtml(babies, slugMap));
+    console.log(`\n🎏 /specials/golden-week/ 出力（確認済み${__gw.zoos.length}園）`);
+  } else {
+    if (babies.length > 0) fs.rmSync(__gwDir, { recursive: true, force: true });
+    console.log(`\n🎏 GW特集: 未公開（確認済みで赤ちゃんがいる園 ${__gw.zoos.length}/${GW_MIN_ZOOS}）`);
+  }
 
   // ── 夏の特集ページ ──
   console.log('\n☀️ 2026年夏特集ページ生成中...');
