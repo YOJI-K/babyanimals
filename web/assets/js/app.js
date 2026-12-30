@@ -31,9 +31,10 @@ function fmtBirthdayYMD(iso){
 
 /* 公開状況バッジ（公開中／近日公開）。display_status 不在時は非表示。 PROP-20260609-04 */
 function statusBadgeHTML(status){
-  // SSG(displayStatusBadge)と同じ既定：'pre' 以外（null含む）は「公開中」
+  // SSG と同じ表示（baby-tile.js が正本）
+  if (window.DBBTile) return window.DBBTile.statusBadgeHtml(status);
   return status === 'pre'
-    ? '<span class="dbb-badge dbb-badge--pre"><span class="dbb-badge__dot"></span>近日公開</span>'
+    ? '<span class="dbb-badge dbb-badge--pre"><span class="dbb-badge__dot"></span>公開前</span>'
     : '<span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span>';
 }
 
@@ -50,6 +51,7 @@ function loadStatusMap(){
 async function enrichDisplayStatus(list){
   if (!Array.isArray(list) || !list.length) return list;
   try { const m = await loadStatusMap(); list.forEach(b => { if (b && b.display_status == null) b.display_status = m.get(b.id); }); } catch(e){}
+  if (window.DBBTile) await window.DBBTile.applyVisitStatus(list);
   return list;
 }
 
@@ -219,10 +221,12 @@ function renderBabyRow(x, opts){
     let withZoo = rows;
     try { withZoo = await attachZooInfo(rows); } catch(e){ console.error(e); }
 
+    if (window.DBBTile) await window.DBBTile.applyVisitStatus(withZoo);
+
     const enriched = withZoo.map(b => {
       const bd = new Date(b.birthday);
       return { ...b, age: Y - bd.getFullYear(), day: bd.getDate(), month: bd.getMonth()+1 };
-    }).filter(b => b.age >= 0 && b.age <= 3 && b.display_status !== 'hidden') // 非公開の子は出さない
+    }).filter(b => b.age >= 0 && b.age <= 3 && b.display_status !== 'hidden' && b.display_status !== 'memorial') // 非公開の子は出さない
       .sort((a,b) => a.day - b.day || (a.name || '').localeCompare(b.name || '', 'ja'));
 
     monthCache.set(key, enriched);
@@ -804,7 +808,7 @@ async function fetchJSON(path){
       const mm = d.getMonth(), yyyy = d.getFullYear();
 
       const filtered = (all||[]).filter(b=>{
-        if(b.display_status === 'hidden') return false; // 非公開の子は出さない
+        if(b.display_status === 'hidden' || b.display_status === 'memorial') return false; // 非公開・亡くなった子は出さない
         if(!b.birthday) return false;
         const bd = new Date(b.birthday); if(isNaN(bd)) return false;
         if (bd.getMonth() !== mm) return false;        // 月一致

@@ -180,6 +180,40 @@
     return !!(b && (officialPost(b.official_post_url) || officialPost(b.thumbnail_url)));
   }
 
+  /* ---------- 公開状況 ---------- */
+  // public 以外は data/visit-checks.json（園の発表を確認した記録）をもとに SSG が決める
+  var STATUS = {
+    'public': ['public', '公開中'],
+    pre:      ['pre', '公開前'],
+    paused:   ['paused', '展示休止中'],
+    moved:    ['paused', 'ほかの施設へ'],
+    memorial: ['memorial', '亡くなりました'],
+    unknown:  ['unknown', '公開状況は未確認']
+  };
+
+  /** 公開状況バッジ（SSG / ブラウザ共通） */
+  function statusBadgeHtml(status) {
+    var s = STATUS[status] || STATUS['public'];
+    return '<span class="dbb-badge dbb-badge--' + s[0] + '"><span class="dbb-badge__dot"></span>' + s[1] + '</span>';
+  }
+
+  /** ブラウザ用：確認済みの公開状況（SSG が出力する JSON）を一覧データに重ねる */
+  var visitStatusPromise = null;
+  function applyVisitStatus(list) {
+    if (typeof fetch !== 'function' || !Array.isArray(list)) return Promise.resolve(list);
+    if (!visitStatusPromise) {
+      visitStatusPromise = fetch('/assets/data/visit-status.json')
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .catch(function () { return {}; });
+    }
+    return visitStatusPromise.then(function (m) {
+      list.forEach(function (b) {
+        if (b && m[b.id] && b.display_status !== 'hidden') b.display_status = m[b.id];
+      });
+      return list;
+    });
+  }
+
   /* ---------- 並び替え ---------- */
   /**
    * 生後 days 日以内の子だけ「写真あり → 写真なし」に並べ替える（各グループ内の順序は維持）。
@@ -265,6 +299,8 @@
 
   return {
     PHOTO_FIRST_DAYS: PHOTO_FIRST_DAYS,
+    statusBadgeHtml: statusBadgeHtml,
+    applyVisitStatus: applyVisitStatus,
     speciesInfo: speciesInfo,
     emojiFor: emojiFor,
     officialPost: officialPost,

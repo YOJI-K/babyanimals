@@ -34,10 +34,15 @@
    - **これからの予定**：命名式・名前発表・公開開始・期間限定公開の日程を公式発表で確認したら `data/upcoming-events.json` に足す
      （date, 期間なら end_date, 時刻が分かれば time, title, zoo_name, baby_id, note, source_url）。トップと春の特集に出る。
      延期・中止・日程変更が分かったら直す。終わった予定はビルド時に自動で消えるので、消し忘れは気にしなくてよい。
+   - **公開状況の確認記録**：園の公式発表を開いて、公開中・公開前・休止中・移動を確かめたら `data/visit-checks.json` に足す（または直す）。
+     トップの「今会える赤ちゃん」と、赤ちゃんページの「最終確認日」に出る。形式：
+     `"赤ちゃんのUUID": { "label": "園 種 名前", "status": "open|pre|paused|moved|memorial", "note": "場所・時間など短く", "checked": "確認した日", "source_url": "公式発表のURL" }`
+     `checked` は**実際に発表を開いた日だけ**を書く。開いていないのに日付だけ進めない。期間限定は `until`（最終日）と `then`（その後の status と note）を付ける。
+     60日より前の確認は「今会える赤ちゃん」から自動で外れるので、`checked` が古い順に毎日2〜3頭ずつ開き直す。
 6. 報告を書く：`data/research/YYYY-MM-DD.md`（登録がない日も必ず書く。健康診断が毎日これを確認する）。
    - 登録したもの（園・種・名前・何をしたか・根拠URL）／保留にしたもの（理由）／誤りとして記録したもの、を短く。
 7. コミットとプッシュ：
-   - `git add data/research data/registrations data/upcoming-events.json data/extractions/cursor.json && node scripts/extract/next-batch.mjs --commit-cursor`
+   - `git add data/research data/registrations data/upcoming-events.json data/visit-checks.json data/extractions/cursor.json && node scripts/extract/next-batch.mjs --commit-cursor`
    - コミットメッセージは `research: YYYY-MM-DD 日次調査（登録N件）`。**登録ファイルがあるときは [skip ci] を付けない**
      （付けると GitHub が反映処理ごと飛ばす）。登録がない日は `[skip ci]` を付ける。
    - `git push origin HEAD:main`

@@ -58,30 +58,14 @@
       <!--SSG:heroimg:start--><div class="dbb-hero__art" aria-hidden="true"><span>🐘</span><span>🐼</span><span>🦒</span><span>🐨</span><span>🦦</span></div><!--SSG:heroimg:end-->
       <div class="dbb-hero__grad" aria-hidden="true"></div>
       <div class="dbb-hero__body">
-        <div class="dbb-chip">🌿 今月のお誕生日をチェック</div>
+        <div class="dbb-chip">🌿 園の発表を毎日確認しています</div>
         <h1 class="dbb-hero__title">動物園の<br>赤ちゃんを<br>追いかけよう</h1>
         <a class="dbb-cta" href="/babies/">赤ちゃんを探す →</a>
       </div>
     </section>
 
-    <!-- 新ページ導線：種別ハブ＆春の特集 -->
-    <section class="dbb-sec" aria-label="特集" style="margin-top:18px">
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
-        <!--SSG:seasonspecial:start--><a href="./specials/spring/" style="display:block;padding:14px 12px;border-radius:14px;background:linear-gradient(135deg,#ffd6e7,#fff1d4);text-decoration:none;color:#5a3a3a;">
-          <div style="font-size:1.6rem;line-height:1;">🌸</div>
-          <div style="font-weight:700;margin-top:4px;font-size:0.95rem;">2027年<br>春の特集</div>
-        </a><!--SSG:seasonspecial:end-->
-        <a href="./species/" style="display:block;padding:14px 12px;border-radius:14px;background:linear-gradient(135deg,#d4ecff,#e3ffd6);text-decoration:none;color:#264f4f;">
-          <div style="font-size:1.6rem;line-height:1;">🐾</div>
-          <div style="font-weight:700;margin-top:4px;font-size:0.95rem;">動物の<br>種類で探す</div>
-        </a>
-        <a href="./area/" style="display:block;padding:14px 12px;border-radius:14px;background:linear-gradient(135deg,#d6f5e4,#fff7d6);text-decoration:none;color:#264f4f;">
-          <div style="font-size:1.6rem;line-height:1;">🗾</div>
-          <div style="font-weight:700;margin-top:4px;font-size:0.95rem;">近くの<br>地域で探す</div>
-        </a>
-      </div>
-      <p style="text-align:center;margin:.6rem 0 0;font-size:.85rem;"><a href="./specials/" style="color:#0a7a5c;text-decoration:none;">特集をすべて見る ›</a></p>
-    </section>
+    <!-- 今会える赤ちゃん（data/visit-checks.json の確認記録から） -->
+    <!--SSG:opennow:start--><!--SSG:opennow:end-->
 
     <!--SSG:upcoming:start-->
     <section class="dbb-sec" aria-labelledby="upcoming-title" style="margin-top:22px">
@@ -107,6 +91,25 @@
     </li></ul>
     </section>
 <!--SSG:upcoming:end-->
+
+    <!-- 新ページ導線：種別ハブ＆春の特集 -->
+    <section class="dbb-sec" aria-label="特集" style="margin-top:18px">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        <!--SSG:seasonspecial:start--><a href="./specials/spring/" style="display:block;padding:14px 12px;border-radius:14px;background:linear-gradient(135deg,#ffd6e7,#fff1d4);text-decoration:none;color:#5a3a3a;">
+          <div style="font-size:1.6rem;line-height:1;">🌸</div>
+          <div style="font-weight:700;margin-top:4px;font-size:0.95rem;">2027年<br>春の特集</div>
+        </a><!--SSG:seasonspecial:end-->
+        <a href="./species/" style="display:block;padding:14px 12px;border-radius:14px;background:linear-gradient(135deg,#d4ecff,#e3ffd6);text-decoration:none;color:#264f4f;">
+          <div style="font-size:1.6rem;line-height:1;">🐾</div>
+          <div style="font-weight:700;margin-top:4px;font-size:0.95rem;">動物の<br>種類で探す</div>
+        </a>
+        <a href="./area/" style="display:block;padding:14px 12px;border-radius:14px;background:linear-gradient(135deg,#d6f5e4,#fff7d6);text-decoration:none;color:#264f4f;">
+          <div style="font-size:1.6rem;line-height:1;">🗾</div>
+          <div style="font-weight:700;margin-top:4px;font-size:0.95rem;">近くの<br>地域で探す</div>
+        </a>
+      </div>
+      <p style="text-align:center;margin:.6rem 0 0;font-size:.85rem;"><a href="./specials/" style="color:#0a7a5c;text-decoration:none;">特集をすべて見る ›</a></p>
+    </section>
 
     <!-- 今月お誕生日（0〜3歳） -->
     <section class="dbb-sec" aria-labelledby="hero-title">

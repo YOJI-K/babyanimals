@@ -84,6 +84,7 @@
       const inList = `(${ids.map(encodeURIComponent).join(',')})`;
       const url = `${SB_URL}/rest/v1/babies?select=id,name,species,birthday,zoo_id,thumbnail_url,display_status,zoo:zoos(name)&id=in.${inList}`;
       const rows = await fetch(url, { headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}` }, cache: 'no-store' }).then(r => r.json());
+      if (window.DBBTile) await window.DBBTile.applyVisitStatus(rows);
       const order = new Map(ids.map((id, i) => [id, i]));
       (rows || []).sort((a, b) => (order.get(a.id) ?? 999) - (order.get(b.id) ?? 999));
       const nowY = new Date().getFullYear();
