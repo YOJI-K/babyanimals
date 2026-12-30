@@ -50,10 +50,22 @@
   </header>
 
   <nav class="tabbar tabbar--stack" aria-label="メイン">
-    <a class="tabbar__link" href="/"><span class="tabbar__text">ホーム</span></a>
-    <a class="tabbar__link" href="/babies/"><span class="tabbar__text">赤ちゃん</span></a>
-    <a class="tabbar__link" href="/zoos/"><span class="tabbar__text">動物園</span></a>
-    <a class="tabbar__link" href="/calendar/"><span class="tabbar__text">カレンダー</span></a>
+    <a class="tabbar__link" href="/" title="ホーム">
+      <svg class="tab-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/icons.svg#icon-home"></use></svg>
+      <span class="tabbar__text">ホーム</span>
+    </a>
+    <a class="tabbar__link" href="/babies/" title="赤ちゃん">
+      <svg class="tab-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/icons.svg#icon-paw"></use></svg>
+      <span class="tabbar__text">赤ちゃん</span>
+    </a>
+    <a class="tabbar__link" href="/zoos/" title="動物園">
+      <svg class="tab-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/icons.svg#icon-landmark"></use></svg>
+      <span class="tabbar__text">動物園</span>
+    </a>
+    <a class="tabbar__link" href="/calendar/" title="カレンダー">
+      <svg class="tab-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/icons.svg#icon-calendar"></use></svg>
+      <span class="tabbar__text">カレンダー</span>
+    </a>
   </nav>
 
   <main class="container about-body" id="main">

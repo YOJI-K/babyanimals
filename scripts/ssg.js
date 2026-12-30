@@ -19,6 +19,10 @@ import { fileURLToPath } from 'url';
 import crypto from 'crypto';
 import { ZOOS, groupByPrefecture, toAffiliateMap } from './zoos-data.js';
 
+// GitHub Actions は UTC で動くため、JST 06:00 のビルドでは「今日」が前日になり、
+// 月初はカレンダーが前月のまま・誕生日当日の年齢が1つ若いまま出ていた。日付計算は日本時間にそろえる。
+process.env.TZ = 'Asia/Tokyo';
+
 const __dirname  = path.dirname(fileURLToPath(import.meta.url));
 
 // 画像なし赤ちゃんの動物タイル／公式投稿判定（ブラウザと共通の web/assets/js/baby-tile.js を読み込む）
@@ -213,10 +217,10 @@ function babyCardHeading(b) {
   return n;
 }
 
-/** なまえ募集中バッジ（名前未確定のみ） */
+/** なまえ待ちバッジ（名前未確定のみ。公募しているとは限らないので「募集中」とは書かない） */
 function namingBadgeHtml(b) {
   return displayBabyName(b) === PROVISIONAL_BABY_NAME
-    ? '<span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span>'
+    ? '<span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span>'
     : '';
 }
 
@@ -674,6 +678,22 @@ function quickTicketHtml(zooName) {
   return `<p class="quick-ticket"><a href="${esc(url)}" target="_blank" rel="noopener sponsored" data-link-type="ticket-quick" data-zoo-name="${esc(zooName)}">🎟️ ${esc(zooName)}のチケットを見る</a><span class="quick-ticket__pr">広告</span></p>`;
 }
 
+/** 赤ちゃんページ用：おでかけに必要な営業時間・休園日・料金・アクセス（元データは zoos-data.js） */
+function visitInfoHtml(zooName) {
+  const z = ZOOS.find(x => x.db_name === zooName);
+  if (!z) return '';
+  const rows = [
+    ['🕘 営業時間', z.hours],
+    ['📅 休園日', z.closed_days],
+    ['💴 入園料', z.fees],
+    ['🚃 アクセス', z.nearest_station],
+  ].filter(([, v]) => v);
+  if (!rows.length) return '';
+  return `<dl class="visit-info">
+      ${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v).replace(/\n/g, '<br>')}</dd></div>`).join('\n      ')}
+    </dl>`;
+}
+
 /** 動物園リンクボタン HTML を生成（ssg.js 用） */
 function zooLinksHtml(zooName, animalName) {
   const data = ZOO_AFFILIATE_MAP[zooName];
@@ -717,13 +737,14 @@ function zooLinksHtml(zooName, animalName) {
   }
   if (!buttons.length) return '';
 
-  return `<section class="visit-cta">
+  return `<section class="visit-cta" id="visit">
     <h2 class="visit-cta__title">🎟️ この子に会いに行こう</h2>
-    <p class="visit-cta__lead">${safeZoo}で待っています。当日窓口と同じ料金で、並ばず入園できます。</p>
+    <p class="visit-cta__lead">${safeZoo}で待っています。${data.asoview_url ? '当日窓口と同じ料金で、並ばず入園できます。' : 'お出かけ前に営業時間と休園日をご確認ください。'}</p>
+    ${visitInfoHtml(zooName)}
     <div class="zoo-links" aria-label="${safeZoo}へのリンク">
       ${buttons.join('\n      ')}
     </div>
-    <p class="zoo-link__note">アソビュー（正規取扱）｜お支払額は当日窓口と変わりません</p>
+    <p class="zoo-link__note">${data.asoview_url ? 'アソビュー（正規取扱）｜お支払額は当日窓口と変わりません' : 'アソビューのトップページが開きます。取り扱いのない動物園もあります'}</p>
   </section>`;
 }
 
@@ -820,8 +841,13 @@ function speciesSpecialHref(species) {
 }
 
 // ─── 命名投票CTA（なまえ待ち＋公式投票URLがある時のみ） PROP第1波 ──
+/** 命名投票の締切を過ぎているか（締切日の当日はまだ受付中） */
+function namingClosed(b) {
+  return !!(b && b.naming_deadline && String(b.naming_deadline).slice(0, 10) < jstToday());
+}
+
 function namingVoteCtaHtml(b) {
-  if (!b || b.name_status !== 'provisional' || !b.naming_url) return '';
+  if (!b || b.name_status !== 'provisional' || !b.naming_url || namingClosed(b)) return '';
   const dl = b.naming_deadline ? ` <span style="font-weight:700;color:#8a6d00;">締切 ${esc(fmtMonthDay(b.naming_deadline))}</span>` : '';
   return `
       <aside aria-label="命名投票" style="margin:.9rem 0;padding:.9rem 1rem;background:#f4f0ff;border:1px solid #ddd2fb;border-radius:14px;">
@@ -838,8 +864,8 @@ function namingHubHtml(babies, slugMap) {
   const canonical = `${SITE_BASE}/naming/`;
   const targets = (babies || [])
     .filter(b => b.name_status === 'provisional' && b.display_status !== 'pre')
-    .sort((a, b) => String(a.naming_deadline || '9999').localeCompare(String(b.naming_deadline || '9999')));
-  const voteCount = targets.filter(b => b.naming_url).length;
+    .sort((a, b) => (namingClosed(a) - namingClosed(b)) || String(a.naming_deadline || '9999').localeCompare(String(b.naming_deadline || '9999')));
+  const voteCount = targets.filter(b => b.naming_url && !namingClosed(b)).length;
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org', '@type': 'CollectionPage',
     name: title, description: desc, url: canonical,
@@ -856,8 +882,8 @@ function namingHubHtml(babies, slugMap) {
     const href = `/babies/${esc((slugMap && slugMap.get(b.id)) || b.id)}/`;
     const sp = esc(b.species || '赤ちゃん');
     const zo = esc(b.zoo_name || '');
-    const dl = b.naming_deadline ? `<span style="display:inline-block;margin-left:.4rem;padding:.05rem .5rem;background:#fff4d6;color:#8a6d00;border-radius:999px;font-size:.78rem;font-weight:700;">締切 ${esc(fmtMonthDay(b.naming_deadline))}</span>` : '';
-    const action = b.naming_url
+    const dl = b.naming_deadline ? `<span style="display:inline-block;margin-left:.4rem;padding:.05rem .5rem;background:#fff4d6;color:#8a6d00;border-radius:999px;font-size:.78rem;font-weight:700;">${namingClosed(b) ? '受付終了・発表待ち' : `締切 ${esc(fmtMonthDay(b.naming_deadline))}`}</span>` : '';
+    const action = (b.naming_url && !namingClosed(b))
       ? `<a href="${esc(b.naming_url)}" target="_blank" rel="nofollow noopener" data-link-type="naming-vote" data-zoo-name="${zo}" style="flex:none;padding:.5rem .95rem;background:#5a45c8;color:#fff;border-radius:999px;text-decoration:none;font-weight:700;font-size:.9rem;">投票する ↗</a>`
       : `<a href="${href}" style="flex:none;padding:.5rem .95rem;background:#fff;border:1px solid #ddd2fb;color:#5a45c8;border-radius:999px;text-decoration:none;font-weight:700;font-size:.9rem;">くわしく</a>`;
     return `<li style="display:flex;align-items:center;gap:.7rem;padding:.7rem .2rem;border-bottom:1px solid #eee;">
@@ -868,7 +894,7 @@ function namingHubHtml(babies, slugMap) {
       </li>`;
   }).join('\n      ');
   const listHtml = targets.length
-    ? `<ul style="list-style:none;padding:0;margin:1rem 0;">${rows}</ul>`
+    ? `<ul style="list-style:none;padding:0 18px;margin:1rem 0;">${rows}</ul>`
     : `<p>いまは命名投票うけつけ中の赤ちゃんはいません。新しい赤ちゃんが生まれたら、ここでお知らせします。</p>`;
   return `<!doctype html>
 <html lang="ja">
@@ -881,8 +907,8 @@ ${siteNav('/babies/')}
   <nav class="ssg-breadcrumb" aria-label="パンくず">
     <a href="/">ホーム</a><span aria-hidden="true"> › </span><span aria-current="page">命名投票うけつけ中</span>
   </nav>
-  <h1 style="font-size:1.4rem;margin:.6rem 0 .3rem;">🗳️ 命名投票うけつけ中の赤ちゃん</h1>
-  <p style="color:#555;margin:0 0 .4rem;">名前を募集中（なまえ待ち）の動物園の赤ちゃんです。${voteCount ? `いま${voteCount}頭が公式の投票を受付中。` : ''}締切が近い順に並べています。投票は各動物園の公式サイトで受け付けています。</p>
+  <h1 style="font-size:1.4rem;margin:.6rem 18px .3rem;">🗳️ ${voteCount ? '命名投票うけつけ中の赤ちゃん' : 'なまえ待ちの赤ちゃんと命名投票'}</h1>
+  <p style="color:#555;margin:0 0 .4rem;">名前がまだ決まっていない（なまえ待ち）動物園の赤ちゃんです。${voteCount ? `いま${voteCount}頭が公式の投票を受付中です。締切が近い順に並べています。投票は各動物園の公式サイトで受け付けています。` : 'いま受付中の公式投票はありません。始まったらここでお知らせします。'}</p>
   ${listHtml}
   <p style="margin:1.2rem 0;font-size:.92rem;"><a href="/babies/" style="color:#0a7a5c;font-weight:700;text-decoration:none;">すべての赤ちゃんを見る →</a></p>
   ${ADSENSE_ENABLED ? `<div class="ad-wrap ad-wrap--labeled" aria-label="広告"><ins class="adsbygoogle adsense-slot" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_BABY}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>` : ''}
@@ -1111,6 +1137,8 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
         <div>${_areaChips.join('')}</div>
       </section>` : '';
 
+  const _visitHtml = zooLinksHtml(zoo, name);
+
   const specsHtml = `
     <table class="baby-specs">
       <tr><th>なまえ</th><td>${esc(name)}</td></tr>
@@ -1209,7 +1237,9 @@ ${siteNav('/babies/')}
         <span class="pill pill--zoo">🏛️ ${esc(zoo)}</span>
         <span class="pill">🎂 ${esc(bdayFmt) || '—'}</span>
         <span class="pill pill--age-${ageSuffix(b.birthday)}">🎈 ${esc(age)}</span>
+        ${displayStatusBadge(b.display_status)}
       </div>
+      ${_visitHtml ? `<a class="visit-jump" href="#visit">会いに行く情報を見る<small>時間・料金・交通</small><span aria-hidden="true">↓</span></a>` : ''}
       ${namingVoteCtaHtml(b)}
       <p class="ssg-detail__desc">
         ${esc(zoo)}で${birthdayYear ? `${birthdayYear}年に` : ''}生まれた${esc(species)}の赤ちゃん「${esc(name)}」の情報ページです。
@@ -1223,7 +1253,7 @@ ${siteNav('/babies/')}
       ${familyTreeHtml(b)}
       ${babyFaqHtml}
       ${_areaLinkRow}
-      ${zooLinksHtml(zoo, name) || genericAsoviewCta(undefined, true)}
+      ${_visitHtml || genericAsoviewCta(undefined, true)}
       <div class="ssg-detail__actions">
         <button type="button" class="fav-btn fav-btn--detail" data-fav-id="${esc(b.id)}" data-fav-species="${esc(species)}" aria-pressed="false" aria-label="お気に入りに追加">
           <svg class="fav-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -1693,7 +1723,7 @@ ${siteNav('/zoos/')}
       ${ticketBtn}
       ${officialBtn}
     </div>
-    <p class="zoo-link__note">アソビュー（正規取扱）｜お支払額は当日窓口と変わりません</p>
+    <p class="zoo-link__note">${zoo.asoview_url ? 'アソビュー（正規取扱）｜お支払額は当日窓口と変わりません' : 'アソビューのトップページが開きます。取り扱いのない動物園もあります'}</p>
   </section>
 
   <div class="ssg-detail__actions">
@@ -1870,8 +1900,8 @@ ${siteNav('/babies/')}
   <section class="page-hero"><h1 class="page-title">赤ちゃん一覧 ― いま会いに行ける</h1></section>
 
   <div id="controls" class="controls sticky" role="region" aria-label="検索と絞り込み">
-    <input id="q" type="search" placeholder="名前・動物種・園名で検索" aria-label="名前・動物種・園名で検索">
-    <select id="zoo" aria-label="所属動物園で絞り込み"><option value="">すべての動物園</option></select>
+    <input id="q" type="search" placeholder="名前・動物・動物園・県名で検索" aria-label="名前・動物種・動物園・都道府県で検索">
+    <select id="zoo" aria-label="都道府県・動物園で絞り込み"><option value="">すべての地域・動物園</option></select>
     <select id="sort" aria-label="並び替え">
       <option value="desc" selected>誕生日が新しい順</option>
       <option value="asc">誕生日が古い順</option>
@@ -1888,6 +1918,7 @@ ${siteNav('/babies/')}
   </div>
 
   <!-- SSG事前レンダリング: JS読み込み後は babies.js が最新データで上書き -->
+  <p id="count" class="list-count" role="status"></p>
   <div id="skeleton-babies" class="baby-grid" aria-hidden="true" style="display:none"></div>
   <div id="error" role="alert" style="display:none"></div>
   <div id="list" class="baby-grid" aria-live="polite" data-ssg-count="${preview.length}">
@@ -1897,6 +1928,7 @@ ${siteNav('/babies/')}
     <div class="empty-state">
       <p class="empty-state__title">赤ちゃんが見つかりませんでした</p>
       <p class="empty-state__desc">検索条件を変えて試してみてください</p>
+      <button id="reset" class="dbb-mtab is-on" type="button">条件をクリアして全員を見る</button>
     </div>
   </div>
   <div class="more-wrap"><button id="more" type="button" style="display:none;">もっと読む</button></div>
@@ -4666,8 +4698,8 @@ function heroBirthdayHtml(babies, slugMap) {
       const bd = new Date(b.birthday); if (isNaN(bd)) return false;
       if (bd.getMonth() !== mm) return false;
       if (bd.getFullYear() > yyyy) return false;
-      const a = ageOn(b.birthday, ref);
-      return a != null && a >= 0 && a <= 3;
+      const a = yyyy - bd.getFullYear(); // その月に迎える年齢（カレンダーと同じ数え方）
+      return a >= 0 && a <= 3;
     });
   };
   const now = new Date();
@@ -4692,7 +4724,7 @@ function heroBirthdayHtml(babies, slugMap) {
     const zoo  = esc(b.zoo_name || '園情報なし');
     const slug = slugMap?.get(b.id) || b.id;
     const href = `/babies/${slug}/`;
-    const a    = ageOn(b.birthday, ref);
+    const a    = ageOn(b.birthday, now); // 年齢バッジは今日時点の満年齢
     const date = fmtBirthdayYMD(b.birthday);
     const { thumb, thumbCls } = cardThumbParts(b, displayBabyName(b));
     return `<a class="dbb-bc" role="listitem" href="${href}" aria-label="${name}（${sp}）">
@@ -4798,9 +4830,9 @@ function patchIndexHtml(babies, newsItems, slugMap) {
   // 案1: 季節で「今の特集」カードを自動切替（春→夏→秋→冬）。特集が増えてもトップは3カード維持。
   const __mon = new Date().getMonth() + 1;
   let __ss;
-  if (__mon === 12 || __mon <= 5)    __ss = { href: './specials/spring/', emoji: '🌸', label: `${SPRING_YEAR}年春の<br>赤ちゃん特集` };
-  else if (__mon >= 6 && __mon <= 8) __ss = { href: './specials/summer-2026/', emoji: '☀️', label: '2026年夏の<br>赤ちゃん特集' };
-  else                               __ss = { href: './specials/', emoji: '📚', label: '季節の<br>赤ちゃん特集' };
+  if (__mon === 12 || __mon <= 5)    __ss = { href: './specials/spring/', emoji: '🌸', label: `${SPRING_YEAR}年<br>春の特集` };
+  else if (__mon >= 6 && __mon <= 8) __ss = { href: './specials/summer-2026/', emoji: '☀️', label: '2026年<br>夏の特集' };
+  else                               __ss = { href: './specials/', emoji: '📚', label: '季節の<br>特集' };
   const __seasonCard = `<a href="${__ss.href}" style="display:block;padding:14px 12px;border-radius:14px;background:linear-gradient(135deg,#ffd6e7,#fff1d4);text-decoration:none;color:#5a3a3a;">
           <div style="font-size:1.6rem;line-height:1;">${__ss.emoji}</div>
           <div style="font-weight:700;margin-top:4px;font-size:0.95rem;">${__ss.label}</div>
@@ -5435,7 +5467,7 @@ async function main() {
   // ── 動物園マスターデータ JSON（babies.js の動物園フィルタ用） ──
   const zoosJsonPath = path.join(WEB_DIR, 'assets', 'data', 'zoos.json');
   fs.mkdirSync(path.dirname(zoosJsonPath), { recursive: true });
-  const zoosJson = ZOOS.map(z => ({ db_name: z.db_name, name: z.name, prefecture: z.prefecture }));
+  const zoosJson = ZOOS.map(z => ({ db_name: z.db_name, name: z.name, prefecture: z.prefecture, count: babies.filter(b => b.zoo_name === z.db_name).length }));
   fs.writeFileSync(zoosJsonPath, JSON.stringify(zoosJson, null, 2) + '\n', 'utf-8');
   console.log(`   ✅ /assets/data/zoos.json 出力（${zoosJson.length}園）`);
 

@@ -1,6 +1,8 @@
 /robots.txt   /robots.txt   200
 /sitemap.xml  /sitemap.xml  200
 /sitemap-v2.xml  /sitemap.xml  301
+# 東山動植物園のページが2つあったため1つに統合（2026-12-30）
+/zoos/jmc/  /zoos/higashiyama/  301
 
 # --- SSG:special-redirects:start ---
 /specials/kobitokaba/ /species/コビトカバ/ 301

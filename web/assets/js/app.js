@@ -67,7 +67,7 @@ function babyCardHeading(x){
 }
 function namingBadgeHTML(x){
   return displayBabyName(x) === PROVISIONAL_BABY_NAME
-    ? '<span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ募集中</span>'
+    ? '<span class="dbb-badge dbb-badge--naming"><span class="dbb-badge__dot"></span>なまえ待ち</span>'
     : '';
 }
 
@@ -210,7 +210,7 @@ function renderBabyRow(x, opts){
 
     let rows = [];
     try{
-      rows = await sbFetch(`/rest/v1/babies?select=id,name,species,birthday,zoo_id,thumbnail_url&or=${encodeURIComponent(orParam)}&order=birthday.asc&limit=2000`);
+      rows = await sbFetch(`/rest/v1/babies?select=id,name,species,birthday,zoo_id,thumbnail_url,display_status&or=${encodeURIComponent(orParam)}&order=birthday.asc&limit=2000`);
     }catch(e){
       console.error(e);
       rows = []; // 失敗時は空でフォールバックUIを出す
@@ -222,7 +222,7 @@ function renderBabyRow(x, opts){
     const enriched = withZoo.map(b => {
       const bd = new Date(b.birthday);
       return { ...b, age: Y - bd.getFullYear(), day: bd.getDate(), month: bd.getMonth()+1 };
-    }).filter(b => b.age >= 0 && b.age <= 3)
+    }).filter(b => b.age >= 0 && b.age <= 3 && b.display_status !== 'hidden') // 非公開の子は出さない
       .sort((a,b) => a.day - b.day || (a.name || '').localeCompare(b.name || '', 'ja'));
 
     monthCache.set(key, enriched);
@@ -767,7 +767,9 @@ async function fetchJSON(path){
   const heroLimit = () => Infinity; // 対象月の全頭を表示（SP/PC共通）
 
   function cardHTML(x, ref){
-    return renderBabyCard(x, { age: ageOn(x.birthday, ref) });
+    // 年齢バッジは今日時点の満年齢。これから来る月を見ているときは、その月に迎える年齢
+    const future = ref > new Date();
+    return renderBabyCard(x, { age: ageOn(x.birthday, future ? endOfMonth(ref) : new Date()) });
   }
   function bindHeroImageFallback(scope){
     (scope || document).querySelectorAll('.dbb-bc__img img').forEach(img=>{
@@ -802,12 +804,13 @@ async function fetchJSON(path){
       const mm = d.getMonth(), yyyy = d.getFullYear();
 
       const filtered = (all||[]).filter(b=>{
+        if(b.display_status === 'hidden') return false; // 非公開の子は出さない
         if(!b.birthday) return false;
         const bd = new Date(b.birthday); if(isNaN(bd)) return false;
         if (bd.getMonth() !== mm) return false;        // 月一致
         if (bd.getFullYear() > yyyy) return false;     // 未来生まれ除外（念のため）
-        const a = ageOn(b.birthday, d);                // 当年齢
-        return a!=null && a>=0 && a<=3;
+        const a = yyyy - bd.getFullYear();             // その月に迎える年齢（カレンダーと同じ数え方）
+        return a>=0 && a<=3;
       });
 
       if(!filtered.length){

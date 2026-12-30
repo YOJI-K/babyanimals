@@ -135,10 +135,14 @@ const ZOO_AFFILIATE_MAP = {
           byPref.get(z.prefecture).push(z);
         }
         const groupsHtml = prefOrder.map(pref => {
-          const opts = byPref.get(pref).map(z => `<option value="${z.db_name}">${z.name}</option>`).join('');
-          return `<optgroup label="${pref}">${opts}</optgroup>`;
+          // 赤ちゃんがいない園は選んでも0件になるだけなので出さない
+          const zoos = byPref.get(pref).filter(z => z.count !== 0);
+          if (!zoos.length) return '';
+          const all = zoos.length > 1 ? `<option value="pref:${pref}">${pref}すべて</option>` : '';
+          const opts = zoos.map(z => `<option value="${z.db_name}">${z.name}${z.count ? `（${z.count}）` : ''}</option>`).join('');
+          return `<optgroup label="${pref}">${all}${opts}</optgroup>`;
         }).join('');
-        $zoo.innerHTML = `<option value="">すべての動物園</option>${groupsHtml}`;
+        $zoo.innerHTML = `<option value="">すべての地域・動物園</option>${groupsHtml}`;
       }
     }catch(e){
       console.warn('[zoos] fallback: continue without zoo list', e);
@@ -240,19 +244,70 @@ const ZOO_AFFILIATE_MAP = {
   }
 
   // ====== フィルタ & ソート ======
+  // ひらがな・カタカナ・大文字小文字の違いを無視して比べる
+  const norm = (s) => String(s || '').normalize('NFKC').toLowerCase()
+    .replace(/[ァ-ヶ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+  const prefOf = (zooName) => ZOOS.find(z => z.db_name === zooName)?.prefecture || '';
+
+  // 絞り込みの状態をURLに残す。詳細ページから「戻る」で同じ一覧に戻れるようにするため
+  function saveState(){
+    const sp = new URLSearchParams(location.search);
+    const set = (k, v) => { if (v) sp.set(k, v); else sp.delete(k); };
+    set('q', ($q?.value || '').trim());
+    set('zoo', $zoo?.value || '');
+    set('sort', $sort && $sort.value !== 'desc' ? $sort.value : '');
+    set('age', AGE_FILTER);
+    set('page', PAGE > 1 ? String(PAGE) : '');
+    const qs = sp.toString();
+    try { history.replaceState(history.state, '', location.pathname + (qs ? `?${qs}` : '') + location.hash); } catch(e){}
+  }
+  function restoreState(){
+    const sp = new URLSearchParams(location.search);
+    const pick = (el, v) => { if (el && v && Array.from(el.options).some(o => o.value === v)) el.value = v; };
+    if ($q) $q.value = sp.get('q') || '';
+    if ($zoo) $zoo.value = '';
+    if ($sort) $sort.value = 'desc';
+    pick($zoo, sp.get('zoo'));
+    pick($sort, sp.get('sort'));
+    AGE_FILTER = /^[0-3]$/.test(sp.get('age') || '') ? sp.get('age') : '';
+    syncAgeButtons();
+    const page = parseInt(sp.get('page'), 10);
+    PAGE = page > 1 ? Math.min(page, 50) : 1;
+  }
+  function syncAgeButtons(){
+    $$('.age-filter .segmented__btn').forEach(b => {
+      const on = (b.dataset.age || '') === AGE_FILTER;
+      b.classList.toggle('is-selected', on);
+      b.setAttribute('aria-checked', String(on));
+    });
+  }
+
+  // 一覧はJSで描き直すため、ブラウザ任せだと「戻る」で位置がずれる。離れる直前の位置を覚えて戻す
+  const SCROLL_KEY = 'dbb:babies:scroll';
+  function rememberScroll(){
+    try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ url: location.pathname + location.search, y: window.scrollY })); } catch(e){}
+  }
+  function restoreScroll(){
+    try {
+      if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+      const s = JSON.parse(sessionStorage.getItem(SCROLL_KEY) || 'null');
+      if (s && s.url === location.pathname + location.search) window.scrollTo(0, s.y);
+    } catch(e){}
+  }
+
   function filteredData(){
-    const q = ($q?.value || '').trim().toLowerCase();
+    const q = norm(($q?.value || '').trim());
     const zooDbName = $zoo?.value || '';
     let data = BABIES.slice();
 
     if (q) {
       data = data.filter(x =>
-        (x.name || '').toLowerCase().includes(q) ||
-        (x.species || '').toLowerCase().includes(q) ||
-        (x.zoo_name || '').toLowerCase().includes(q)
+        [displayBabyName(x), x.species, x.zoo_name, prefOf(x.zoo_name)].some(v => norm(v).includes(q))
       );
     }
-    if (zooDbName) {
+    if (zooDbName.startsWith('pref:')) {
+      data = data.filter(x => prefOf(x.zoo_name) === zooDbName.slice(5));
+    } else if (zooDbName) {
       data = data.filter(x => (x.zoo_name || '') === zooDbName);
     }
     if (AGE_FILTER !== '') {
@@ -299,6 +354,9 @@ const ZOO_AFFILIATE_MAP = {
 
     $empty.style.display = slice.length ? 'none' : 'block';
     updateMoreButton(data.length, slice.length);
+    const $count = $('count');
+    if ($count) $count.textContent = data.length ? `${data.length}頭の赤ちゃん` : '';
+    saveState();
 
     if ($more) $more.classList.remove('loading');
     log('render:', slice.length, '/', data.length);
@@ -385,10 +443,8 @@ const ZOO_AFFILIATE_MAP = {
     const btns = $$('.age-filter .segmented__btn');
     btns.forEach(btn=>{
       btn.addEventListener('click', ()=>{
-        btns.forEach(b => { b.classList.remove('is-selected'); b.setAttribute('aria-checked','false'); });
-        btn.classList.add('is-selected');
-        btn.setAttribute('aria-checked','true');
         AGE_FILTER = btn.dataset.age || '';
+        syncAgeButtons();
         PAGE = 1; render();
       }, { passive:true });
     });
@@ -415,9 +471,19 @@ const ZOO_AFFILIATE_MAP = {
       await loadBabies();
       normalizeMedia();
       await enrichDisplayStatus();
+      BABIES = BABIES.filter(b => b.display_status !== 'hidden'); // 非公開にした子は出さない（SSG と同じ）
 
-      PAGE = 1;
+      restoreState();
       render();
+      restoreScroll();
+      window.addEventListener('pagehide', rememberScroll);
+
+      $('reset')?.addEventListener('click', ()=>{
+        if ($q) $q.value = '';
+        if ($zoo) $zoo.value = '';
+        AGE_FILTER = ''; syncAgeButtons();
+        PAGE = 1; render(); window.scrollTo(0, 0);
+      });
 
       const onSearch = debounce(()=>{ PAGE = 1; render(); }, 160);
       $q?.addEventListener('input', onSearch, { passive:true });
