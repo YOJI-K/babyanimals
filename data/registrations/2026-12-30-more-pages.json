@@ -1,0 +1,262 @@
+{
+  "date": "2026-12-30",
+  "operations": [
+    {
+      "op": "update_baby",
+      "id": "07f8b307-eb84-49b7-902a-468a209e7e80",
+      "set": {
+        "thumbnail_url": "https://www.youtube.com/watch?v=fKkrcmx8oss"
+      },
+      "evidence_url": "https://www.higashiyama.city.nagoya.jp/news/2026/09/post-1547.html",
+      "reason": "東山公式YouTube「スンダスローロリスの赤ちゃん③」を追加"
+    },
+    {
+      "op": "update_baby",
+      "id": "b2396aad-eb4f-46fa-b4c0-ac35f1d31f2c",
+      "set": {
+        "thumbnail_url": "https://www.youtube.com/watch?v=DvnXMrGqpW0"
+      },
+      "evidence_url": "https://www.higashiyama.city.nagoya.jp/news/2026/09/post-1547.html",
+      "reason": "東山公式YouTubeの2026年生まれ振り返り動画（アルマジロを含む）を追加"
+    },
+    {
+      "op": "update_baby",
+      "id": "5b83b731-78bf-4afc-812c-0e20ad02cdc5",
+      "set": {
+        "birthday": "2026-10-25",
+        "thumbnail_url": "https://www.youtube.com/watch?v=H460_4TT7bE",
+        "editorial_note": "2026年10月25日、名古屋市の東山動植物園でミナミコアリクイの赤ちゃんが生まれました。人の手でミルクを与える人工哺育で育てられていて、11月の発表では順調に成長しているとのことです。\n\n経過を見守るため、当面は公開されません。会える日は、決まりしだい園から発表されます。授乳の様子は、園の公式動画で見ることができます。（東山動植物園の発表より）"
+      },
+      "evidence_url": "https://www.higashiyama.city.nagoya.jp/news/2026/11/post-1577.html",
+      "reason": "誕生日と非公開中であることを公式発表で確認。公式YouTube「ミナミコアリクイ授乳の様子」を追加"
+    },
+    {
+      "op": "update_baby",
+      "id": "f5d3a8c6-0e2b-4d71-9c84-6a2e1b7f3d09",
+      "set": {
+        "thumbnail_url": "https://www.youtube.com/watch?v=D5A8pHQMpBI"
+      },
+      "evidence_url": "https://izushaboten.com/news/%e3%82%b5%e3%83%90%e3%83%b3%e3%83%8a%e3%82%a8%e3%83%aa%e3%82%a2%e3%81%a7%e5%88%9d%e3%82%81%e3%81%a6%e3%81%ae%e8%b5%a4%e3%81%a1%e3%82%83%e3%82%93%ef%bc%81-%e5%a4%a7%e5%9e%8b%e3%81%ae%e7%89%9b%e3%81%ae/",
+      "reason": "伊豆シャボテン公式YouTube「エランドの赤ちゃんが誕生」を追加。投稿順から2026年春以前で、10月生まれのチュロスより前"
+    },
+    {
+      "op": "update_baby",
+      "id": "a94c2e07-3d5b-4f18-8e6a-1b7c9f0d4a35",
+      "set": {
+        "thumbnail_url": "https://x.com/UenoZooGardens/status/1956207113526735204",
+        "editorial_note": "上野動物園で2025年7月2日に生まれた、スマトラトラのきょうだいです。オスの「ベラニ」はインドネシア語で「勇ましい」を意味する言葉から、メスの「レスタ」は「変わらないこと」を意味する言葉から名付けられました。レスタには、自然と調和しながら続いていく「持続可能性」への願いも込められています。母は「ミンピ」、父は「ブラン」です。\n\n子育てをしてきたミンピとは、2026年8月12日から分かれて展示されるようになりました。レスタは、父ブランのふるさとでもある仙台市八木山動物公園へ、2026年11月9日に移動する予定と発表されています。スマトラトラはスマトラ島だけにすむ小柄なトラで、野生の数が非常に少ない絶滅危惧種です。（上野動物園の発表より）"
+      },
+      "evidence_url": "https://www.tokyo-zoo.net/ueno/news/13452/index.html",
+      "reason": "レスタの移動予定・両親・8/12からの展示変更を公式発表で確認し、古くなった展示の記述を更新。上野公式Xの動画投稿を追加"
+    },
+    {
+      "op": "insert_baby",
+      "id": "f4093307-d67b-4469-9d38-3deff8d7053a",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "ライオン",
+        "birthday": "2026-02-26",
+        "zoo_id": "5b25338e-3f96-4e42-abdf-1b9fa2c3975c",
+        "thumbnail_url": "https://www.youtube.com/watch?v=ZBIZzolWvUQ",
+        "display_status": "public",
+        "editorial_note": "富士サファリパークで2026年2月26日に生まれた、双子のライオンです。すくすく育ち、3月20日から「ふれあい牧場」の体験棟でお披露目されました。4月28日からは屋外の展示場にも出ています。\n\n頭から背中にかけてのヒョウ柄のような模様と、青みがかった瞳は、幼いころだけの特徴です。特別展示は8月25日まででした。いまの展示の様子は、おでかけ前に公式サイトで確かめてください。（富士サファリパークの発表より）",
+        "public_date": "2026-03-20"
+      },
+      "evidence_url": "https://www.fujisafari.co.jp/news/baby/484426/",
+      "reason": "公式で誕生日・公開日を確認。同園にライオンの既存登録なし。双子を1件にまとめた"
+    },
+    {
+      "op": "insert_baby",
+      "id": "1eb5580f-4f02-4d0f-bcf9-1868f945616a",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "ケープハイラックス",
+        "birthday": "2026-09-11",
+        "zoo_id": "5b25338e-3f96-4e42-abdf-1b9fa2c3975c",
+        "thumbnail_url": "https://www.youtube.com/watch?v=zoPDBYpGSFU",
+        "display_status": "public",
+        "editorial_note": "静岡県裾野市の富士サファリパークで、2026年9月11日にケープハイラックスの双子が誕生しました。9月24日の時点で体重は約250グラム。親子そろって、ふれあいゾーンの「どうぶつ村」にデビューしています。\n\n展示場を元気に動き回ったかと思えば、お母さんの背中に乗ってひと休み。群れの中にまぎれていることが多いので、よく探してみてください。天候や体調によって、展示されない日もあります。（富士サファリパークの発表より）"
+      },
+      "evidence_url": "https://www.fujisafari.co.jp/news/baby/485648/",
+      "reason": "公式で誕生日・体重・公開中を確認。既存登録なし"
+    },
+    {
+      "op": "insert_baby",
+      "id": "8b078277-c3a8-4241-912b-c02e01f5fc23",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "ワピチ",
+        "birthday": "2026-06-02",
+        "zoo_id": "5b25338e-3f96-4e42-abdf-1b9fa2c3975c",
+        "thumbnail_url": "https://www.youtube.com/watch?v=KfXttuDl_CI",
+        "display_status": "public",
+        "editorial_note": "シカの仲間「ワピチ」の赤ちゃんです。富士サファリパークでは2026年6月2日に今シーズン最初のメスが、6月12日にはオスが生まれました。どちらもサファリゾーンの山岳草食ゾーンで公開されています。\n\n背中に散らばる白い斑点は「鹿の子模様」と呼ばれます。幼いうちは岩陰やお母さんの足元に隠れていることが多いため、じっくり探すのがおすすめと園は紹介しています。（富士サファリパークの発表より）"
+      },
+      "evidence_url": "https://www.fujisafari.co.jp/news/baby/484973/",
+      "reason": "公式で2頭の誕生日・性別を確認。既存登録なし。2頭を1件にまとめ、誕生日は先に生まれた子"
+    },
+    {
+      "op": "insert_baby",
+      "id": "9275d0ee-0656-4389-8a65-921deb322f42",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "キンカジュー",
+        "birthday": "2026-03-10",
+        "zoo_id": "ea4c9c22-d331-4c5f-8fa3-81f1059104c4",
+        "thumbnail_url": "https://www.youtube.com/watch?v=48wQAjzjWbE",
+        "display_status": "public",
+        "editorial_note": "伊豆シャボテン動物公園の「わくわくモンキーハウス」で、2026年3月10日にキンカジューの赤ちゃんが1頭生まれました。4月の発表のころは、まだ巣箱の中で暮らしていました。生後1か月半ほどになると、展示場で遊ぶ姿も見られるようになるそうです。\n\n同じモンキーハウスでは、この春にショウガラゴの双子やエジプトルーセットオオコウモリの赤ちゃんも生まれています。（伊豆シャボテン動物公園の発表より）"
+      },
+      "evidence_url": "https://izushaboten.com/news/%e6%98%a5%e3%81%be%e3%81%a3%e7%9b%9b%e3%82%8a%ef%bc%81-%e5%8b%95%e7%89%a9%e3%81%9f%e3%81%a1%e3%81%af%e3%83%99%e3%83%93%e3%83%bc%e3%83%a9%e3%83%83%e3%82%b7%e3%83%a5%ef%bc%81%ef%bc%81%ef%bd%9e%e3%82%a4/",
+      "reason": "公式で誕生日・場所を確認。既存登録なし"
+    },
+    {
+      "op": "insert_baby",
+      "id": "2b982d34-ac6d-4fb7-94a0-83400f477dae",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "ワオキツネザル",
+        "birthday": "2026-03-20",
+        "zoo_id": "ea4c9c22-d331-4c5f-8fa3-81f1059104c4",
+        "thumbnail_url": "https://www.youtube.com/watch?v=qq63RKNOmWo",
+        "display_status": "public",
+        "editorial_note": "しま模様の長いしっぽが目印の、ワオキツネザルの赤ちゃんです。伊豆シャボテン動物公園では2026年の春、2か所で1頭ずつ生まれました。3月20日に「アニマルボートツアーズ」のワオキツネザルの島で、3月26日には「リスザルトンネル」で誕生しています。\n\nはじめはお母さんのお腹にしがみついていましたが、4月には背中に移ったり、周りの仲間とふれあったりする姿も見られるようになりました。（伊豆シャボテン動物公園の発表より）"
+      },
+      "evidence_url": "https://izushaboten.com/news/%e6%98%a5%e3%81%be%e3%81%a3%e7%9b%9b%e3%82%8a%ef%bc%81-%e5%8b%95%e7%89%a9%e3%81%9f%e3%81%a1%e3%81%af%e3%83%99%e3%83%93%e3%83%bc%e3%83%a9%e3%83%83%e3%82%b7%e3%83%a5%ef%bc%81%ef%bc%81%ef%bd%9e%e3%82%a4/",
+      "reason": "公式で2頭の誕生日・場所を確認。既存登録なし。1件にまとめ、誕生日は先に生まれた子"
+    },
+    {
+      "op": "insert_baby",
+      "id": "579bf4c5-55be-4ff3-ad56-49ddb964387b",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "クロカンガルー",
+        "birthday": "2026-02-11",
+        "zoo_id": "ea4c9c22-d331-4c5f-8fa3-81f1059104c4",
+        "thumbnail_url": "https://www.youtube.com/watch?v=9g7BjQ2uEO4",
+        "display_status": "public",
+        "editorial_note": "お母さんのお腹の袋で育つ、クロカンガルーの赤ちゃん2頭です。伊豆シャボテン動物公園の「カンガルーの丘」で、2026年2月11日に誕生しました。この園では、赤ちゃんが袋から顔を出し、飼育員が確認した日を誕生日としています。\n\n3月には、袋から顔を出したり、外に出てひとり遊びをしたりする様子が見られるようになりました。カンガルーの丘では、ベネットワラビーとパルマワラビーの赤ちゃんも同じ時期に生まれています。（伊豆シャボテン動物公園の発表より）"
+      },
+      "evidence_url": "https://izushaboten.com/news/%e6%98%a5%e5%8b%95%e7%89%a9%e3%81%9f%e3%81%a1%e3%81%ae%e3%83%99%e3%83%93%e3%83%bc%e3%82%b7%e3%83%bc%e3%82%ba%e3%83%b3%e3%81%8c%e5%88%b0%e6%9d%a5%ef%bc%81%ef%bc%bc%e3%82%a8%e3%83%9f%e3%83%a5/",
+      "reason": "公式で誕生日・頭数・場所を確認。既存登録なし"
+    },
+    {
+      "op": "insert_baby",
+      "id": "f80b73e0-ce6f-4e1a-ba9c-838ceb6ea13d",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "ワピチ",
+        "birthday": "2026-05-26",
+        "zoo_id": "7c8dbfd9-baa1-488f-86f7-b11adf252500",
+        "thumbnail_url": "https://www.youtube.com/watch?v=avroEp1KHVQ",
+        "display_status": "public",
+        "editorial_note": "「アメリカエルク」とも呼ばれる大型のシカ、ワピチの女の子たちです。群馬サファリパークで2026年5月26日に「キッシュ」、6月1日に「フレーク」、6月13日に「ゲンマイ」がそれぞれ出産し、メスばかり3頭がそろいました。\n\n6月の発表では、アメリカゾーンにある夜間用の施設で育てられていました。広い放飼場へ出るのは、もう少し大きくなってから。会うにはマイカーではなく、園内のバスツアーを利用します。（群馬サファリパークの発表より）"
+      },
+      "evidence_url": "https://www.safari.co.jp/?s=%E3%82%A8%E3%83%AB%E3%82%AF%E3%81%AE%E8%B5%A4%E3%81%A1%E3%82%83%E3%82%93",
+      "reason": "公式記事で3頭の誕生日・性別・母を確認。既存登録なし。1件にまとめ、誕生日は最初の子"
+    },
+    {
+      "op": "insert_baby",
+      "id": "ce20c85f-7803-49ca-a7ac-cdeb9cc0693d",
+      "baby": {
+        "name": "よよちゃん",
+        "name_status": "confirmed",
+        "species": "コウテイペンギン",
+        "birthday": "2025-09-30",
+        "zoo_id": "80c03a47-f9db-4e72-8ccc-2230abf4e407",
+        "thumbnail_url": "https://www.youtube.com/watch?v=Eeee94CajRE",
+        "display_status": "public",
+        "editorial_note": "アドベンチャーワールドで16羽目のコウテイペンギンとして、2025年9月30日に生まれました。約2か月間募集した案の中から、2026年8月31日に「よよちゃん」の名前が決まっています。\n\nふ化したあとは、飼育スタッフがペンギンのかぶり物をして育て、その後は親と同居する練習も重ねました。生後100日間はYouTubeで成長の様子が生配信されています。1歳の誕生日の体重は23.6キログラム。大人の一歩手前の「亜成鳥」に育ちました。（アドベンチャーワールドの発表より）"
+      },
+      "evidence_url": "https://www.aws-s.com/topics/detail?id=top4744",
+      "reason": "公式で誕生日・命名・体重を確認。既存登録なし"
+    },
+    {
+      "op": "insert_baby",
+      "id": "0738339b-032c-4bd7-81ef-688615751b6f",
+      "baby": {
+        "name": "チカラ・チヨ",
+        "name_status": "confirmed",
+        "species": "ワオキツネザル",
+        "birthday": "2026-05-07",
+        "zoo_id": "4d55f07b-0207-4f74-935a-d2def860f543",
+        "thumbnail_url": "https://www.youtube.com/watch?v=2he9WuyG8_c",
+        "display_status": "public",
+        "editorial_note": "愛知県犬山市の日本モンキーセンターで、9年ぶりに育ったワオキツネザルの赤ちゃんです。5月7日生まれのオス「チカラ」は母が「チドリ」、父が「チャチャニ」。5月19日生まれの「チヨ」は母が「チモシー」、父が「ナエ」で、発表の時点で性別は分かっていません。\n\nこの園では長く繁殖をひかえていましたが、2024年の秋から再開し、2026年にようやく実を結びました。日本モンキーセンターは施設整備のため、2026年10月19日から全園で休園しています。（日本モンキーセンターの発表より）"
+      },
+      "evidence_url": "https://www.j-monkey.jp/press/pdf/20260619_lemur.pdf",
+      "reason": "公式プレスリリースで名前・誕生日・両親を確認。既存登録なし。1件にまとめ、誕生日は先に生まれた子"
+    },
+    {
+      "op": "insert_baby",
+      "id": "4bdc4d93-9eb1-411e-b139-511032758d53",
+      "baby": {
+        "name": "カンフー",
+        "name_status": "confirmed",
+        "species": "バーバリーマカク",
+        "birthday": "2026-06-06",
+        "zoo_id": "4d55f07b-0207-4f74-935a-d2def860f543",
+        "thumbnail_url": "https://www.youtube.com/watch?v=FZ62PjX4Oaw",
+        "display_status": "public",
+        "editorial_note": "国内では日本モンキーセンターでしか飼育されていない、バーバリーマカクの男の子です。2026年6月6日に生まれ、「カンフー」と名付けられました。母の「ユンフー」はこの園で生まれた11歳で、今回が初めての子育て。園でこの種の赤ちゃんが育つのは10年ぶりでした。\n\nバーバリーマカクは北アフリカにすむ、ニホンザルに近いサルです。見た目もよく似ていますが、しっぽがほとんどありません。日本モンキーセンターは施設整備のため、2026年10月19日から全園で休園しています。（日本モンキーセンターの発表より）"
+      },
+      "evidence_url": "https://www.j-monkey.jp/press/pdf/20260702_baby.pdf",
+      "reason": "公式プレスリリースで名前・誕生日・性別・母を確認。既存登録なし"
+    },
+    {
+      "op": "insert_baby",
+      "id": "dd0bb014-4d02-42d3-8600-bc46679df4a3",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "スンダスローロリス",
+        "birthday": "2026-06-16",
+        "zoo_id": "4d55f07b-0207-4f74-935a-d2def860f543",
+        "thumbnail_url": "https://www.youtube.com/watch?v=V2sgjvuK5Xg",
+        "display_status": "public",
+        "editorial_note": "日本モンキーセンターで初めて生まれた、スンダスローロリスの赤ちゃんです。誕生日は2026年6月16日。母は札幌市円山動物園生まれの「カオリ」、父は上野動物園生まれの「ロヤール」で、2024年にほかの動物園から迎えたペアでした。\n\n夜行性の小さなサルで、ゆっくりした動きが名前の由来です。密猟などで絶滅が心配され、国内で飼育しているのは7園だけ。全国でも年に2〜3頭しか生まれていません。日本モンキーセンターは施設整備のため、2026年10月19日から全園で休園しています。（日本モンキーセンターの発表より）"
+      },
+      "evidence_url": "https://www.j-monkey.jp/press/pdf/20260702_baby.pdf",
+      "reason": "公式プレスリリースで誕生日・両親を確認。同園の同種の既存登録なし（東山の子とは別）"
+    },
+    {
+      "op": "insert_baby",
+      "id": "40db102f-158e-4010-a8ee-92b45b6cbb2f",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "ボリビアリスザル",
+        "birthday": "2026-07-27",
+        "zoo_id": "4d55f07b-0207-4f74-935a-d2def860f543",
+        "thumbnail_url": "https://www.youtube.com/watch?v=3QvDkdE-4xg",
+        "display_status": "public",
+        "editorial_note": "日本モンキーセンターの「リスザルの島」で、2026年7月27日に生まれたボリビアリスザルの赤ちゃんです。母の「ハス」は、これが4回目の出産となるベテランのお母さん。\n\n生まれてしばらくは、ハスの背中やお腹につかまって過ごしていました。生後1か月ほどになると少しずつお母さんから離れ、自分で動く様子も見られるようになっています。日本モンキーセンターは施設整備のため、2026年10月19日から全園で休園しています。（日本モンキーセンターの発表より）"
+      },
+      "evidence_url": "https://www.j-monkey.jp/news/index.html#20260813_baby",
+      "reason": "公式で誕生日・母を確認。既存登録なし"
+    },
+    {
+      "op": "insert_baby",
+      "id": "c43c5a55-539e-4ee0-812a-e049fa7404ed",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "ニホンザル",
+        "birthday": null,
+        "zoo_id": "e8aee1b0-6d9f-4ef7-ae49-be96a49a326a",
+        "thumbnail_url": "https://www.youtube.com/watch?v=1LjtxeQoP0U",
+        "display_status": "public",
+        "editorial_note": "多摩動物公園のサル山で、2026年4月に生まれたニホンザルの子どもたちです。この月に6頭のメスが出産し、子どもはメスが4頭、オスが2頭でした。4月末の時点で、サル山では68頭がひとつの群れで暮らしています。\n\nニホンザルのお母さんは、生まれた子をすぐ胸に抱いて育てます。一方で、父親がだれかはサルたち自身にも分かりません。園では毎年初冬に採血をして、遺伝子検査で父親を調べています。（多摩動物公園の発表より）"
+      },
+      "evidence_url": "https://www.tokyo-zoo.net/tama/blog/11496/index.html",
+      "reason": "公式で2026年4月生まれの6頭・性別を確認（日にちは未発表なので誕生日は空欄）。既存登録なし"
+    }
+  ]
+}
