@@ -34,10 +34,15 @@
    - **これからの予定**：命名式・名前発表・公開開始・期間限定公開の日程を公式発表で確認したら `data/upcoming-events.json` に足す
      （date, 期間なら end_date, 時刻が分かれば time, title, zoo_name, baby_id, note, source_url）。トップと春の特集に出る。
      延期・中止・日程変更が分かったら直す。終わった予定はビルド時に自動で消えるので、消し忘れは気にしなくてよい。
+   - **ゴールデンウィークの開園日**（3〜5月だけ）：園の公式発表で、連休中（gw-info.json の start〜end）の休園日と開園時間を
+     **その年の日付で**確認できたら `data/gw-info.json` の zoos に足す。前年の情報や「月曜休園」などの通常ルールからの推測は書かない。
+     形式：`{"zoo_name":"zoos-data.js の db_name","closed":["2027-05-06"],"hours":"9:30〜17:00（入園16:00まで）","note":"任意","source_url":"公式URL","checked":"確認日"}`
+     （休園日がなければ closed は `[]`）。赤ちゃんがいる確認済みの園が8園そろうと、/specials/golden-week/ が次のビルドで自動公開される。
+     連休後も内容は消さない。翌年は、新しい年の園が8園そろってから start・end・zoos をまとめて差し替える。
 6. 報告を書く：`data/research/YYYY-MM-DD.md`（登録がない日も必ず書く。健康診断が毎日これを確認する）。
    - 登録したもの（園・種・名前・何をしたか・根拠URL）／保留にしたもの（理由）／誤りとして記録したもの、を短く。
 7. コミットとプッシュ：
-   - `git add data/research data/registrations data/upcoming-events.json data/extractions/cursor.json && node scripts/extract/next-batch.mjs --commit-cursor`
+   - `git add data/research data/registrations data/upcoming-events.json data/gw-info.json data/extractions/cursor.json && node scripts/extract/next-batch.mjs --commit-cursor`
    - コミットメッセージは `research: YYYY-MM-DD 日次調査（登録N件）`。**登録ファイルがあるときは [skip ci] を付けない**
      （付けると GitHub が反映処理ごと飛ばす）。登録がない日は `[skip ci]` を付ける。
    - `git push origin HEAD:main`
