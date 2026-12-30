@@ -39,10 +39,15 @@
      `"赤ちゃんのUUID": { "label": "園 種 名前", "status": "open|pre|paused|moved|memorial", "note": "場所・時間など短く", "checked": "確認した日", "source_url": "公式発表のURL" }`
      `checked` は**実際に発表を開いた日だけ**を書く。開いていないのに日付だけ進めない。期間限定は `until`（最終日）と `then`（その後の status と note）を付ける。
      60日より前の確認は「今会える赤ちゃん」から自動で外れるので、`checked` が古い順に毎日2〜3頭ずつ開き直す。
+   - **ゴールデンウィークの開園日**（3〜5月だけ）：園の公式発表で、連休中（gw-info.json の start〜end）の休園日と開園時間を
+     **その年の日付で**確認できたら `data/gw-info.json` の zoos に足す。前年の情報や「月曜休園」などの通常ルールからの推測は書かない。
+     形式：`{"zoo_name":"zoos-data.js の db_name","closed":["2027-05-06"],"hours":"9:30〜17:00（入園16:00まで）","note":"任意","source_url":"公式URL","checked":"確認日"}`
+     （休園日がなければ closed は `[]`）。赤ちゃんがいる確認済みの園が8園そろうと、/specials/golden-week/ が次のビルドで自動公開される。
+     連休後も内容は消さない。翌年は、新しい年の園が8園そろってから start・end・zoos をまとめて差し替える。
 6. 報告を書く：`data/research/YYYY-MM-DD.md`（登録がない日も必ず書く。健康診断が毎日これを確認する）。
    - 登録したもの（園・種・名前・何をしたか・根拠URL）／保留にしたもの（理由）／誤りとして記録したもの、を短く。
 7. コミットとプッシュ：
-   - `git add data/research data/registrations data/upcoming-events.json data/visit-checks.json data/extractions/cursor.json && node scripts/extract/next-batch.mjs --commit-cursor`
+   - `git add data/research data/registrations data/upcoming-events.json data/gw-info.json data/visit-checks.json data/extractions/cursor.json && node scripts/extract/next-batch.mjs --commit-cursor`
    - コミットメッセージは `research: YYYY-MM-DD 日次調査（登録N件）`。**登録ファイルがあるときは [skip ci] を付けない**
      （付けると GitHub が反映処理ごと飛ばす）。登録がない日は `[skip ci]` を付ける。
    - `git push origin HEAD:main`
