@@ -45,3 +45,8 @@ HTML に `<!--SSG:セクション名:start-->内容<!--SSG:セクション名:en
 - `ed3bcf4`: 詳細ページの画像高さを `aspect-ratio:1/1` に修正
 - `36ceb83`: news.js — NEWバッジをカテゴリバッジ（誕生/お知らせ等）に変更
 - `9615dba`: SEO 改修 ①UUID 301リダイレクト ②トップSSG化 ③カレンダーSSG化
+
+## 自作イラストと共有画像
+- 種類別イラスト: `web/assets/img/species/*.svg`。描くのは `scripts/species-art.mjs`、種名との対応は `web/assets/js/baby-tile.js` の `ART`
+- 共有画像（OG）: `web/assets/og/{ハッシュ}.png`。`node scripts/og-cards.mjs` で足りない分だけ作ってコミットする（本番の自動ジョブでは作らない）。無い間は種類ごと → 共通 `og.png` の順に自動で代用
+- 手元の表示確認は `SSG_SKIP_NEWS=1 node scripts/ssg.js` が速い（`web-local/` に出力）

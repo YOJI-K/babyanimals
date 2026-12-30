@@ -360,6 +360,39 @@ function htmlHead({ title, desc, ogImage, canonical, jsonLd, extraMeta, extraJso
 
 
 // ─── 代表OG画像の選定（Discover/SNSのCTR向上：ページ内容に合った実写真を使う）──
+/*
+ * 共有画像（OG画像）：画像は scripts/og-cards.mjs が手元で作り、web/assets/og/{内容のハッシュ}.png に置く。
+ * 名前や園が変わるとハッシュが変わるので、古い内容の画像が使われ続けることはない。
+ * 1頭ごとの画像 → 種類ごとの画像 → 共通画像 の順に、ファイルがあるものを使う。
+ */
+const OG_DIR = path.resolve(__dirname, '../web/assets/og');
+const OG_DESIGN = 1; // デザインを変えたら上げる（全部作り直しになる）
+const ogSpecs = new Map();
+function ogUrlFor(spec) {
+  const hash = crypto.createHash('sha1').update(JSON.stringify([OG_DESIGN, spec])).digest('hex').slice(0, 12);
+  ogSpecs.set(hash, spec);
+  return fs.existsSync(path.join(OG_DIR, `${hash}.png`)) ? `${SITE_BASE}/assets/og/${hash}.png` : undefined;
+}
+function ogSpeciesCard(species) {
+  if (!species) return undefined;
+  const info = DBBTile.speciesInfo(species);
+  return ogUrlFor({ art: (info.icon && info.icon.img) || '', group: info.group, title: `${species}の赤ちゃん`, sub: '', meta: '' });
+}
+function ogBabyCard(b) {
+  if (!b || !b.species) return undefined;
+  const info = DBBTile.speciesInfo(b.species);
+  const named = b.name && String(b.name).trim() && b.name_status !== 'provisional';
+  const own = ogUrlFor({
+    art: (info.icon && info.icon.img) || '',
+    group: info.group,
+    title: named ? String(b.name).trim() : `${b.species}の赤ちゃん`,
+    sub: named ? `${b.species}の赤ちゃん` : '',
+    meta: [b.zoo_name, b.birthday ? `${fmtDate(b.birthday).replace(/年0/, '年').replace(/月0/, '月')}生まれ` : ''].filter(Boolean).join('\n'),
+  });
+  const bySpecies = ogSpeciesCard(b.species);
+  return own || bySpecies;
+}
+
 function pickOgPhoto(list) {
   for (const b of (list || [])) { if (b && b.thumbnail_url) return b.thumbnail_url; }
   return undefined;
@@ -967,7 +1000,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
     '@type': 'NewsArticle',
     headline: `${titleCore}${b.display_status === 'memorial' ? 'の記録' : '公開情報・誕生日'}`,
     description: desc,
-    image: [b.thumbnail_url || `${SITE_BASE}/assets/img/og.png`],
+    image: [b.thumbnail_url || ogBabyCard(b) || `${SITE_BASE}/assets/img/og.png`],
     url: canonical,
     mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
     datePublished: b.birthday || todayIso,
@@ -1225,7 +1258,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
     </section>` : '';
   return `<!doctype html>
 <html lang="ja">
-${htmlHead({ title, desc, ogImage: b.thumbnail_url, canonical, jsonLd: articleLd, extraMeta: extraMetaTags, robots: isThinBaby(b) ? 'noindex,follow' : undefined })}
+${htmlHead({ title, desc, ogImage: b.thumbnail_url || ogBabyCard(b), canonical, jsonLd: articleLd, extraMeta: extraMetaTags, robots: isThinBaby(b) ? 'noindex,follow' : undefined })}
 <script type="application/ld+json">${breadcrumbLd}</script>
 <script type="application/ld+json">${babyFaqLd}</script>
 <body class="theme">
@@ -2313,7 +2346,7 @@ function speciesHtml(species, babies, slugMap) {
 
   return `<!doctype html>
 <html lang="ja">
-${htmlHead({ ogImage: pickOgPhoto(speciesBabies), title, desc, canonical, jsonLd, extraJsonLd: speciesExtraJsonLd, robots: (info && recentBabies(speciesBabies).length >= MIN_RECENT_FOR_HUB_INDEX) ? undefined : 'noindex,follow' })}
+${htmlHead({ ogImage: pickOgPhoto(speciesBabies) || ogSpeciesCard(species), title, desc, canonical, jsonLd, extraJsonLd: speciesExtraJsonLd, robots: (info && recentBabies(speciesBabies).length >= MIN_RECENT_FOR_HUB_INDEX) ? undefined : 'noindex,follow' })}
 <script type="application/ld+json">${breadcrumbLd}</script>
 <body class="theme">
 ${siteHeader()}
@@ -6043,6 +6076,9 @@ async function main() {
   versionAssets();
 
   const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+  if (process.env.OG_SPECS) fs.writeFileSync(process.env.OG_SPECS, JSON.stringify(Object.fromEntries(ogSpecs), null, 1));
+  const ogMissing = [...ogSpecs.keys()].filter(h => !fs.existsSync(path.join(OG_DIR, `${h}.png`))).length;
+  if (ogMissing) console.log(`\n🖼️  共有画像がまだ無いもの: ${ogMissing} 件（node scripts/og-cards.mjs で作成。それまでは種類ごと・共通の画像を使用）`);
   console.log(`\n🎉 SSG 完了 (${elapsed}s)`);
   console.log(`   赤ちゃんページ: ${babyCount} 件`);
   console.log(`   ニュースページ: ${newsCount} 件`);
