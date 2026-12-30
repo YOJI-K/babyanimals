@@ -3017,3 +3017,7 @@ main.container > :is(p, ul, section, div):not([class]){ padding-inline: 18px; }
 .open-now__checked{ margin-top: 4px; font-size: 11px; color: #4d655b; }
 @media (min-width: 960px){ .open-now .dbb-rail{ flex-wrap: nowrap; overflow-x: auto; } }
 .open-now .dbb-sec__more{ white-space: nowrap; }
+/* 種類別の自作イラスト（写真がない子） */
+.ph-tile__icon--art{ width:auto; height:auto; background:none; border-radius:0; font-size:70cqmin; }
+.ph-tile--row .ph-tile__icon--art{ font-size:82cqmin; }
+.ph-tile--card .ph-tile__icon--art{ margin-bottom:6cqmin; }

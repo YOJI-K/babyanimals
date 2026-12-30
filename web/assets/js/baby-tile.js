@@ -25,17 +25,53 @@
     other:   'けもののなかま'
   };
 
-  var RED_PANDA = { img: '/assets/img/species/red-panda.svg' };
+  // 自作イラスト（scripts/species-art.mjs で生成。レッサーパンダだけ手描き）。[ファイル名, キーワード]。
+  // 部分一致なので「先に判定したいもの」を上に。ここに無い種類は下の SPECIES の絵文字になる。
+  var ART = [
+    ['red-panda', ['レッサーパンダ']], ['sealion', ['アシカ', 'オットセイ', 'アザラシ']],
+    ['otter', ['カワウソ']], ['dolphin', ['イルカ']],
+    ['king-penguin', ['オウサマペンギン']], ['rockhopper-penguin', ['イワトビペンギン']],
+    ['little-penguin', ['コガタペンギン']], ['penguin', ['ペンギン']],
+    ['flamingo', ['フラミンゴ']], ['crane', ['タンチョウ']],
+    ['white-tiger', ['ホワイトタイガー']], ['wildcat', ['ヤマネコ']], ['manul', ['マヌルネコ']],
+    ['cheetah', ['チーター']], ['jaguar', ['ジャガー']], ['leopard', ['ヒョウ']], ['lion', ['ライオン']],
+    ['gorilla', ['ゴリラ']], ['orangutan', ['オランウータン']], ['chimpanzee', ['チンパンジー']],
+    ['gibbon', ['テナガザル']], ['proboscis-monkey', ['テングザル']], ['spider-monkey', ['クモザル']],
+    ['ring-tailed-lemur', ['ワオキツネザル']], ['macaque', ['ニホンザル', 'ヤクシマザル']],
+    ['mandrill', ['マンドリル']], ['douc', ['ドゥクラングール']], ['slow-loris', ['スローロリス']],
+    ['okapi', ['オカピ']], ['giraffe', ['キリン']], ['elephant', ['ゾウ']], ['rhino', ['インドサイ', 'シロサイ', 'クロサイ']],
+    ['baird-tapir', ['アメリカバク']], ['tapir', ['マレーバク']], ['hippo', ['カバ']], ['pudu', ['プーズー']], ['deer', ['ヤクシカ', 'アクシスジカ', 'ニホンジカ']],
+    ['eland', ['エランド']], ['bharal', ['バーラル']], ['bighorn', ['オオツノヒツジ']], ['takin', ['ターキン']],
+    ['giant-anteater', ['オオアリクイ']], ['tamandua', ['コアリクイ']], ['armadillo', ['アルマジロ']], ['sloth', ['ナマケモノ']],
+    ['grey-kangaroo', ['オオカンガルー']], ['kangaroo', ['カンガルー']], ['koala', ['コアラ']],
+    ['polar-bear', ['ホッキョクグマ']], ['wolf', ['オオカミ']], ['meerkat', ['ミーアキャット']], ['binturong', ['ビントロング']],
+    ['rock-hyrax', ['ハイラックス']], ['capybara', ['カピバラ']], ['beaver', ['ビーバー']],
+    ['prairie-dog', ['プレーリードッグ']], ['momonga', ['モモンガ']],
+    ['tiger', ['トラ']]
+  ];
+
+  /** 種名 → 自作イラストのURL（なければ null） */
+  function artFor(species) {
+    var s = String(species || '');
+    if (!s) return null;
+    for (var i = 0; i < ART.length; i++) {
+      for (var k = 0; k < ART[i][1].length; k++) {
+        if (s.indexOf(ART[i][1][k]) !== -1) return '/assets/img/species/' + ART[i][0] + '.svg';
+      }
+    }
+    return null;
+  }
 
   // [アイコン, グループ, キーワード]。部分一致なので「先に判定したいもの」を上に。
   var SPECIES = [
     // 誤マッチ防止を先に（アシカ⊃シカ、サイチョウ⊃サイ、レッサーパンダ⊃パンダ、シマウマ⊃ウマ）
     ['🦭', 'sea',     ['アシカ', 'アザラシ', 'オットセイ', 'セイウチ', 'トド', 'sea lion', 'seal', 'walrus']],
     ['🐦', 'bird',    ['サイチョウ', 'hornbill']],
-    [RED_PANDA, 'other', ['レッサーパンダ', 'lesser panda', 'red panda']],
+    ['🐾', 'other', ['レッサーパンダ', 'lesser panda', 'red panda']],
     ['🦓', 'hoof',    ['シマウマ', 'zebra']],
     ['🦒', 'hoof',    ['オカピ', 'okapi']], // オカピはキリン科（縞模様でもシマウマではない）
-    ['🐐', 'hoof',    ['カモシカ']],
+    ['🐾', 'hoof',    ['アメリカバク']], // カバを含むので先に
+    ['🐐', 'hoof',    ['カモシカ', 'ターキン']],
     ['🦝', 'other',   ['アライグマ', 'タヌキ', 'raccoon']],
     ['🦌', 'hoof',    ['ヤクシカ']],
 
@@ -64,7 +100,7 @@
     // 霊長類
     ['🦍', 'primate', ['ゴリラ', 'gorilla']],
     ['🦧', 'primate', ['オランウータン', 'orangutan']],
-    ['🐒', 'primate', ['サル', 'ザル', 'monkey', 'チンパンジー', 'ボノボ', 'テナガザル', 'マンドリル', 'ヒヒ', 'キツネザル', 'マーモセット', 'タマリン', 'lemur', 'chimpanzee']],
+    ['🐒', 'primate', ['サル', 'ザル', 'monkey', 'チンパンジー', 'ボノボ', 'テナガザル', 'マンドリル', 'ヒヒ', 'キツネザル', 'マーモセット', 'タマリン', 'ラングール', 'ロリス', 'lemur', 'chimpanzee']],
 
     // 有蹄類
     ['🦒', 'hoof',    ['キリン', 'giraffe']],
@@ -114,28 +150,28 @@
   /** 種名 → { icon, group } */
   function speciesInfo(species) {
     var s = String(species || '').toLowerCase();
+    var art = artFor(species);
     if (s) {
       for (var i = 0; i < SPECIES.length; i++) {
         var keys = SPECIES[i][2];
         for (var k = 0; k < keys.length; k++) {
           if (s.indexOf(String(keys[k]).toLowerCase()) !== -1) {
-            return { icon: SPECIES[i][0], group: SPECIES[i][1] };
+            return { icon: art ? { img: art } : SPECIES[i][0], emoji: SPECIES[i][0], group: SPECIES[i][1] };
           }
         }
       }
     }
-    return { icon: '🐾', group: 'other' };
+    return { icon: art ? { img: art } : '🐾', emoji: '🐾', group: 'other' };
   }
 
   function iconHtml(icon) {
-    if (icon && icon.img) return '<img class="ph-tile__img" src="' + esc(icon.img) + '" alt="" data-allow-big>';
+    if (icon && icon.img) return '<img class="ph-tile__img" src="' + esc(icon.img) + '" alt="" loading="lazy" decoding="async" data-allow-big>';
     return esc(icon);
   }
 
   /** テキストしか入れられない場所向け（レッサーパンダは足あとで代用） */
   function emojiFor(species) {
-    var ic = speciesInfo(species).icon;
-    return (ic && ic.img) ? '🐾' : ic;
+    return speciesInfo(species).emoji;
   }
 
   /* ---------- 公式投稿 URL ---------- */
@@ -250,8 +286,8 @@
     var chip = (variant === 'card' && hasOfficialPost(b))
       ? '<span class="ph-tile__chip">' + CAMERA_SVG + '公式写真</span>' : '';
     return '<span class="ph-tile ph-tile--' + info.group + ' ph-tile--' + variant + '" aria-hidden="true">' +
-      (variant === 'row' ? '' : '<span class="ph-tile__wm">' + ic + '</span>') +
-      '<span class="ph-tile__icon">' + ic + '</span>' +
+      (variant === 'row' || info.icon.img ? '' : '<span class="ph-tile__wm">' + ic + '</span>') +
+      '<span class="ph-tile__icon' + (info.icon.img ? ' ph-tile__icon--art' : '') + '">' + ic + '</span>' +
       (showLabel ? '<span class="ph-tile__label">' + esc(GROUP_LABEL[info.group]) + '</span>' : '') +
       chip +
       '</span>';
@@ -302,6 +338,7 @@
     statusBadgeHtml: statusBadgeHtml,
     applyVisitStatus: applyVisitStatus,
     speciesInfo: speciesInfo,
+    artFor: artFor,
     emojiFor: emojiFor,
     officialPost: officialPost,
     normalize: normalize,
