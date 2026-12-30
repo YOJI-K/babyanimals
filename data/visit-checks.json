@@ -1,0 +1,232 @@
+{
+ "_readme": "公開状況の確認記録。園の公式発表を実際に開いて確かめた日だけを checked に書く（推測の日付は書かない）。status: open=公開中 / pre=公開前 / paused=展示休止中 / moved=ほかの施設へ移動 / memorial=亡くなった。until を過ぎたら then の内容に切り替わる。",
+ "checks": {
+  "4bc8dcd3-afaf-4102-b4b4-36ed30928c07": {
+   "label": "アドベンチャーワールド キタイワトビペンギン ぴょん",
+   "status": "open",
+   "note": "海獣館2階。開園から17時まで",
+   "checked": "2026-12-30",
+   "source_url": "https://www.aws-s.com/topics/detail?id=top4836"
+  },
+  "8e1b4c07-2a9d-4f63-b8e5-0d3c7a915f28": {
+   "label": "アドベンチャーワールド コガタペンギン",
+   "status": "open",
+   "note": "ペンギンベース1階。開園から17時まで",
+   "checked": "2026-12-30",
+   "source_url": "https://www.aws-s.com/topics/detail?id=top4836"
+  },
+  "8431a1cd-b9b5-4dcd-b05d-bdec6245cb18": {
+   "label": "アドベンチャーワールド オウサマペンギン",
+   "status": "open",
+   "note": "海獣館2階。開園から17時まで",
+   "checked": "2026-12-30",
+   "source_url": "https://www.aws-s.com/topics/detail?id=top4836"
+  },
+  "a6ecb07e-83e2-4f9e-985d-e3c4d8f35622": {
+   "label": "東武動物公園 コツメカワウソ",
+   "status": "open",
+   "note": "小獣舎の室内展示場。開園から15時まで。1月15日までの予定",
+   "checked": "2026-12-30",
+   "source_url": "https://www.tobuzoo.com/news/13932.html",
+   "until": "2027-01-15",
+   "then": {
+    "status": "paused",
+    "note": "新しい施設への引っ越し準備のため、3月19日まで展示を休む予定です"
+   }
+  },
+  "50dbfed0-ede7-4683-a34c-d4fca032f5a5": {
+   "label": "桐生が岡動物園 レッサーパンダ つむぐ・さや",
+   "status": "open",
+   "note": "開園日は毎日。寝室と行き来できるため、外にいない時間もあります",
+   "checked": "2026-12-30",
+   "source_url": "https://www.city.kiryu.lg.jp/zoo/event/1027914.html"
+  },
+  "b5d9945d-5fc1-4277-ace4-4bc909decb2d": {
+   "label": "神戸どうぶつ王国 プーズー サザンカ",
+   "status": "open",
+   "note": "「熱帯の森」。10時から17時まで",
+   "checked": "2026-12-30",
+   "source_url": "https://www.kobe-oukoku.com/pickup/121"
+  },
+  "49f23236-4716-4426-8427-1faa597621e5": {
+   "label": "埼玉県こども動物自然公園 キボシイワハイラックス",
+   "status": "open",
+   "note": "キリンテラス前の展示場",
+   "checked": "2026-12-30",
+   "source_url": "https://www.parks.or.jp/sczoo/news_special/detail/009438.html"
+  },
+  "4b5f24b1-0ab2-43bf-a9c8-aaaed671baf8": {
+   "label": "よこはま動物園ズーラシア オカピ ジェマ",
+   "status": "open",
+   "note": "屋内展示場",
+   "checked": "2026-12-30",
+   "source_url": "https://www.hama-midorinokyokai.or.jp/zoo/zoorasia/details/2026/post-559021.php"
+  },
+  "4b2944bd-aa48-4b8b-9560-bcc676edd992": {
+   "label": "多摩動物公園 アムールトラ ヒバナ・ツボミ",
+   "status": "open",
+   "note": "ガラス展示場。9時30分から16時まで。寝室にいて見られないこともあります",
+   "checked": "2026-12-30",
+   "source_url": "https://www.tokyo-zoo.net/tama/news/11457/index.html"
+  },
+  "07f8b307-eb84-49b7-902a-468a209e7e80": {
+   "label": "東山動植物園 スンダスローロリス",
+   "status": "open",
+   "note": "非公開エリアと行き来できるため、見られないこともあります",
+   "checked": "2026-12-30",
+   "source_url": "https://www.higashiyama.city.nagoya.jp/news/2026/09/post-1547.html"
+  },
+  "b2396aad-eb4f-46fa-b4c0-ac35f1d31f2c": {
+   "label": "東山動植物園 マタコミツオビアルマジロ",
+   "status": "open",
+   "note": "巣箱に入っていて見られないこともあります",
+   "checked": "2026-12-30",
+   "source_url": "https://www.higashiyama.city.nagoya.jp/news/2026/09/post-1547.html"
+  },
+  "bb124131-e8ad-4640-aefc-5994eec40167": {
+   "label": "東山動植物園 コビトカバ にくまる",
+   "status": "open",
+   "note": "コビトカバ舎の屋内展示室。10時から12時の間に1〜2時間ほど",
+   "checked": "2026-12-30",
+   "source_url": "https://www.city.nagoya.jp/houdou/3003942/3003949/3006038.html"
+  },
+  "2e0310c2-8e8b-437f-ada5-5ee80119447b": {
+   "label": "東山動植物園 レッサーパンダ",
+   "status": "open",
+   "note": "レッサーパンダ舎。寝室と行き来できるため、見られないこともあります",
+   "checked": "2026-12-30",
+   "source_url": "https://www.city.nagoya.jp/houdou/3003942/3003949/3006039.html"
+  },
+  "89d40080-786f-4663-9270-dad93b3e6fd6": {
+   "label": "鯖江市西山動物園 レッサーパンダ あかり・みのり",
+   "status": "open",
+   "note": "14時30分から14時50分まで。9時から配る整理券（先着75名）が必要。雨の日は中止",
+   "checked": "2026-12-30",
+   "source_url": "https://www.city.sabae.fukui.jp/nishiyama_zoo/news/index.html"
+  },
+  "f7368636-0ce1-43b3-8062-62b0a6c5dc6e": {
+   "label": "羽村市動物公園 レッサーパンダ きのこ",
+   "status": "open",
+   "note": "9月19日にお披露目",
+   "checked": "2026-12-30",
+   "source_url": "https://www.city.hamura.tokyo.jp/0000021136.html"
+  },
+  "c5745990-406f-486b-804c-a254a10745e1": {
+   "label": "埼玉県こども動物自然公園 プーズー イチハ",
+   "status": "open",
+   "note": "プーズー舎の室内展示室。9月15日に展示を再開",
+   "checked": "2026-12-30",
+   "source_url": "https://www.parks.or.jp/sczoo/news_special/detail/009127.html"
+  },
+  "8c804f9b-2f07-4eeb-802f-5303cfc871a8": {
+   "label": "姫路セントラルパーク ゾウ アヌーシャ",
+   "status": "open",
+   "note": "特別展示場で時間を限って公開",
+   "checked": "2026-12-30",
+   "source_url": "https://www.central-park.co.jp/news/2196/"
+  },
+  "40424ff7-cd32-4544-bc3d-67534c8c07be": {
+   "label": "神戸どうぶつ王国 マヌルネコ サン・コモレビ・ボノ・ハク・ナギ",
+   "status": "open",
+   "note": "「アジアの森」。10時から13時30分はナギ、13時30分から17時はサン・コモレビ・ボノ・ハク",
+   "checked": "2026-12-30",
+   "source_url": "https://www.kobe-oukoku.com/pickup/108"
+  },
+  "a4bfb4bd-2461-4c63-9849-3c14b9ba7afa": {
+   "label": "神戸どうぶつ王国 アメリカバク ムム",
+   "status": "open",
+   "note": "屋外の「パンタナール」",
+   "checked": "2026-12-30",
+   "source_url": "https://www.kobe-oukoku.com/pickup/107"
+  },
+  "a6cff7ca-ad54-44e0-a23b-fd63ef45f6f6": {
+   "label": "神戸どうぶつ王国 カピバラ",
+   "status": "open",
+   "note": "「パンタナール」。10月31日に展示を再開",
+   "checked": "2026-12-30",
+   "source_url": "https://www.kobe-oukoku.com/news/175"
+  },
+  "d656f6d9-51b1-4441-a9b1-1d98705b76d3": {
+   "label": "多摩動物公園 ゴールデンターキン ミナト",
+   "status": "open",
+   "note": "ターキン舎の大放飼場。10時から11時30分ごろまで",
+   "checked": "2026-12-30",
+   "source_url": "https://www.tokyo-zoo.net/tama/news/11836/index.html"
+  },
+  "4ae06752-b3b9-4525-ab25-2bc638871338": {
+   "label": "那須どうぶつ王国 アメリカビーバー フッカー",
+   "status": "open",
+   "note": "王国タウンの「ビーバースワンプ」。終日",
+   "checked": "2026-12-30",
+   "source_url": "https://nasu-oukoku.com/?p=10613"
+  },
+  "6fc05b46-f3b9-4813-96e9-ce4cae4deb68": {
+   "label": "多摩動物公園 ボルネオオランウータン ジュリア",
+   "status": "open",
+   "note": "オランウータン舎の室内展示場。9時30分から13時30分ごろまで",
+   "checked": "2026-12-30",
+   "source_url": "https://www.tokyo-zoo.net/tama/news/10860/index.html"
+  },
+  "946cd7a2-3753-4197-99b1-96fc326f246e": {
+   "label": "上野動物園 コビトカバ イロハ",
+   "status": "open",
+   "note": "西園コビトカバ舎。9時30分から15時まで",
+   "checked": "2026-12-30",
+   "source_url": "https://www.tokyo-zoo.net/ueno/news/10967/index.html"
+  },
+  "8d1f7c70-a9d5-4f7f-b1fc-02db62984247": {
+   "label": "東武動物公園 アクシスジカ",
+   "status": "open",
+   "note": "アクシスジカ展示場",
+   "checked": "2026-12-30",
+   "source_url": "https://www.tobuzoo.com/fs/5/9/2/6/6/_/______________HP__.pdf"
+  },
+  "c99fe77e-6066-4a4b-be6d-c67ba29b6111": {
+   "label": "アドベンチャーワールド エランド",
+   "status": "pre",
+   "note": "公開の時期は、決まりしだい園が発表します",
+   "checked": "2026-12-30",
+   "source_url": "https://www.aws-s.com/topics/detail?id=top4839"
+  },
+  "82c4e2b5-f6e9-4d9f-bcab-cc3c7d7418c5": {
+   "label": "愛媛県立とべ動物園 エランド",
+   "status": "pre",
+   "note": "公開の時期は、決まりしだい園が発表します",
+   "checked": "2026-12-30",
+   "source_url": "https://www.tobezoo.com/tobetopics/2026/12/0310042.html"
+  },
+  "fb58dfa6-dab7-41ed-a8ff-4e83a9395876": {
+   "label": "福岡市動物園 チンパンジー",
+   "status": "pre",
+   "note": "非公開のエリアで育っています",
+   "checked": "2026-12-30",
+   "source_url": "https://zoo.city.fukuoka.lg.jp/news/detail/1698"
+  },
+  "0ca5c8f7-90bd-40c3-a8c7-9ff56a6d9df9": {
+   "label": "上野動物園 マヌルネコ ノブ",
+   "status": "pre",
+   "note": "検疫中です。公開日は決まりしだい園が発表します",
+   "checked": "2026-12-30",
+   "source_url": "https://www.tokyo-zoo.net/ueno/news/14036/index.html"
+  },
+  "62d17d0f-7980-4788-92d5-a418818dc041": {
+   "label": "多摩動物公園 タイリクオオカミ バウム・エアデ",
+   "status": "paused",
+   "note": "施設管理のため、12月17日から当面お休みです",
+   "checked": "2026-12-30",
+   "source_url": "https://www.tokyo-zoo.net/tama/news/4176/index.html"
+  },
+  "0c3e37e9-6505-4f12-a9e7-e06848ce2309": {
+   "label": "福岡市動物園 ツシマヤマネコ なぎ",
+   "status": "moved",
+   "note": "環境省のツシマヤマネコ野生順化ステーションへの転出が発表されています",
+   "checked": "2026-12-30",
+   "source_url": "https://zoo.city.fukuoka.lg.jp/news/detail/1694"
+  },
+  "9291281a-b80d-4af3-82dc-4ae1b499b634": {
+   "label": "市川市動植物園 ニホンザル パンチ",
+   "status": "memorial",
+   "note": "2026年12月11日に亡くなりました"
+  }
+ }
+}

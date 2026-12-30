@@ -696,9 +696,11 @@ function visitInfoHtml(zooName) {
 }
 
 /** 動物園リンクボタン HTML を生成（ssg.js 用） */
-function zooLinksHtml(zooName, animalName) {
-  const data = ZOO_AFFILIATE_MAP[zooName];
-  if (!data) return '';
+function zooLinksHtml(zooName, animalName, status = 'public') {
+  const base = ZOO_AFFILIATE_MAP[zooName];
+  if (!base || status === 'memorial' || status === 'moved') return ''; // 会えない子のページに来園案内と広告は出さない
+  const waiting = status === 'pre' || status === 'paused';
+  const data = waiting ? { ...base, asoview_url: null } : base; // 公開前・休止中は公式サイトだけを案内し、チケットの広告は出さない
 
   const safeZoo    = esc(zooName);
   const safeAnimal = esc(animalName);
@@ -731,7 +733,9 @@ function zooLinksHtml(zooName, animalName) {
 
   // asoview で売っていない園に「事前予約」を出すと、押した人が園のチケットを買えずに終わる。
   // その場合は公式サイトだけを案内し、アソビュー前提の文言も出さない。
-  const lead = data.asoview_url
+  const lead = waiting
+    ? `いまは${status === 'pre' ? '公開前' : '展示をお休み中'}のため、この子には会えません。お出かけの日は、${safeZoo}の公式サイトで公開状況を確かめてから決めてください。`
+    : data.asoview_url
     ? `${safeZoo}で待っています。当日窓口と同じ料金で、並ばず入園できます。`
     : `${safeZoo}で待っています。開園日と料金は、お出かけ前に公式サイトで確認できます。`;
   const note = data.asoview_url
@@ -739,7 +743,7 @@ function zooLinksHtml(zooName, animalName) {
     : '';
 
   return `<section class="visit-cta" id="visit">
-    <h2 class="visit-cta__title">${data.asoview_url ? '🎟️' : '📍'} この子に会いに行こう</h2>
+    <h2 class="visit-cta__title">${data.asoview_url ? '🎟️' : '📍'} ${waiting ? `${safeZoo}の案内` : 'この子に会いに行こう'}</h2>
     <p class="visit-cta__lead">${lead}</p>
     ${visitInfoHtml(zooName)}
     <div class="zoo-links" aria-label="${safeZoo}へのリンク">
@@ -846,8 +850,13 @@ function namingClosed(b) {
   return !!(b && b.naming_deadline && String(b.naming_deadline).slice(0, 10) < jstToday());
 }
 
+/** 園が実際に名前を募集・投票受付中か（名前が未発表なだけの子は含めない） */
+function namingOpen(b) {
+  return !!(b && b.name_status === 'provisional' && b.naming_url && !namingClosed(b));
+}
+
 function namingVoteCtaHtml(b) {
-  if (!b || b.name_status !== 'provisional' || !b.naming_url || namingClosed(b)) return '';
+  if (!namingOpen(b)) return '';
   const dl = b.naming_deadline ? ` <span style="font-weight:700;color:#8a6d00;">締切 ${esc(fmtMonthDay(b.naming_deadline))}</span>` : '';
   return `
       <aside aria-label="命名投票" style="margin:.9rem 0;padding:.9rem 1rem;background:#f4f0ff;border:1px solid #ddd2fb;border-radius:14px;">
@@ -945,8 +954,10 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
     ? `${zoo}の${species}赤ちゃん「${name}」`
     : `${zoo}の${species}の赤ちゃん`;
   const descName = hasRealName ? `${species}の赤ちゃん「${name}」` : `${species}の赤ちゃん`;
-  const title = `${titleCore}公開情報・誕生日｜どうベビ`;
-  const desc  = `${zoo}で${birthdayYear ? `${birthdayYear}年に` : ''}生まれた${descName}。誕生日は${bdayFmt || '不明'}、現在${age}。公開状況・会える場所・最新情報をどうベビでチェック。`;
+  const title = `${titleCore}${b.display_status === 'memorial' ? 'の記録' : '公開情報・誕生日'}｜どうベビ`;
+  const desc  = b.display_status === 'memorial'
+    ? `${zoo}で${birthdayYear ? `${birthdayYear}年に` : ''}生まれた${descName}。誕生日は${bdayFmt || '不明'}。${(b.visit && b.visit.note) || '亡くなりました'}。これまでの歩みをまとめています。`
+    : `${zoo}で${birthdayYear ? `${birthdayYear}年に` : ''}生まれた${descName}。誕生日は${bdayFmt || '不明'}、現在${age}。公開状況・会える場所・最新情報をどうベビでチェック。`;
 
   // 種別解説マスターからデータ取得（articleLd で参照するため早期に宣言）
   const speciesData = SPECIES_INFO[species] || null;
@@ -955,7 +966,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
   const articleLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
-    headline: `${titleCore}公開情報・誕生日`,
+    headline: `${titleCore}${b.display_status === 'memorial' ? 'の記録' : '公開情報・誕生日'}`,
     description: desc,
     image: [b.thumbnail_url || `${SITE_BASE}/assets/img/og.png`],
     url: canonical,
@@ -1016,7 +1027,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
 
   // 同じ種別の赤ちゃん（同動物園は除外、最大6件）
   const sameSpecies = (allBabies || [])
-    .filter(x => x.species === b.species && x.id !== b.id && x.zoo_name !== b.zoo_name)
+    .filter(x => x.species === b.species && x.id !== b.id && x.zoo_name !== b.zoo_name && !isGone(x))
     .slice(0, 6);
 
   // 種の紹介文セクション
@@ -1137,14 +1148,20 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
         <div>${_areaChips.join('')}</div>
       </section>` : '';
 
-  const _visitHtml = zooLinksHtml(zoo, name);
+  const memorial = b.display_status === 'memorial';
+  const gone = isGone(b);
+  const _visitHtml = zooLinksHtml(zoo, name, b.display_status);
+  const _waiting = b.display_status === 'pre' || b.display_status === 'paused';
+  const _hasTicket = !_waiting && !!(ZOO_AFFILIATE_MAP[zoo] && ZOO_AFFILIATE_MAP[zoo].asoview_url);
+  // 広告（チケット）は1ページ1か所。紹介文を読み終えたところに置く
+  const _visitSection = _visitHtml || (b.display_status === 'public' ? genericAsoviewCta(undefined, true) : '');
 
   const specsHtml = `
     <table class="baby-specs">
       <tr><th>なまえ</th><td>${esc(name)}</td></tr>
       <tr><th>種類</th><td>${speciesCell}</td></tr>
       <tr><th>動物園</th><td>${zooCell}</td></tr>
-      <tr><th>誕生日</th><td>${esc(bdayFmt) || '不明'}（${esc(age)}）</td></tr>
+      <tr><th>誕生日</th><td>${esc(bdayFmt) || '不明'}${memorial ? '' : `（${esc(age)}）`}</td></tr>
       ${speciesData ? `<tr><th>保全状況</th><td class="baby-specs__iucn">${speciesData.iucn}</td></tr>` : ''}
     </table>`;
 
@@ -1168,7 +1185,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
   const faqHref = (x) => `/babies/${(slugMap && slugMap.get(x.id)) || x.id}/`;
   const faqItems = [];
   // ① 会いに行くときの実用情報
-  faqItems.push({
+  if (!gone && !_waiting) faqItems.push({
     q: `${name}に会いに行くときに気をつけることは？`,
     a: `${name}の公開時間や展示場所は、季節や${species}の体調によって変わることがあります。おでかけ前に${zoo}の公式サイトやSNSで当日の展示状況を確認すると安心です。前売り券を用意しておくと当日スムーズに入園できます。`,
   });
@@ -1236,24 +1253,25 @@ ${siteNav('/babies/')}
       <div class="ssg-detail__pills">
         <span class="pill pill--zoo">🏛️ ${esc(zoo)}</span>
         <span class="pill">🎂 ${esc(bdayFmt) || '—'}</span>
-        <span class="pill pill--age-${ageSuffix(b.birthday)}">🎈 ${esc(age)}</span>
+        ${memorial ? '' : `<span class="pill pill--age-${ageSuffix(b.birthday)}">🎈 ${esc(age)}</span>`}
         ${displayStatusBadge(b.display_status)}
       </div>
-      ${_visitHtml ? `<a class="visit-jump" href="#visit">会いに行く情報を見る<small>時間・料金・交通</small><span aria-hidden="true">↓</span></a>` : ''}
+      ${visitStatusHtml(b)}
+      ${_visitHtml ? `<a class="visit-jump" href="#visit">${_waiting ? '園の案内を見る' : '会いに行く情報を見る'}<small>${_hasTicket ? '時間・料金・チケット' : '時間・料金・交通'}</small><span aria-hidden="true">↓</span></a>` : ''}
       ${namingVoteCtaHtml(b)}
       <p class="ssg-detail__desc">
         ${esc(zoo)}で${birthdayYear ? `${birthdayYear}年に` : ''}生まれた${esc(species)}の赤ちゃん「${esc(name)}」の情報ページです。
-        誕生日は${esc(bdayFmt) || '不明'}、現在${esc(age)}。
+        誕生日は${esc(bdayFmt) || '不明'}${memorial ? '' : `、現在${esc(age)}`}。
       </p>
       ${babyEpisodeHtml}
-      ${_editorial ? visitNoteHtml : ''}
+      ${_editorial && !gone ? visitNoteHtml : ''}
+      ${_visitSection}
       ${speciesInfoHtml}
       ${specialLinkHtml}
       ${specsHtml}
       ${familyTreeHtml(b)}
       ${babyFaqHtml}
       ${_areaLinkRow}
-      ${_visitHtml || genericAsoviewCta(undefined, true)}
       <div class="ssg-detail__actions">
         <button type="button" class="fav-btn fav-btn--detail" data-fav-id="${esc(b.id)}" data-fav-species="${esc(species)}" aria-pressed="false" aria-label="お気に入りに追加">
           <svg class="fav-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -1392,9 +1410,118 @@ ${siteFooter()}
  */
 // 公開状況バッジ（一般公開中／一般公開前）
 function displayStatusBadge(status) {
-  return status === 'pre'
-    ? '<span class="dbb-badge dbb-badge--pre"><span class="dbb-badge__dot"></span>近日公開</span>'
-    : '<span class="dbb-badge dbb-badge--public"><span class="dbb-badge__dot"></span>公開中</span>';
+  return DBBTile.statusBadgeHtml(status);
+}
+
+// ─── 公開状況の確認記録（data/visit-checks.json）2026-12-30 ─────────────
+// 園の公式発表を実際に開いて確かめた結果と日付。記録がある子だけ「最終確認日」を出す。
+const VISIT_CHECK_FRESH_DAYS = 60;   // トップの「今会える赤ちゃん」に載せるのは、この日数以内に確認した子だけ
+const VISIT_STATUSES = new Set(['open', 'pre', 'paused', 'moved', 'memorial']);
+
+function loadVisitChecks() {
+  try {
+    const checks = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/visit-checks.json'), 'utf-8')).checks || {};
+    const today = jstToday();
+    const map = new Map();
+    for (const [id, c] of Object.entries(checks)) {
+      if (!c || !VISIT_STATUSES.has(c.status)) { console.warn(`   ⚠️  visit-checks: ${id} の status が不正`); continue; }
+      const checked = /^\d{4}-\d{2}-\d{2}$/.test(c.checked || '') && c.checked <= today ? c.checked : null;
+      map.set(id, { ...c, ...(c.until && c.then && today > c.until ? c.then : {}), checked });
+    }
+    return map;
+  } catch (e) {
+    console.warn(`   ⚠️  visit-checks.json 読込スキップ: ${e.message}`);
+    return new Map();
+  }
+}
+
+/** 確認記録を赤ちゃんデータに重ねる。記録がなく誕生日も不明な子は「公開中」と言い切らない */
+function applyVisitChecks(babies) {
+  const checks = loadVisitChecks();
+  for (const b of babies) {
+    const c = checks.get(b.id);
+    if (c) {
+      b.visit = c;
+      b.display_status = c.status === 'open' ? 'public' : c.status;
+    } else if (!b.birthday && b.display_status === 'public') {
+      b.display_status = 'unknown';
+    }
+  }
+}
+
+/** もうその園で会えない子（亡くなった・移動した） */
+function isGone(b) { return b.display_status === 'memorial' || b.display_status === 'moved'; }
+
+/** 赤ちゃんページ上部：公開状況の説明・最終確認日・園の発表へのリンク */
+function visitStatusHtml(b) {
+  const v = b.visit;
+  if (!v || b.display_status === 'memorial') return '';
+  const src = v.source_url
+    ? `<a href="${esc(v.source_url)}" target="_blank" rel="noopener" data-link-type="official" data-zoo-name="${esc(b.zoo_name || '')}">確認した発表</a>` : '';
+  const meta = v.checked ? `最終確認日：<time datetime="${v.checked}">${esc(fmtDate(v.checked))}</time>` : '';
+  return `<div class="visit-status">
+        ${v.note ? `<p class="visit-status__note">${esc(v.note)}</p>` : ''}
+        ${meta || src ? `<p class="visit-status__meta">${[meta, src].filter(Boolean).join('　')}</p>` : ''}
+      </div>`;
+}
+
+/** トップ「今会える赤ちゃん」：最近の確認記録で公開中とわかっている子だけ。若い順 */
+function openNowBabies(babies) {
+  const limit = new Date(Date.parse(jstToday()) - VISIT_CHECK_FRESH_DAYS * 86400000).toISOString().slice(0, 10);
+  return babies
+    .filter(b => b.visit && b.visit.status === 'open' && b.visit.checked && b.visit.checked >= limit && b.birthday)
+    .sort((a, b) => String(b.birthday).localeCompare(String(a.birthday)));
+}
+
+function openNowHtml(babies, slugMap) {
+  const list = openNowBabies(babies);
+  if (list.length < 3) return '';
+  const regionOf = (pref) => (REGIONS.find(([, prefs]) => prefs.includes(pref)) || [''])[0];
+  const regions = REGIONS.map(([rn]) => rn).filter(rn => list.some(b => regionOf(b.prefecture) === rn));
+  const cards = list.map(b => {
+    const { thumb, thumbCls } = cardThumbParts(b, displayBabyName(b));
+    return `<a class="dbb-bc" role="listitem" data-region="${esc(regionOf(b.prefecture))}" href="/babies/${esc(slugMap?.get(b.id) || b.id)}/">
+  <div class="${thumbCls}">${thumb}</div>
+  <div class="dbb-bc__body">
+    <div class="dbb-bc__name">${esc(babyCardHeading(b))}</div>
+    <div class="dbb-bc__species">${esc(b.species || '')}・${esc(ageText(b.birthday))}</div>
+    <div class="dbb-bc__zoo">📍 ${esc(b.zoo_name || '')}${b.prefecture ? `（${esc(b.prefecture)}）` : ''}</div>
+    ${b.visit.note ? `<div class="open-now__note">${esc(b.visit.note)}</div>` : ''}
+    <div class="open-now__checked">${esc(fmtMonthDay(b.visit.checked))} 確認</div>
+  </div>
+</a>`;
+  }).join('\n');
+  return `
+    <section class="dbb-sec open-now" aria-labelledby="open-now-title" style="margin-top:18px">
+      <div class="dbb-sech">
+        <div>
+          <h2 id="open-now-title" class="dbb-sect"><span class="dbb-dot" style="background:#1fb574"></span>今会える赤ちゃん</h2>
+          <p class="dbb-sec__sub">園の発表で公開を確認した${list.length}組</p>
+        </div>
+        <a class="dbb-sec__more" href="/babies/">一覧 ›</a>
+      </div>
+      <div class="dbb-mtabs open-now__tabs" role="group" aria-label="地域でしぼりこむ">
+        <button class="dbb-mtab is-on" type="button" data-open-region="" aria-pressed="true">全国</button>
+        ${regions.map(rn => `<button class="dbb-mtab" type="button" data-open-region="${esc(rn)}" aria-pressed="false">${esc(rn)}</button>`).join('\n        ')}
+      </div>
+      <div id="open-now-list" class="dbb-rail" role="list">
+${cards}
+      </div>
+      <script>
+      (function () {
+        var tabs = document.querySelectorAll('[data-open-region]'), rail = document.getElementById('open-now-list');
+        tabs.forEach(function (t) {
+          t.addEventListener('click', function () {
+            var r = t.getAttribute('data-open-region');
+            tabs.forEach(function (x) { x.classList.toggle('is-on', x === t); x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); });
+            rail.querySelectorAll('[data-region]').forEach(function (c) { c.hidden = !!r && c.getAttribute('data-region') !== r; });
+            rail.scrollLeft = 0;
+          });
+        });
+      })();
+      </script>
+    </section>
+`;
 }
 
 function favBtnHtml(id, species){
@@ -1475,7 +1602,7 @@ function zooStoryHtml(zoo, zooBabies) {
     const y = new Date(newest.birthday).getFullYear();
     const newestDisp = displayBabyName(newest);
     if (newestDisp === PROVISIONAL_BABY_NAME) {
-      lines.push(`もっとも新しく仲間入りしたのは${y}年${seasonOf(newest.birthday)}生まれの${esc(newest.species || '動物')}の赤ちゃん（なまえ募集中）。`);
+      lines.push(`もっとも新しく仲間入りしたのは${y}年${seasonOf(newest.birthday)}生まれの${esc(newest.species || '動物')}の赤ちゃん（${namingOpen(newest) ? '名前を募集中' : '名前は未発表'}）。`);
     } else {
       lines.push(`もっとも新しく仲間入りしたのは${y}年${seasonOf(newest.birthday)}生まれの${esc(newest.species || '動物')}の赤ちゃん「${esc(newestDisp)}」。`);
     }
@@ -1496,8 +1623,17 @@ function zooStoryHtml(zoo, zooBabies) {
   </section>`;
 }
 
+function zooStatusText(b) {
+  switch (b.display_status) {
+    case 'pre':     return `\u{1F7E1} 公開前${b.public_date && b.public_date >= jstToday() ? `・${fmtMonthDay(b.public_date)}公開予定` : ''}`;
+    case 'paused':  return '\u{1F7E0} 展示休止中';
+    case 'unknown': return '\u26AA 公開状況は未確認';
+    default:        return '\u{1F7E2} 公開中';
+  }
+}
+
 function zooHtml(zoo, babies, slugMap = null) {
-  const zooBabies = babies.filter(b => b.zoo_name === zoo.db_name);
+  const zooBabies = babies.filter(b => b.zoo_name === zoo.db_name && !isGone(b));
   const count = zooBabies.length;
   // AdSense対策(2026-06-19): 公開中の赤ちゃんが0頭の動物園ページは内容が薄いため noindex。赤ちゃんが公開されれば自動で index 復帰する。
   // 2026-12-16: いま赤ちゃんの子（2025年以降生まれ）が2頭未満なら noindex（データの組み替えだけの薄い一覧を検索に出さない）
@@ -1507,7 +1643,7 @@ function zooHtml(zoo, babies, slugMap = null) {
   const sampleLead  = sampleNames ? `${sampleNames}${count > sampleList.length ? 'など' : ''}` : '';
 
   // 公開状況の内訳（「{園} 赤ちゃん 公開/公開日」検索意図に応える）PROP-20260702 P4
-  const pubBabies = zooBabies.filter(b => b.display_status !== 'pre');
+  const pubBabies = zooBabies.filter(b => b.display_status === 'public');
   const preBabies = zooBabies.filter(b => b.display_status === 'pre');
 
   const guide = count > 0 ? (ZOO_GUIDES[zoo.slug] || null) : null;
@@ -1516,7 +1652,7 @@ function zooHtml(zoo, babies, slugMap = null) {
 
   // SEO: 「○○ 赤ちゃん」検索でヒットしやすい title（コアキーワード前置＋公開状況・年号）
   const title = gHead ? gHead.title : count > 0
-    ? `${zoo.name}の赤ちゃん動物 ${currentYearJst()}｜公開中${pubBabies.length}頭${preBabies.length ? `・近日公開${preBabies.length}頭` : ''}の最新情報 | どうベビ`
+    ? `${zoo.name}の赤ちゃん動物 ${currentYearJst()}｜公開中${pubBabies.length}頭${preBabies.length ? `・公開前${preBabies.length}頭` : ''}の最新情報 | どうベビ`
     : `${zoo.name}の赤ちゃん情報 | どうベビ`;
   const desc = gHead ? gHead.desc : count > 0
     ? `${zoo.name}の赤ちゃん動物の公開状況まとめ。${sampleLead}${count}頭のうち公開中は${pubBabies.length}頭。誕生日・種類・公開日・写真を掲載。${zoo.description ? zoo.description.slice(0, 60) : ''}`.slice(0, 160)
@@ -1572,7 +1708,7 @@ function zooHtml(zoo, babies, slugMap = null) {
         name: `${zoo.name}の赤ちゃんはいま公開されていますか？`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `現在${count}頭のうち${pubBabies.length}頭が一般公開中です${preBabies.length ? `。${preBabies.length}頭は近日公開予定${preBabies.filter(b => b.public_date).map(b => `（${b.species || ''}は${fmtMonthDay(b.public_date)}公開予定）`).join('')}` : ''}。展示は体調や天候で変わるため、来園前に公式サイトで当日の状況をご確認ください。`,
+          text: `現在${count}頭のうち${pubBabies.length}頭が一般公開中です${preBabies.length ? `。${preBabies.length}頭はまだ公開前です${preBabies.filter(b => b.public_date).map(b => `（${b.species || ''}は${fmtMonthDay(b.public_date)}公開予定）`).join('')}` : ''}。展示は体調や天候で変わるため、来園前に公式サイトで当日の状況をご確認ください。`,
         },
       }] : []),
       ...(zoo.hours ? [{
@@ -1657,7 +1793,7 @@ ${siteNav('/zoos/')}
     <div class="zoo-hero__body">
       <p class="zoo-hero__region">${esc(zoo.prefecture)} ${esc(zoo.city)}</p>
       <h1 class="zoo-hero__title">${esc(zoo.name)}の赤ちゃん動物</h1>
-      <p class="zoo-hero__count">現在 <strong>${count}</strong> 頭の赤ちゃんが暮らしています${count > 0 ? `（\u{1F7E2} 公開中 ${pubBabies.length}頭${preBabies.length ? ` ・ \u{1F7E1} 近日公開 ${preBabies.length}頭` : ''}）` : ''}</p>
+      <p class="zoo-hero__count">現在 <strong>${count}</strong> 頭の赤ちゃんが暮らしています${count > 0 ? `（\u{1F7E2} 公開中 ${pubBabies.length}頭${preBabies.length ? ` ・ \u{1F7E1} 公開前 ${preBabies.length}頭` : ''}）` : ''}</p>
     </div>
   </section>
 
@@ -1678,7 +1814,7 @@ ${siteNav('/zoos/')}
       </div>
     </header>
     <ul style="margin:.3rem 0 0;padding:0 0 0 1.1rem;line-height:2;">
-      ${zooBabies.map(b => `<li><a href="/babies/${esc(slugMap?.get(b.id) || b.id)}/" style="font-weight:700;text-decoration:none;color:inherit;">${esc(displayBabyName(b))}</a>（${esc(b.species || '種別調査中')}）: ${b.display_status === 'pre' ? `\u{1F7E1} 近日公開${b.public_date ? `・${fmtMonthDay(b.public_date)}公開予定` : ''}` : '\u{1F7E2} 公開中'}</li>`).join('')}
+      ${zooBabies.map(b => `<li><a href="/babies/${esc(slugMap?.get(b.id) || b.id)}/" style="font-weight:700;text-decoration:none;color:inherit;">${esc(displayBabyName(b))}</a>（${esc(b.species || '種別調査中')}）: ${zooStatusText(b)}${b.visit && b.visit.checked ? `<small style="opacity:.7;">（${fmtMonthDay(b.visit.checked)}確認）</small>` : ''}</li>`).join('')}
     </ul>
     <p style="margin:.7rem 0 0;font-size:.82rem;opacity:.75;">体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に公式サイトで当日の状況をご確認ください。</p>
   </section>` : ''}
@@ -2347,8 +2483,8 @@ function areaZooBlocks(zm, slugMap) {
 // 注: public_date / naming_url / naming_deadline はDB追加後、babies系のselectにも
 //     列を追記すると自動で反映される（未populate時は undefined で安全にフォールバック）。
 function areaMiniStatus(b) {
-  if (b && b.name_status === 'provisional') return ' <span class="pill" style="background:#efeafe;color:#5a45c8;font-size:.68rem;padding:.08rem .42rem;">✏️ 名前募集中</span>';
-  if (b && b.display_status === 'pre') return ' <span class="pill" style="background:#fff4d6;color:#8a6d00;font-size:.68rem;padding:.08rem .42rem;">\u{1F7E1} 近日公開</span>';
+  if (namingOpen(b)) return ' <span class="pill" style="background:#efeafe;color:#5a45c8;font-size:.68rem;padding:.08rem .42rem;">✏️ 名前募集中</span>';
+  if (b && b.display_status === 'pre') return ' <span class="pill" style="background:#fff4d6;color:#8a6d00;font-size:.68rem;padding:.08rem .42rem;">\u{1F7E1} 公開前</span>';
   return '';
 }
 function areaBabyHref(b, slugMap) { return `/babies/${esc((slugMap && slugMap.get(b.id)) || b.id)}/`; }
@@ -2359,7 +2495,7 @@ function areaStatusSections(zm, slugMap) {
   zm.forEach(x => x.babies.forEach(b => all.push(b)));
   const pre = all.filter(b => b.display_status === 'pre')
     .sort((a, b) => String(a.public_date || a.birthday || '9999').localeCompare(String(b.public_date || b.birthday || '9999')));
-  const naming = all.filter(b => b.name_status === 'provisional')
+  const naming = all.filter(namingOpen)
     .sort((a, b) => String(a.naming_deadline || '9999').localeCompare(String(b.naming_deadline || '9999')));
   let html = '';
   if (pre.length) {
@@ -2368,7 +2504,7 @@ function areaStatusSections(zm, slugMap) {
       return `<li style="margin:.3rem 0;line-height:1.6;">${dateChip}<a href="${areaBabyHref(b, slugMap)}" style="color:#0a7a5c;text-decoration:none;font-weight:700;">${esc(displayBabyName(b))}</a><span style="opacity:.65;">（${esc(b.species || '赤ちゃん')}・${esc(b.zoo_name || '')}）</span></li>`;
     }).join('');
     html += `<section style="margin:1.2rem 0;padding:1rem 1.2rem;background:#fffaf0;border:1px solid #ffe6b3;border-radius:14px;">
-      <h2 style="font-size:1.1rem;margin:0 0 .5rem;">\u{1F4C5} もうすぐ会える（近日公開）</h2>
+      <h2 style="font-size:1.1rem;margin:0 0 .5rem;">\u{1F4C5} まだ公開前の赤ちゃん</h2>
       <ul style="margin:0;padding-left:1.1rem;">${items}</ul>
     </section>`;
   }
@@ -2382,7 +2518,7 @@ function areaStatusSections(zm, slugMap) {
     }).join('');
     html += `<section style="margin:1.2rem 0;padding:1rem 1.2rem;background:#faf7ff;border:1px solid #e4dbff;border-radius:14px;">
       <h2 style="font-size:1.1rem;margin:0 0 .5rem;">✏️ 名前募集中の赤ちゃん</h2>
-      <p style="margin:0 0 .5rem;font-size:.9rem;opacity:.75;">名前がまだ決まっていない赤ちゃんです。公式の名前募集があれば投票で参加できます。</p>
+      <p style="margin:0 0 .5rem;font-size:.9rem;opacity:.75;">動物園が名前を募集しています。公式ページから参加できます。</p>
       <ul style="margin:0;padding-left:1.1rem;">${items}</ul>
     </section>`;
   }
@@ -2764,7 +2900,7 @@ function featuredZoosBlock(babies) {
   const byZoo = new Map();
   for (const b of babies) {
     if (!b.thumbnail_url) continue;
-    if (b.display_status === 'pre') continue;
+    if (b.display_status !== 'public') continue;
     const zname = b.zoo_name;
     if (!zname) continue;
     const z = ZOOS.find(x => x.db_name === zname);
@@ -2869,7 +3005,7 @@ function kantoBabyAnimalsSpecialHtml(babies, slugMap) {
 
   const faqItems = [
     { q: '関東で動物の赤ちゃんに会える動物園はどこですか？', a: `東京（上野動物園・多摩動物公園ほか）、神奈川（よこはま動物園ズーラシア・金沢動物園・野毛山動物園）、埼玉（東武動物公園・大宮公園小動物園）、千葉（市原ぞうの国・市川市動植物園）、栃木（那須どうぶつ王国）などで、いま${speciesPhrase}などの赤ちゃんに会えます。園ごとの最新情報はこのページで随時更新しています。` },
-    { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「🟢 公開中」「🟡 近日公開」のバッジを表示しています。🟢 は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイト・SNSで当日の展示状況をご確認ください。' },
+    { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「🟢 公開中」「🟡 公開前」のバッジを表示しています。🟢 は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイト・SNSで当日の展示状況をご確認ください。' },
     { q: '子連れ・ベビーカーでも大丈夫ですか？', a: '多くの園に授乳室・おむつ替え・ベビーカー貸出があります。各園の欄に子連れおでかけ情報をまとめています。上野・多摩・ズーラシア・野毛山などは授乳室が複数あり、乳幼児連れでも安心して回れます。' },
     { q: '無料で入れる関東の動物園はありますか？', a: '野毛山動物園（横浜）と大宮公園小動物園（さいたま）は入園無料。羽村市動物公園は18歳未満が無料です。いずれも動物の赤ちゃんに会えます。' },
   ];
@@ -2989,7 +3125,7 @@ function kansaiBabyAnimalsSpecialHtml(babies, slugMap) {
     { q: '関西で動物の赤ちゃんに会える動物園はどこですか？', a: `兵庫（神戸市立王子動物園・神戸どうぶつ王国・姫路セントラルパーク・姫路市立動物園）、京都（京都市動物園）、大阪（五月山動物園）などで、いま${speciesPhrase}などの赤ちゃんに会えます。園ごとの最新状況はこのページで随時更新しています。` },
     { q: '安く入れる関西の動物園はありますか？', a: '五月山動物園（池田市）は入園無料、姫路市立動物園は大人210円・こども30円と格安です。神戸市立王子動物園と京都市動物園は中学生以下が無料なので、家族連れなら大人の入園料だけで楽しめます。' },
     { q: '雨の日でも赤ちゃんに会えますか？', a: '神戸どうぶつ王国は屋内エリア中心の全天候型で、雨の日でもゆっくり赤ちゃんを観察できます。屋外中心の園では雨天時に展示が変わることがあるため、当日の公式情報の確認がおすすめです。' },
-    { q: '公開状況はどう確認すればいいですか？', a: '各カードに「🟢 公開中」「🟡 近日公開」のバッジを表示しています。展示は体調・天候・季節で変わることがあるので、来園直前に各園の公式サイト・SNSで当日の状況をご確認ください。' },
+    { q: '公開状況はどう確認すればいいですか？', a: '各カードに「🟢 公開中」「🟡 公開前」のバッジを表示しています。展示は体調・天候・季節で変わることがあるので、来園直前に各園の公式サイト・SNSで当日の状況をご確認ください。' },
   ];
   const faqLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqItems.map(it => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })) });
   const visibleFaq = `<section style="margin:2rem 0;">
@@ -3193,7 +3329,7 @@ function springSpecialHtml(babies, slugMap) {
 
   const faqItems = [
     { q: '動物園の赤ちゃんはいつ見頃ですか？', a: '生後2〜6か月ごろは活発に動き、親子の様子も観察しやすい見頃です。午前中の涼しい時間帯に活動的なことが多いので、開園直後の来園がおすすめです。' },
-    { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「\u{1F7E2} 公開中（一般公開中）」「\u{1F7E1} 近日公開（一般公開前）」のバッジを表示しています。\u{1F7E2} は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイトやSNSで当日の展示状況をご確認ください。' },
+    { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「\u{1F7E2} 公開中（一般公開中）」「\u{1F7E1} 公開前」のバッジを表示しています。\u{1F7E2} は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイトやSNSで当日の展示状況をご確認ください。' },
     { q: '予約やチケットは必要ですか？', a: '多くの動物園は当日入園できますが、前売り券を用意しておくと当日スムーズです。混雑期は入場制限がある園もあるため、公式サイトで最新情報を確認してからのお出かけが安心です。' },
     { q: '近くの動物園の赤ちゃんはどう探せますか？', a: 'このページは地域別にまとめています。さらに詳しく探すなら、エリア別ハブから全国の動物園と赤ちゃんを地域でしぼり込めます。' },
   ];
@@ -3470,7 +3606,7 @@ function summerSpecialHtml(babies, slugMap) {
 
   const faqItems = [
     { q: '夏の動物園は赤ちゃんに会いやすいですか？', a: '夏は前年〜春に生まれた赤ちゃんがすくすく育ち、活発に動く姿を観察しやすい時期です。暑い日中は動物が日陰で休むことも多いので、開園直後の午前中の来園がおすすめです。' },
-    { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「🟢 公開中（一般公開中）」「🟡 近日公開（一般公開前）」のバッジを表示しています。🟢 は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイトやSNSで当日の展示状況をご確認ください。' },
+    { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「🟢 公開中（一般公開中）」「🟡 公開前」のバッジを表示しています。🟢 は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイトやSNSで当日の展示状況をご確認ください。' },
     { q: '夏のお出かけで気をつけることは？', a: '熱中症対策として、帽子・水分・日陰での休憩をこまめに。屋内展示や水辺の動物を組み合わせると涼しく楽しめます。前売り券を用意しておくと当日スムーズです。' },
     { q: 'お盆に動物園の赤ちゃんに会えますか？', a: 'お盆期間もほとんどの動物園は開園していますが、来園者が増えて混雑しやすく、臨時の開園時間や入園制限が設けられることもあります。おでかけ前に各動物園の公式サイトで開園日・時間と当日の展示状況をご確認ください。' },
     { q: '夏休みの自由研究に動物園の赤ちゃんは使えますか？', a: '赤ちゃんの誕生日・種類・成長の様子は、観察日記や自由研究の題材にぴったりです。各赤ちゃんのページで誕生日や種の解説を確認し、実際に会いに行って気づいたことをまとめると、オリジナルの研究になります。' },
@@ -4944,7 +5080,7 @@ function heroBirthdayHtml(babies, slugMap) {
   const monthFiltered = (ref) => {
     const mm = ref.getMonth(), yyyy = ref.getFullYear();
     return babies.filter(b => {
-      if (!b.birthday) return false;
+      if (!b.birthday || b.display_status === 'memorial') return false;
       const bd = new Date(b.birthday); if (isNaN(bd)) return false;
       if (bd.getMonth() !== mm) return false;
       if (bd.getFullYear() > yyyy) return false;
@@ -5088,6 +5224,7 @@ function patchIndexHtml(babies, newsItems, slugMap) {
           <div style="font-size:1.6rem;line-height:1;">${__ss.emoji}</div>
           <div style="font-weight:700;margin-top:4px;font-size:0.95rem;">${__ss.label}</div>
         </a>`;
+  html = patchSection(html, 'opennow', openNowHtml(babies, slugMap));
   html = patchSection(html, 'seasonspecial', __seasonCard);
   const __upcoming = upcomingEventsHtml(babies, slugMap, { limit: 3 });
   html = patchSection(html, 'upcoming', __upcoming ? `
@@ -5121,7 +5258,7 @@ function patchCalendarHtml(babies, slugMap) {
 
   // 当月に誕生日がある 0〜3歳の赤ちゃんを抽出
   const monthBabies = babies.filter(b => {
-    if (!b.birthday) return false;
+    if (!b.birthday || b.display_status === 'memorial') return false;
     const bd  = new Date(b.birthday);
     const age = Y - bd.getFullYear();
     return bd.getMonth() + 1 === M && age >= 0 && age <= 3;
@@ -5479,6 +5616,7 @@ async function resolveAllZooIds(baby) {
 }
 
 async function fetchNewsForBaby(baby) {
+  if (process.env.SSG_SKIP_NEWS === '1') return []; // 手元の表示確認用（1頭ごとのニュース取得を省いて速くする）
   if (USE_MOCK || !baby || !baby.zoo_id) return [];
   try {
     const zooIds = await resolveAllZooIds(baby);
@@ -5629,6 +5767,7 @@ async function main() {
   try {
     babies = await fetchBabies();
     DBBTile.normalizeAll(babies);
+    applyVisitChecks(babies);
   } catch (e) {
     console.error(`   ❌ 赤ちゃんデータ取得失敗: ${e.message}`);
   }
@@ -5723,6 +5862,13 @@ async function main() {
   const zoosJson = ZOOS.map(z => ({ db_name: z.db_name, name: z.name, prefecture: z.prefecture, count: babies.filter(b => b.zoo_name === z.db_name).length }));
   fs.writeFileSync(zoosJsonPath, JSON.stringify(zoosJson, null, 2) + '\n', 'utf-8');
   console.log(`   ✅ /assets/data/zoos.json 出力（${zoosJson.length}園）`);
+
+  // ── 公開中ではない子の一覧（ブラウザ側のカードにも同じ表示を出す） ──
+  if (babies.length > 0) {
+    const visitStatus = Object.fromEntries(babies.filter(b => b.id && b.display_status !== 'public').map(b => [b.id, b.display_status]).sort());
+    fs.writeFileSync(path.join(WEB_DIR, 'assets', 'data', 'visit-status.json'), JSON.stringify(visitStatus) + '\n', 'utf-8');
+    console.log(`   ✅ /assets/data/visit-status.json 出力（公開中以外 ${Object.keys(visitStatus).length}件 / 今会える ${openNowBabies(babies).length}件）`);
+  }
 
   // ── サイト内検索インデックス（PROP-20260613-01 P2#10） ──
   const searchIdx = [];

@@ -3000,3 +3000,20 @@ main.container > :is(p, ul, section, div):not([class]){ padding-inline: 18px; }
 }
 .visit-info dt{ font-weight: 700; color: #4d655b; }
 .visit-info dd{ margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
+
+/* 公開状況の確認記録（visit-checks） */
+.dbb-badge--paused{ background:#fde8dc; color:#9a3d0c; }
+.dbb-badge--paused .dbb-badge__dot{ background:#e2703a; }
+.dbb-badge--memorial, .dbb-badge--unknown{ background:#eef0ef; color:#4d5a53; }
+.dbb-badge--memorial .dbb-badge__dot, .dbb-badge--unknown .dbb-badge__dot{ background:#94a39a; }
+.visit-status{ margin: 0 0 12px; font-size: 13px; line-height: 1.7; }
+.visit-status p{ margin: 0; }
+.visit-status__note{ color: var(--text-primary); }
+.visit-status__meta{ color: #4d655b; }
+.visit-status__meta a{ color: #0a7a5c; font-weight: 700; }
+.open-now__tabs{ flex-wrap: wrap; }
+.open-now [hidden]{ display: none; }
+.open-now__note{ margin-top: 4px; font-size: 12px; line-height: 1.55; color: #3f5248; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.open-now__checked{ margin-top: 4px; font-size: 11px; color: #4d655b; }
+@media (min-width: 960px){ .open-now .dbb-rail{ flex-wrap: nowrap; overflow-x: auto; } }
+.open-now .dbb-sec__more{ white-space: nowrap; }

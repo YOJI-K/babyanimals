@@ -181,6 +181,7 @@ const ZOO_AFFILIATE_MAP = {
       const m = new Map((rows||[]).map(r => [r.id, r.display_status]));
       BABIES.forEach(b => { if (b && b.display_status == null) b.display_status = m.get(b.id); });
     }catch(e){ /* graceful: バッジ非表示 */ }
+    if (window.DBBTile) await window.DBBTile.applyVisitStatus(BABIES);
   }
 
   async function loadSlugMap(){
