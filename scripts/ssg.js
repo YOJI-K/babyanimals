@@ -201,10 +201,14 @@ function recentBabies(list) { return (list || []).filter(b => !isOldBaby(b)); }
 const MIN_RECENT_FOR_HUB_INDEX = 2;   // 動物園・種類ページは「いまの赤ちゃん」2頭以上で index
 const PREF_PAGE_MIN = 4;              // 都道府県ページは赤ちゃん4頭以上で生成（1〜3頭の入口だけのページを作らない）
 
+/** 写真・公式投稿・（許可待ちで伏せている）園の写真のどれかがあるか */
+function hasVisual(b) { return !!(b && (b.thumbnail_url || b.official_post_url || b.withheld_photo)); }
+
 function isThinBaby(b) {
   if (isOldBaby(b)) return true;
   // 2026-12-16: 写真も公式投稿の埋め込みもないページは検索対象にしない（付いた時点で自動で index に戻る）
-  if (!(b && (b.thumbnail_url || b.official_post_url))) return true;
+  // 許可待ちで写真を伏せている子（withheld_photo）は、写真がある子と同じ扱いにする
+  if (!hasVisual(b)) return true;
   // 看板（独自プロフィールあり）は常に index
   if (b && b.editorial_note && String(b.editorial_note).trim()) return false;
   // 独自文なしの非看板ページは noindex（旧条件: 写真なし/名前未確定 を包含）
@@ -729,6 +733,16 @@ function visitInfoHtml(zooName) {
 }
 
 /** 動物園リンクボタン HTML を生成（ssg.js 用） */
+// zoos-data.js に載っていない園の公式サイト（写真を伏せたページの案内用）
+const EXTRA_OFFICIAL_URL = { '岩手サファリパーク': 'https://www.iwate-safari.jp/' };
+/** 使用許可が確認できていない写真の代わりに、園の公式サイトへ案内する */
+function withheldPhotoHtml(b, zoo) {
+  if (!b.withheld_photo) return '';
+  const url = ZOO_AFFILIATE_MAP[b.zoo_name]?.official_url || EXTRA_OFFICIAL_URL[b.zoo_name];
+  if (!url) return '';
+  return `<p class="ssg-detail__credit">イラストで紹介しています。写真や最新の様子は<a href="${esc(url)}" target="_blank" rel="noopener" data-link-type="official" data-zoo-name="${esc(b.zoo_name || '')}">${esc(zoo)}の公式サイト</a>へ</p>`;
+}
+
 function zooLinksHtml(zooName, animalName, status = 'public') {
   const base = ZOO_AFFILIATE_MAP[zooName];
   if (!base || status === 'memorial' || status === 'moved') return ''; // 会えない子のページに来園案内と広告は出さない
@@ -1051,7 +1065,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
   const showOfficialTop = !b.thumbnail_url && DBBTile.hasOfficialPost(b);
   const thumbHtml = b.thumbnail_url
     ? `<figure class="ssg-detail__fig"><img class="ssg-detail__img" src="${esc(b.thumbnail_url)}" alt="${esc(name)}（${esc(species)}）" loading="eager" decoding="async" data-allow-big referrerpolicy="no-referrer"><figcaption class="ssg-detail__credit">写真：${esc(zoo)}（公式サイトより）</figcaption></figure>`
-    : (showOfficialTop ? DBBTile.officialEmbedHtml(b, zoo, 'top') : DBBTile.heroHtml(b));
+    : (showOfficialTop ? DBBTile.officialEmbedHtml(b, zoo, 'top') : DBBTile.heroHtml(b) + withheldPhotoHtml(b, zoo));
 
   // 同じ動物園の赤ちゃん（最大6件）
   const sameZoo = (allBabies || [])
@@ -2932,7 +2946,7 @@ function seasonCrossNav(current) {
 function featuredZoosBlock(babies) {
   const byZoo = new Map();
   for (const b of babies) {
-    if (!b.thumbnail_url) continue;
+    if (!(b.thumbnail_url || b.withheld_photo)) continue;
     if (b.display_status !== 'public') continue;
     const zname = b.zoo_name;
     if (!zname) continue;
@@ -3319,7 +3333,7 @@ function inSpringWindow(b) {
 function springSpecialHtml(babies, slugMap) {
   const inWindow = inSpringWindow;
   // 直リンク写真だけでなく、公式投稿の埋め込みがある子も含める（以前はここで落ちていた）
-  const hasPhoto = (b) => !!(b.thumbnail_url || b.official_post_url);
+  const hasPhoto = hasVisual;
   const byNewest = (a, b) => String(b.birthday).localeCompare(String(a.birthday));
 
   // 写真あり＆誕生日ありに限定（PROP-20260608-01。inWindow が null 誕生日を除外）。
@@ -3486,7 +3500,7 @@ function gwState(babies) {
   const from = `${Number(info.start.slice(0, 4)) - 1}-03-01`;
   const ok = babies.filter(b => {
     const d = String(b.birthday || '').slice(0, 10);
-    if (!(d >= from && d <= info.end) || !(b.thumbnail_url || b.official_post_url)) return false;
+    if (!(d >= from && d <= info.end) || !hasVisual(b)) return false;
     return b.display_status !== 'pre' || (b.public_date && String(b.public_date).slice(0, 10) <= info.end);
   }).sort((a, b) => String(b.birthday).localeCompare(String(a.birthday)));
   const zoos = info.zoos
@@ -3605,7 +3619,7 @@ function summerSpecialHtml(babies, slugMap) {
     const y = Number(m[1]), mo = Number(m[2]);
     return (y === 2026 && mo >= 1 && mo <= 8) || (y === 2025 && mo >= 9);
   };
-  const hasPhoto = (b) => !!b.thumbnail_url;
+  const hasPhoto = (b) => !!(b.thumbnail_url || b.withheld_photo);
   const byNewest = (a, b) => String(b.birthday).localeCompare(String(a.birthday));
   const summerBabies = babies.filter(b => inWindow(b) && hasPhoto(b)).sort(byNewest);
 
@@ -3701,7 +3715,7 @@ ${siteNav('/')}
 
   <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.8;">
     <p>夏休みのお出かけ先に、動物園の赤ちゃんはいかが？<strong>${esc(speciesPhrase)}</strong>──いま全国の動物園では、たくさんの赤ちゃんがすくすく育っています。</p>
-    <p>このページでは、写真つきの赤ちゃんを<strong>地域別</strong>にご紹介。各カードの<strong>公開状況バッジ</strong>で「いま会えるか」もひと目でわかります。暑い時季は午前中が見頃。お近くの動物園を見つけて、会いに行く参考にどうぞ。</p>
+    <p>このページでは、全国の赤ちゃんを<strong>地域別</strong>にご紹介。各カードの<strong>公開状況バッジ</strong>で「いま会えるか」もひと目でわかります。暑い時季は午前中が見頃。お近くの動物園を見つけて、会いに行く参考にどうぞ。</p>
     <p style="margin-top:.6rem;"><a href="/area/" style="color:#0a7a5c;font-weight:700;text-decoration:none;">🗾 地域・エリアからもっと探す →</a></p>
   </section>
 
@@ -4695,7 +4709,7 @@ function specialsIndexHtml(babies) {
   const canonical = `${SITE_BASE}/specials/`;
 
   const endangeredCount = babies.filter(b => b.species && SPECIES_INFO[b.species] && /CR|EN|VU|NT/.test(SPECIES_INFO[b.species].iucn || '')).length;
-  const springCount = babies.filter(b => inSpringWindow(b) && (b.thumbnail_url || b.official_post_url)).length;
+  const springCount = babies.filter(b => inSpringWindow(b) && hasVisual(b)).length;
   const summerCount = babies.filter(b => {
     if (!b.birthday) return false;
     const m = b.birthday.match(/^(\d{4})-(\d{2})-/);

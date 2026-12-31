@@ -453,6 +453,7 @@ function pickEmoji(baby){
 
   function birthdayIndicatorHTML(hits){
     if(!hits || !hits.length) return '<div class="cal-dots"></div>';
+    if (window.DBBTile) window.DBBTile.normalizeAll(hits);
     const rep = hits.find(h => h.thumbnail_url) || hits[0];
     const thumb = rep.thumbnail_url
       ? `<span class="cal-thumb"><img src="${esc(rep.thumbnail_url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.cal-thumb')?.classList.add('is-placeholder'); this.remove();"></span>`
