@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-31",
+  "operations": [
+    {
+      "op": "update_baby",
+      "id": "b27db32c-cd87-40ae-ac8e-d35bcbdcaae4",
+      "set": {
+        "display_status": "hidden"
+      },
+      "evidence_url": "https://www.tobuzoo.com/newsrelease/",
+      "reason": "名前も誕生日もない登録。東武のコタ・ハクとの重複の疑い。2026-12-31にオーナーが「非表示にする」を選択"
+    }
+  ]
+}
