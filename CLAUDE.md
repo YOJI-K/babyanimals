@@ -36,6 +36,7 @@ HTML に `<!--SSG:セクション名:start-->内容<!--SSG:セクション名:en
 |---|---|
 | `scripts/ssg.js` | SSG 本体。slug 生成・HTML パッチ・リダイレクト更新 |
 | `scripts/page-guides.js` | 検索表示の多いページ（ホワイトタイガー・コビトカバ・東山）の手書きの題名・会える時間。事実は公式発表で確認し、`checked` を更新する |
+| `data/weekly-news.json` | 週1回の「今週の赤ちゃんニュース」（`/weekly/` とトップ）の正本。日次調査が書き足し、金曜の朝に新しい号が出る（書き方は `docs/research/GUIDE.md`） |
 | `web/assets/js/app.js` | トップページ JS |
 | `web/assets/js/babies.js` | 赤ちゃん一覧・詳細ページ JS |
 | `web/assets/js/news.js` | ニュース一覧 JS |
