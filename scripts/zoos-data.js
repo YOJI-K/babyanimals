@@ -467,7 +467,7 @@ export const ZOOS = [
     fees: '大人 2,800円／小学生 1,400円／3〜5歳 700円',
     description: '富士山麓に広がる大型サファリパーク。バスや自家用車で草食・肉食獣ゾーンを周遊できる。',
     official_url: 'https://www.fujisafari.co.jp/',
-    asoview_url: 'https://px.a8.net/svt/ejp?a8mat=4B1KXR+740FOA+455G+BW0YB&a8ejpredirect=https%3A%2F%2Fwww.asoview.com%2Fitem%2Fticket%2Fact0000023813%2F',
+    asoview_url: null,
     hero_emoji: '🦁',
   },
   {
@@ -882,7 +882,7 @@ export const ZOOS = [
     fees: '大人 2,800円／小学生 1,400円／4歳〜 800円',
     description: '自家用車やバスでライオン・ゾウ・クマなどを間近に見られる九州最大規模のサファリパーク。',
     official_url: 'https://www.africansafari.co.jp/',
-    asoview_url: 'https://px.a8.net/svt/ejp?a8mat=4B1KXR+740FOA+455G+BW0YB&a8ejpredirect=https%3A%2F%2Fwww.asoview.com%2Fitem%2Fticket%2Fact0000023815%2F',
+    asoview_url: null,
     hero_emoji: '🦁',
   },
   {
