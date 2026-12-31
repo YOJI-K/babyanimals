@@ -3021,3 +3021,27 @@ main.container > :is(p, ul, section, div):not([class]){ padding-inline: 18px; }
 .ph-tile__icon--art{ width:auto; height:auto; background:none; border-radius:0; font-size:70cqmin; }
 .ph-tile--row .ph-tile__icon--art{ font-size:82cqmin; }
 .ph-tile--card .ph-tile__icon--art{ margin-bottom:6cqmin; }
+
+/* 会いに行ったよレポート（ユーザー投稿） */
+.visits{ margin: 0 0 24px; }
+.visits__title{ font-size: 17px; font-weight: 700; margin: 0 0 4px; padding-inline: 18px; }
+.visits__lead{ font-size: 14px; color: var(--muted); margin: 0 0 12px; padding-inline: 18px; }
+.visits__list{ list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.visits__item{ background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-16); padding: 14px; }
+.visits img.visits__photo{ display: block; width: 100%; max-height: 480px; object-fit: contain; border-radius: 8px; background: var(--bg); }
+.visits__body{ margin: 10px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.visits__meta{ margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.visits__link{ border: 0; background: none; padding: 10px 0; font: inherit; font-size: 13px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.visits__note{ margin: 12px 0; padding: 14px; border-radius: 12px; background: var(--forest-50); }
+.visits__note.is-error, .visits__error{ color: #a01212; }
+.visits__form{ margin-top: 12px; padding: 0 16px; }
+.visits__form summary{ padding: 14px 0; font-weight: 700; cursor: pointer; }
+.visits__form form{ display: grid; gap: 14px; padding-bottom: 16px; justify-items: start; }
+.visits__form label{ width: 100%; font-size: 14px; font-weight: 700; }
+.visits__form :is(input:not([type="checkbox"]), textarea){ display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 10px; font: inherit; font-size: 16px; font-weight: 400; color: inherit; background: #fff; border: 1px solid #9db8a8; border-radius: 8px; }
+.visits__form .visits__agree{ display: flex; gap: 10px; font-weight: 400; }
+.visits__agree input{ flex: none; width: 20px; height: 20px; margin: 2px 0 0; }
+.visits__form .visits__trap{ position: absolute; left: -9999px; width: 1px; overflow: hidden; }
+.visits__error{ margin: 0; font-size: 14px; }
+.visits__form .btn{ border: 0; cursor: pointer; }
+.visits [hidden], .visits[hidden]{ display: none; }
