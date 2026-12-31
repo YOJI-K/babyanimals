@@ -6,6 +6,10 @@ compatibility_date = "2024-09-01"
 GOOGLENEWS_VIA_ACTIONS = "1"  # 2026-12-16: GoogleNews は GitHub Actions(news-fetch.yml) が取得。Worker から取ると503で弾かれるため
 SUPABASE_URL = "https://hvhpfrksyytthupboaeo.supabase.co"  # ← あなたのURLに置換
 
+# 来園レポート（会いに行ったよレポート）
+VISITS_ENABLED = "1"           # "0" で受付も表示も停止（緊急停止）
+VISITS_REQUIRE_APPROVAL = "0"  # "1" で承認制（管理ページで「公開する」を押すまで載らない）
+
 [triggers]
 crons = [
   "0 * * * *",    # runNewsJob              — RSS/YouTube/GoogleNews → baby_events + news_items（毎時）
@@ -23,3 +27,4 @@ enabled = true
 
 # Secret はダッシュボード or CLI で設定してください
 # wrangler secret put SUPABASE_SERVICE_ROLE
+# wrangler secret put VISITS_ADMIN_TOKEN   # 投稿の管理ページの合言葉（16文字以上）。未登録の間は投稿を受け付けない

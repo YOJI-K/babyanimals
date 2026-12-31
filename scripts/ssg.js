@@ -69,7 +69,7 @@ console.log(SSG_WRITE_PROD
 // 内容が変わった時だけハッシュが変わる＝無駄な差分を出さず必要時のみ更新。
 const ASSET_VER = (() => {
   try {
-    const files = ['app.js', 'babies.js', 'news.js', 'analytics.js', 'favorites.js', 'baby-tile.js']
+    const files = ['app.js', 'babies.js', 'news.js', 'analytics.js', 'favorites.js', 'baby-tile.js', 'visits.js', 'visits-admin.js']
       .map(f => path.join(__dirname, '../web/assets/js', f))
       .concat([path.join(__dirname, '../web/assets/css/style.css')]);
     const h = crypto.createHash('sha1');
@@ -1330,6 +1330,7 @@ ${siteNav('/babies/')}
 
   ${(b.thumbnail_url || showOfficialTop) ? '' : DBBTile.officialEmbedHtml(b, zoo)}
 
+  ${visitReportsHtml(b)}
   ${sameZooHtml}
   ${sameSpeciesHtml}
 
@@ -1360,6 +1361,40 @@ ${siteFooter()}
 </script>
 </body>
 </html>`;
+}
+
+// ─── 会いに行ったよレポート（ユーザー投稿）───────────────────────────
+// 受付は worker/src/visits.ts、画面は web/assets/js/visits.js。24時間以上たった公開中の文章だけを静的HTMLに入れる。
+// 投稿が0件のときは隠しておき、受付中だと確認できたら visits.js が表示する。
+const VISITS_API = process.env.VISITS_API || 'https://babyanimals-worker.co-az-mu.workers.dev/visits';
+const visitReports = new Map(); // baby_id → 投稿[]
+
+async function loadVisitReports() {
+  try {
+    const res = await fetch(`${VISITS_API}/export`, { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { items } = await res.json();
+    for (const v of items) visitReports.set(v.baby_id, [...(visitReports.get(v.baby_id) || []), v]);
+    console.log(`   📝 来園レポート: ${items.length} 件`);
+  } catch (e) {
+    console.warn(`   ⚠️  来園レポート取得失敗（投稿なしで続行）: ${e.message}`);
+  }
+}
+
+function visitReportsHtml(b) {
+  if (b.display_status === 'pre' || b.display_status === 'memorial') return '';
+  const items = visitReports.get(b.id) || [];
+  return `<section class="visits" data-visits data-baby-id="${esc(b.id)}"${items.length ? '' : ' hidden'}>
+    <h2 class="visits__title">会いに行ったよレポート</h2>
+    <p class="visits__lead">会えた時間や様子を、これから行く人に教えてください。</p>
+    <ul class="visits__list" data-visits-list>${items.map(v => `
+      <li class="visits__item">
+        <p class="visits__body">${esc(v.body)}</p>
+        <p class="visits__meta">${esc(v.nickname)}さん${v.visited_on ? `｜${esc(fmtDate(v.visited_on))}に来園` : ''}</p>
+      </li>`).join('')}</ul>
+    <p class="visits__note" data-visits-note role="status" hidden></p>
+  </section>
+  <script defer src="/assets/js/visits.js"></script>`;
 }
 
 function babyRedirectHtml(slug) {
@@ -6010,6 +6045,7 @@ async function main() {
 
   // ── 赤ちゃん個別ページ（slug URL + UUID リダイレクトスタブ）──
   console.log(`\n🐣 赤ちゃん個別ページ生成中 (${babies.length} 件)...`);
+  if (!USE_MOCK) await loadVisitReports();
   console.log(`   📰 各赤ちゃんに紐づく最新ニュースを取得中...`);
   let babyCount = 0;
   let withNewsCount = 0;

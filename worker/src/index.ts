@@ -4,6 +4,7 @@ import { extractSpeciesAlias } from './species';
 import { buildZooMatcher, isNonBirthStory, otherFacilityReason, type ZooMatcher } from './create_guard';
 import { extractSiteDate } from './sitedate';
 import { isNewsNonBirth, isSpeciesFalseHit, addCorroboration, outletCount, MIN_OUTLETS, MIN_OUTLETS_STALE, addZooGroupBaby, findRecentSibling, buildCanonicalZooMap, canonicalZoo, type CorroborationIndex, type ZooGroupBabies } from './news_gate';
+import { handleVisits, type VisitsEnv } from './visits';
 import { NULL_BDAY_DEDUP_DAYS, addToZooSpeciesIndex, findRecentByZooSpecies, isTrustedBirthSource, zooSpeciesKey, type ZooSpeciesIndex } from './resolve_dedup';
 // Baby Animals - Crawler/Resolver Worker
 // ランタイム: Cloudflare Workers (Service bindings: SUPABASE_URL, SUPABASE_SERVICE_ROLE)
@@ -14,7 +15,7 @@ import { NULL_BDAY_DEDUP_DAYS, addToZooSpeciesIndex, findRecentByZooSpecies, isT
 //  4) マッチキーは (zoo_id, species, birthday±k日) を中核
 //  5) babies 作成時はソース（ドメイン/タイトル）から zoo_id を推定して補完
 
-export interface Env {
+export interface Env extends VisitsEnv {
   SUPABASE_URL: string;                // 例: https://xxxxx.supabase.co
   SUPABASE_SERVICE_ROLE: string;       // Supabase Service Role key（Secret）
   RUN_TOKEN?: string;                  // GET /run 用の手動実行トークン（オプショナル）
@@ -1638,6 +1639,7 @@ export default {
   // 手動実行: /run?job=news|site|zoos|resolve&token=XXXX
   async fetch(req: Request, env: Env) {
     const { searchParams, pathname } = new URL(req.url);
+    if (pathname === '/visits' || pathname.startsWith('/visits/')) return handleVisits(req, env);
     if (pathname !== '/run') return new Response('ok');
 
     const token = searchParams.get('token') || '';

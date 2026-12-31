@@ -52,3 +52,9 @@ HTML に `<!--SSG:セクション名:start-->内容<!--SSG:セクション名:en
 - 種類別イラスト: `web/assets/img/species/*.svg`。描くのは `scripts/species-art.mjs`、種名との対応は `web/assets/js/baby-tile.js` の `ART`
 - 共有画像（OG）: `web/assets/og/{ハッシュ}.png`。`node scripts/og-cards.mjs` で足りない分だけ作ってコミットする（本番の自動ジョブでは作らない）。無い間は種類ごと → 共通 `og.png` の順に自動で代用
 - 手元の表示確認は `SSG_SKIP_NEWS=1 node scripts/ssg.js` が速い（`web-local/` に出力）
+
+## 来園レポート（会いに行ったよレポート・ユーザー投稿）
+- 流れ: 赤ちゃんページ下部（`web/assets/js/visits.js`）→ Worker（`worker/src/visits.ts`）→ Supabase の `visit_reports` 表と非公開の `visit-photos`（`sql/2026-12-28_来園レポート_テーブル作成.sql`）
+- 管理ページ: `/admin/visits/`。合言葉は Cloudflare の Secret `VISITS_ADMIN_TOKEN`（値はどこにも書かない）。未登録の間は投稿を受け付けない
+- `worker/wrangler.toml`: 承認制は `VISITS_REQUIRE_APPROVAL = "1"`、緊急停止は `VISITS_ENABLED = "0"`（main へ入れると Worker に自動反映）
+- 静的HTMLには24時間以上たった公開中の文章だけが入る（写真は入れない）
