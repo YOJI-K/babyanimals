@@ -1675,7 +1675,9 @@ function zooStoryHtml(zoo, zooBabies) {
 
   const lines = [];
   lines.push(`${esc(zoo.prefecture)}${zoo.city ? esc(zoo.city) : ''}にある${esc(zoo.name)}では、現在${count}頭の動物の赤ちゃんが暮らしています。`);
-  if (speciesKinds > 1) {
+  if (zooBabies.every(b => b.display_status === 'paused' || isGone(b))) {
+    lines.push('いまは展示を休んでいて、会うことはできません。');
+  } else if (speciesKinds > 1) {
     lines.push(`${topSpecies.map(esc).join('・')}${speciesKinds > 3 ? `など全${speciesKinds}種類` : ''}の赤ちゃんに会うことができます。`);
   } else {
     lines.push(`${esc(topSpecies[0])}の赤ちゃんに会うことができます。`);
@@ -1984,6 +1986,9 @@ ${siteFooter()}
 </html>`;
 }
 
+// 日本動物園水族館協会（JAZA）の正会員数。https://www.jaza.jp/about-jaza/structure で確認（年1回は見直す）
+const JAZA_COUNT = { zoos: 92, aquariums: 49, asOf: '2026年10月20日', url: 'https://www.jaza.jp/about-jaza/structure' };
+
 /**
  * 動物園一覧ページ HTML（都道府県別）
  */
@@ -1995,15 +2000,28 @@ function zooIndexHtml(babies) {
     countByDbName.set(b.zoo_name, (countByDbName.get(b.zoo_name) || 0) + 1);
   }
 
-  const title = '動物園一覧（都道府県別）| どうベビ';
-  const desc = `日本全国の動物園${ZOOS.length}園を都道府県別に一覧掲載。各動物園で現在会える赤ちゃん動物の数もひと目でわかります。`;
+  const title = `日本の動物園一覧と数｜全国${ZOOS.length}園を都道府県別に紹介 | どうベビ`;
+  const desc = `日本に動物園はいくつある？ 日本動物園水族館協会（JAZA）に加盟する動物園は${JAZA_COUNT.zoos}園です（${JAZA_COUNT.asOf}現在）。どうベビに載っている全国${ZOOS.length}園を、都道府県別の一覧と、いる赤ちゃんの数で紹介します。`;
+  const prefTop = [...groups].sort((a, b) => b.zoos.length - a.zoos.length);
+  const maxPrefs = prefTop.filter(g => g.zoos.length === prefTop[0].zoos.length).map(g => g.prefecture).join('・');
+  const freeZoos = ZOOS.filter(z => /^(入園)?無料/.test(z.fees || '') && !/長期休園/.test(z.closed_days || '')).map(z => z.name);
+  const faq = [
+    { q: '日本に動物園はいくつありますか？', a: `日本動物園水族館協会（JAZA）に加盟している動物園は${JAZA_COUNT.zoos}園、水族館は${JAZA_COUNT.aquariums}館で、合わせて${JAZA_COUNT.zoos + JAZA_COUNT.aquariums}園館です（${JAZA_COUNT.asOf}現在）。加盟していない動物園もあるため、実際の数はこれより多くなります。` },
+    { q: 'このページには何園載っていますか？', a: `赤ちゃんの情報を調べている${ZOOS.length}園を、${groups.length}都道府県に分けて載せています。いちばん多いのは${maxPrefs}の${prefTop[0].zoos.length}園です。日本の動物園すべての一覧ではありません。` },
+    ...(freeZoos.length ? [{ q: '無料で入れる動物園はありますか？', a: `このページに載っている園では、${freeZoos.join('、')}が入園無料です。休園日や最新の料金は、お出かけ前に公式サイトで確認してください。` }] : []),
+  ];
   const canonical = `${SITE_BASE}/zoos/`;
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: '動物園一覧',
+    name: '日本の動物園一覧',
     description: desc,
     url: canonical,
+  });
+  const faqLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(it => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
   });
 
   const prefSlug = pref => pref.replace(/[都道府県]/g, '').replace(/\s/g, '');
@@ -2032,23 +2050,33 @@ function zooIndexHtml(babies) {
 
   return `<!doctype html>
 <html lang="ja">
-${htmlHead({ title, desc, canonical, jsonLd })}
+${htmlHead({ title, desc, canonical, jsonLd, extraJsonLd: `<script type="application/ld+json">${faqLd}</script>` })}
 <body class="theme">
 ${siteHeader()}
 ${siteNav('/zoos/')}
 <main class="container" id="main">
 
   <section class="page-hero">
-    <h1 class="page-title">動物園一覧（都道府県別）</h1>
+    <h1 class="page-title">日本の動物園一覧（都道府県別）</h1>
     <p class="page-subtitle">全国 ${ZOOS.length} 園の動物園を掲載中</p>
     <p style="text-align:center;margin:.6rem 0 0;"><a class="dbb-cta" href="/area/">地域・エリアから赤ちゃんを探す →</a></p>
   </section>
+
+  <p style="margin:1rem 0;line-height:1.8;">日本動物園水族館協会（JAZA）に加盟している動物園は、全国に<strong>${JAZA_COUNT.zoos}園</strong>あります（${JAZA_COUNT.asOf}現在、<a href="${JAZA_COUNT.url}" target="_blank" rel="noopener" style="color:#0a7a5c;">JAZAの発表</a>）。このページでは、どうベビが赤ちゃんの情報を調べている${ZOOS.length}園を都道府県別に並べています。</p>
 
   <nav class="zoo-jump" aria-label="都道府県ジャンプ">
     ${jumpLinks}
   </nav>
 
   ${sections}
+
+  <section style="margin:1.5rem 0;">
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">\u{2753} 日本の動物園 よくある質問</h2>
+    ${faq.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+      <summary style="cursor:pointer;font-weight:600;line-height:1.5;">${esc(it.q)}</summary>
+      <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
+    </details>`).join('')}
+  </section>
 
   ${genericAsoviewCta()}
 </main>
@@ -2353,13 +2381,24 @@ function speciesHtml(species, babies, slugMap) {
   const sampleList  = speciesBabies.map(b => displayBabyName(b)).filter(n => n && n !== PROVISIONAL_BABY_NAME).slice(0, 3);
   const sampleNames = sampleList.join('・');
   const sampleLead  = sampleNames ? `${sampleNames}${count > sampleList.length ? 'など' : ''}` : '';
-  const zooSet = new Set(speciesBabies.map(b => b.zoo_name).filter(Boolean));
+  const allZooCount = new Set(speciesBabies.map(b => b.zoo_name).filter(Boolean)).size;
+  // 「会える」と書く園は、公開前・展示休止中・移動ずみ・亡くなった子だけの園を除いて数える
+  const meetable = speciesBabies.filter(b => !['pre', 'paused'].includes(b.display_status) && !isGone(b));
+  const zooSet = new Set(meetable.map(b => b.zoo_name).filter(Boolean));
   const slug = encodeURI(species);  // 日本語URL用（% は二重エンコード防止のため使わない）
 
   const gHead = guideHead(guide);
-  const title = gHead ? gHead.title : `${species}の赤ちゃん ${currentYearJst()}｜会える動物園${zooSet.size}園${count}頭【最新】 | どうベビ`;
+  // 年明けからしばらくは今年生まれが少ないので、去年生まれの子がいることも題名に入れる
+  const thisYear = Number(currentYearJst());
+  const bornIn = y => meetable.filter(b => (b.birthday || '').startsWith(String(y)));
+  const lastYearZoos = new Set(bornIn(thisYear - 1).map(b => b.zoo_name).filter(Boolean)).size;
+  const title = gHead ? gHead.title
+    : !zooSet.size ? `${species}の赤ちゃん ${thisYear}｜最新の公開情報 | どうベビ`
+    : lastYearZoos && bornIn(thisYear).length < bornIn(thisYear - 1).length
+      ? `${species}の赤ちゃん ${thisYear}｜${thisYear - 1}年生まれに会える動物園${lastYearZoos}園 | どうベビ`
+      : `${species}の赤ちゃん ${thisYear}｜会える動物園${zooSet.size}園${count}頭【最新】 | どうベビ`;
   const desc = gHead ? gHead.desc : (count > 0
-    ? `動物園にいる${species}の赤ちゃんをまとめて紹介。${sampleLead}${count}頭が全国${zooSet.size}園で暮らしています。${info ? info.desc.slice(0, 80) + '…' : ''}`
+    ? `動物園にいる${species}の赤ちゃんをまとめて紹介。${sampleLead}${count}頭が全国${allZooCount}園で暮らしています。${info ? info.desc.slice(0, 80) + '…' : ''}`
     : `${species}の赤ちゃんを動物園で探す。${info ? info.desc.slice(0, 140) + '…' : ''}`
   ).slice(0, 160);
   const canonical = `${SITE_BASE}/species/${slug}/`;
@@ -2403,6 +2442,7 @@ function speciesHtml(species, babies, slugMap) {
       q: `${species}の赤ちゃんはどこの動物園で会えますか？`,
       a: zooSet.size > 0
         ? `現在、${species}の赤ちゃんは全国${zooSet.size}園で会えます。${Array.from(zooSet).slice(0, 5).join('・')}${zooSet.size > 5 ? 'など' : ''}で飼育されています。`
+        : count > 0 ? `いま公開中の${species}の赤ちゃんは確認できていません。公開前や展示休止中の子は、このページの一覧で紹介しています。`
         : `現在、${species}の赤ちゃんの登録はありません。新しい情報が入り次第このページで掲載します。`,
     },
     ...(guide ? guide.faq.filter(x => guideActive(x, jstToday())) : [
@@ -2468,7 +2508,7 @@ ${siteNav('/babies/')}
   </nav>
   <section class="page-hero">
     <h1 class="page-title">${esc(species)}の赤ちゃん</h1>
-    <p class="page-subtitle">${count}頭・${zooSet.size}園で会える</p>
+    <p class="page-subtitle">${zooSet.size ? `${guide ? '赤ちゃんは' : `${count}頭・`}${zooSet.size}園で会える` : `${count}頭を紹介`}</p>
   </section>
 
   ${guideHtml(guide)}
@@ -3025,7 +3065,7 @@ const ZOO_VISIT_INFO = {
   '多摩動物公園': { fee:'一般600円／中学生200円（都内在住中学生は無料）／小学生以下無料', hours:'9:30〜17:00（入園16:00まで）・水曜休園', access:'京王線・多摩モノレール「多摩動物公園」駅から徒歩1分', kids:'授乳室4か所／ベビーカー貸出1日500円（生後7か月〜）／坂が多く抱っこ紐併用が安心' },
   'よこはま動物園ズーラシア': { fee:'一般800円／小・中学生200円／高校生300円（毎週土曜は小中高無料）／未就学児無料', hours:'9:30〜16:30（入園16:00まで）・原則火曜休園', access:'相鉄線「鶴ヶ峰」「三ツ境」・JR/地下鉄「中山」駅からバス約15分', kids:'授乳室5か所／全トイレにおむつ替え台／ベビーカー入園可・園内周遊バスあり' },
   '横浜市立金沢動物園': { fee:'大人（18歳以上）500円／高校生300円／小・中学生200円／未就学児無料', hours:'9:30〜16:30（入園16:00まで）・原則月曜休園', access:'京急「金沢文庫」駅西口からバス約10分', kids:'園内に授乳・おむつ交換施設あり（詳細は公式）／ズーラシア共通年間パス2,000円' },
-  '野毛山動物園': { fee:'入園無料', hours:'9:30〜16:30（入園16:00まで）・原則月曜休園', access:'JR「桜木町」駅から徒歩15分／京急「日ノ出町」駅から徒歩10分', kids:'授乳室1か所（お湯あり）・おむつ交換4か所／ベビーカー無料貸出／なかよし広場でふれあい' },
+  '野毛山動物園': { fee:'入園無料', hours:'2027年1月7日からリニューアル工事のため長期休園（再開は2029年の予定）。1月6日までは9:30〜16:30（入園16:00まで）', access:'JR「桜木町」駅から徒歩15分／京急「日ノ出町」駅から徒歩10分', kids:'授乳室1か所（お湯あり）・おむつ交換4か所／ベビーカー無料貸出／なかよし広場でふれあい' },
   '羽村市動物公園': { fee:'18歳未満無料／18〜64歳500円／65歳以上200円', hours:'9:00〜16:30（11〜2月は16:00まで）', access:'JR青梅線「羽村」駅から徒歩約20分／立川バス「羽村団地」下車徒歩3分', kids:'授乳室あり／ふれあいコーナー（ウサギ・モルモット）／コンパクトで乳幼児連れも回りやすい' },
   '東武動物公園': { fee:'ワンデーパス（入園＋乗り物）大人5,900円／小人4,300円ほか。入園のみのプランもあり・最新は公式で確認', hours:'開園時間・休園日は季節変動・公式で確認', access:'東武「東武動物公園」駅から徒歩10分（バス約5分）', kids:'授乳室・調乳温水器／ベビーカー貸出／看護センター・無料休憩所' },
   '大宮公園小動物園': { fee:'入園無料', hours:'10:00〜16:00・月曜休園', access:'東武アーバンパークライン「大宮公園」駅から徒歩10分', kids:'コンパクトで公園と一体・乳幼児連れに好適' },
@@ -3035,7 +3075,7 @@ const ZOO_VISIT_INFO = {
   // ── 関西（PROP-20260702 P6・各園公式/案内で裏取り）──
   '京都市動物園': { fee:'一般750円／中学生以下無料', hours:'9:00〜17:00（12〜2月は16:30まで・入園は閉園30分前）・月曜休園', access:'地下鉄東西線「蹴上」駅から徒歩約5分／「東山」駅から徒歩約10分', kids:'岡崎公園内で平安神宮・美術館とセットで回れる／コンパクトで半日コース向き' },
   '神戸市立王子動物園': { fee:'大人（高校生以上）600円／中学生以下無料', hours:'9:00〜17:00（11〜2月は16:30まで）・水曜休園', access:'阪急「王子公園」駅から西へ徒歩3分', kids:'中学生以下無料でファミリーの定番／園内に遊園地エリアあり／桜の名所' },
-  '神戸どうぶつ王国': { fee:'大人2,200円／小学生1,200円／幼児（4〜5歳）500円', hours:'10:00〜17:00（季節変動あり・公式で確認）', access:'三宮からポートライナー約14分「計算科学センター（神戸どうぶつ王国・「富岳」前）」駅すぐ', kids:'屋内エリア中心の全天候型で雨の日も安心／ふれあい・パフォーマンス充実' },
+  '神戸どうぶつ王国': { fee:'大人2,400円／シルバー1,900円／小学生1,200円／幼児（4〜5歳）500円', hours:'10:00〜17:00（季節変動あり・公式で確認）', access:'三宮からポートライナー約14分「計算科学センター（神戸どうぶつ王国・「富岳」前）」駅すぐ', kids:'屋内エリア中心の全天候型で雨の日も安心／ふれあい・パフォーマンス充実' },
   '姫路セントラルパーク': { fee:'入園日により変動（大人3,800円前後〜）・最新は公式の料金カレンダーで確認', hours:'おおむね10:00〜17:00（季節変動・公式で確認）', access:'JR・山陽「姫路」駅から神姫バス直通約25分', kids:'ドライブスルーサファリは車に乗ったまま観覧でき、小さな子連れでも回りやすい／遊園地併設' },
   '姫路市立動物園': { fee:'大人210円／5歳〜中学生30円', hours:'9:00〜17:00（入園16:30まで）', access:'JR・山陽「姫路」駅から北へ徒歩15分（姫路城のすぐ東側）', kids:'姫路城観光とセットで楽しめる／ミニ遊具・乗り物あり／ワンコイン以下で入れる' },
   '五月山動物園': { fee:'入園無料', hours:'9:15〜16:45・火曜休園（祝日の場合は翌平日）', access:'阪急宝塚線「池田」駅から徒歩約15分', kids:'ウォンバットで有名な小さな動物園／五月山公園の遊具・ハイキングと合わせて1日遊べる' },
@@ -3086,10 +3126,10 @@ function kantoBabyAnimalsSpecialHtml(babies, slugMap) {
   const canonical = `${SITE_BASE}/specials/kanto-baby-animals/`;
 
   const faqItems = [
-    { q: '関東で動物の赤ちゃんに会える動物園はどこですか？', a: `東京（上野動物園・多摩動物公園ほか）、神奈川（よこはま動物園ズーラシア・金沢動物園・野毛山動物園）、埼玉（東武動物公園・大宮公園小動物園）、千葉（市原ぞうの国・市川市動植物園）、栃木（那須どうぶつ王国）などで、いま${speciesPhrase}などの赤ちゃんに会えます。園ごとの最新情報はこのページで随時更新しています。` },
+    { q: '関東で動物の赤ちゃんに会える動物園はどこですか？', a: `東京（上野動物園・多摩動物公園ほか）、神奈川（よこはま動物園ズーラシア・金沢動物園）、埼玉（東武動物公園・大宮公園小動物園）、千葉（市原ぞうの国・市川市動植物園）、栃木（那須どうぶつ王国）などで、いま${speciesPhrase}などの赤ちゃんに会えます。園ごとの最新情報はこのページで随時更新しています。` },
     { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「🟢 公開中」「🟡 公開前」のバッジを表示しています。🟢 は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイト・SNSで当日の展示状況をご確認ください。' },
-    { q: '子連れ・ベビーカーでも大丈夫ですか？', a: '多くの園に授乳室・おむつ替え・ベビーカー貸出があります。各園の欄に子連れおでかけ情報をまとめています。上野・多摩・ズーラシア・野毛山などは授乳室が複数あり、乳幼児連れでも安心して回れます。' },
-    { q: '無料で入れる関東の動物園はありますか？', a: '野毛山動物園（横浜）と大宮公園小動物園（さいたま）は入園無料。羽村市動物公園は18歳未満が無料です。いずれも動物の赤ちゃんに会えます。' },
+    { q: '子連れ・ベビーカーでも大丈夫ですか？', a: '多くの園に授乳室・おむつ替え・ベビーカー貸出があります。各園の欄に子連れおでかけ情報をまとめています。上野・多摩・ズーラシアなどは授乳室が複数あり、乳幼児連れでも安心して回れます。' },
+    { q: '無料で入れる関東の動物園はありますか？', a: '大宮公園小動物園（さいたま）は入園無料。羽村市動物公園は18歳未満が無料です。無料の野毛山動物園（横浜）は、リニューアル工事のため2027年1月7日から長期休園します（再開は2029年の予定）。' },
   ];
   const faqLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqItems.map(it => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })) });
   const visibleFaq = `<section style="margin:2rem 0;">
@@ -4101,7 +4141,7 @@ function seaOtterVideoHtml(id, caption) {
 }
 
 function seaOtterSpecialHtml() {
-  const title = 'ラッコに会える水族館は2館｜日本にいるラッコ全5頭の最新情報【2026年12月】 | どうベビ';
+  const title = 'ラッコに会える水族館は2館｜日本にいるラッコ全5頭の最新情報 | どうベビ';
   const desc = '日本でラッコに会えるのは大阪・海遊館と三重・鳥羽水族館の2館、全5頭だけ。2026年12月7日に公開が始まった海遊館の子どものラッコ4頭（ウーナ・チャリィ・ニピ・イマック）のプロフィールと名前の意味、鳥羽水族館のメイ、見に行くコツ、繁殖が禁止されている理由と国際ルール、ラッコが減った理由をまとめました。';
   const canonical = `${SITE_BASE}/specials/sea-otter/`;
 
