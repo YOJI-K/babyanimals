@@ -2279,7 +2279,7 @@ function guideHtml(guide) {
         ${x.zoo ? `<div>${zooLink(x.zoo)}</div>` : ''}
         <div><strong style="color:#0a7a5c;">${esc(x.when)}</strong></div>
         ${x.where ? `<div>${esc(x.where)}</div>` : ''}
-        <div style="font-size:.9rem;color:#4d655b;">${esc(x.note)} <a href="${esc(x.source)}" target="_blank" rel="noopener" data-link-type="official" style="color:#0a7a5c;">公式発表</a></div>
+        <div style="font-size:.9rem;color:#4d655b;">${esc(x.note)} <a href="${esc(x.source)}" target="_blank" rel="noopener" data-link-type="official" style="color:#0a7a5c;">${esc(x.sourceLabel || '公式発表')}</a></div>
       </li>`).join('')}
     </ul>
     ${events.length ? `<h2 style="font-size:1.2rem;margin:1.2rem 0 .6rem;">これからの予定</h2>
