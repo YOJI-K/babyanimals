@@ -894,7 +894,7 @@ export const ZOOS = [
     address: '〒880-0122 宮崎県宮崎市塩路3083',
     nearest_station: 'JR日南線「木花駅」徒歩約20分',
     hours: '9:00〜17:00（入園は16:30まで）',
-    closed_days: '火曜日（祝日の場合翌日）・年末年始',
+    closed_days: '水曜日・12月31日',
     fees: '大人（高校生以上）840円／中学生 420円／小学生 310円／未就学児無料（1月1〜3日は特別企画料を含む料金）',
     description: '南国宮崎らしくフラミンゴが放し飼い。コアラ・チンパンジー・カバなど約100種を飼育する市立動物園。',
     official_url: 'https://www.miyazaki-city-zoo.jp/',

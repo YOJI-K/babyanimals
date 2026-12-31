@@ -150,6 +150,7 @@ export const SPECIES_GUIDES = {
     rows: [
       { name: '名前はまだ発表されていません（2026年12月7日生まれ）', zoo: '高知県立のいち動物公園', when: '一般公開日は未定（2026年12月31日時点）', where: '', note: 'お母さんは「ノン」で、2回目の出産です。12月24日に、サバンナ大展示場に出る練習が行われました。', source: 'https://noichizoo.or.jp/information/zoo-news/entry-1828.html' },
       { name: 'ジャンプ（オス・2025年10月20日生まれ）', zoo: '埼玉県こども動物自然公園', when: '2025年11月22日から公開', where: '', note: 'お母さんは「ステップ」。名前は来園者の投票で決まりました。', source: 'https://www.parks.or.jp/sczoo/news_special/detail/008301.html' },
+      { name: 'シュウマ（マサイキリンのオス・2025年10月5日生まれ）', zoo: '宮崎市フェニックス自然動物園', when: '展示の時間は公式サイトで確認', where: '', note: 'お母さんは「コユメ」、お父さんは「トウマ」。名前は投票でいちばん多かったものに決まりました。', sourceLabel: '園のお知らせ（いこーよ掲載）', source: 'https://iko-yo.net/facilities/4707/news/114613' },
       { name: 'スズマル（オス・2025年5月16日生まれ）', zoo: '群馬サファリパーク', when: '2026年6月29日に埼玉から引っ越す予定と発表', where: '', note: '今の展示の様子は、群馬サファリパークの公式サイトで確認してください。', source: 'https://www.parks.or.jp/sczoo/news_special/detail/009016.html' },
     ],
     events: [],
