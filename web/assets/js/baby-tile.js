@@ -192,12 +192,25 @@
     return null;
   }
 
+  /**
+   * 写真の使用許可が取れた園のホスト名（例: 'www.example-zoo.jp'）。ここに足すと、その園の写真が元どおり表示される。
+   * 2026-12-31: 許可の記録がない写真は表示せず、自作イラストに替える（よさん決定）。DBの thumbnail_url は消していない。
+   */
+  var PHOTO_PERMITTED_HOSTS = [];
+  function photoPermitted(url) {
+    var m = String(url || '').match(/^(?:https?:)?\/\/([^\/:?#]+)/i);
+    return !m || PHOTO_PERMITTED_HOSTS.indexOf(m[1].toLowerCase()) !== -1; // 自サイト内の画像は対象外
+  }
+
   /** thumbnail_url に投稿URLが入っていたら official_post_url へ移す（破壊的・同じ参照を返す） */
   function normalize(b) {
     if (!b || typeof b !== 'object') return b;
     var post = officialPost(b.thumbnail_url);
     if (post) {
       b.official_post_url = b.thumbnail_url;
+      b.thumbnail_url = null;
+    } else if (b.thumbnail_url && !photoPermitted(b.thumbnail_url)) {
+      b.withheld_photo = true; // 園の公式サイトには写真がある、という印だけ残す
       b.thumbnail_url = null;
     }
     return b;
