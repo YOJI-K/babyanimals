@@ -3,6 +3,8 @@
 /sitemap-v2.xml  /sitemap.xml  301
 # 東山動植物園のページが2つあったため1つに統合（2026-12-30）
 /zoos/jmc/  /zoos/higashiyama/  301
+# 実在を確認できない園のページを削除（2027-01-01）
+/zoos/nara-deer/  /zoos/  301
 
 # --- SSG:special-redirects:start ---
 /specials/kobitokaba/ /species/コビトカバ/ 301
