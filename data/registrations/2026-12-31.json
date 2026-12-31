@@ -1,0 +1,195 @@
+{
+  "date": "2026-12-31",
+  "operations": [
+    {
+      "op": "update_baby",
+      "id": "8729cc35-a4bd-4e21-a494-808966c1f8e6",
+      "set": {
+        "zoo_id": "44ba2b8a-9ebd-41d3-a318-c615c9fbcfad",
+        "editorial_note": "名古屋市の東山動植物園で2025年5月26日に生まれた、マヌルネコのオスです。三つ子の兄弟「ノブ」「ヒデ」「ヤス」の1頭で、名前は織田信長・豊臣秀吉・徳川家康の三英傑にちなみます。1万4323票が集まったインターネット投票で決まり、2025年10月13日に命名式が開かれました。\n\n2026年6月10日、北海道の旭山動物園へ移りました。園は、環境に慣れて食欲が安定するまで寝室で過ごしたあと、屋外で展示すると発表しています。いまの展示の様子は、おでかけ前に公式サイトで確かめてください。（東山動植物園・旭山動物園の発表より）"
+      },
+      "evidence_url": "https://www.city.asahikawa.hokkaido.jp/asahiyamazoo/news-blog/osirase/news2026.html",
+      "reason": "旭山動物園の6/11のお知らせで6/10の来園を確認"
+    },
+    {
+      "op": "update_baby",
+      "id": "a6d39692-18f0-4e47-b0f1-7d1050747441",
+      "set": {
+        "editorial_note": "名古屋市の東山動植物園で2025年5月26日に生まれた、マヌルネコのオスです。三つ子の兄弟「ノブ」「ヒデ」「ヤス」の1頭で、名前は織田信長・豊臣秀吉・徳川家康の三英傑にちなみます。飼育員が考えた3案への投票には1万4323票が集まり、そのうち6279票を得て決まりました。命名式は2025年10月13日に開かれています。\n\n兄弟は2026年に東山を離れました。ヒデは6月に北海道の旭山動物園へ、ノブは12月に東京の上野動物園へ移っています。（東山動植物園・旭山動物園・上野動物園の発表より）"
+      },
+      "evidence_url": "https://www.city.asahikawa.hokkaido.jp/asahiyamazoo/news-blog/osirase/news2026.html",
+      "reason": "兄弟2頭の移動で「3頭そろって見られる」という紹介文が古くなったため書き直し"
+    },
+    {
+      "op": "update_baby",
+      "id": "f2a6f1f7-3e1a-5a96-a5b5-7d7b9a4f3d11",
+      "set": {
+        "public_date": "2026-12-22",
+        "editorial_note": "ホッキョクグマのオスです。仙台市の八木山動物公園で2024年12月20日に双子で生まれ、父の「カイ（海）」にちなんで「うみ」と名付けられました。きょうだいはメスの「そら」です。\n\n2026年11月25日、愛知県豊橋市ののんほいパークへ移り、12月22日から公開が始まりました。会える場所は極地動物館で、16時以降は寝室に戻ります。園の紹介によると、性格は穏やかでおおらか。豊橋の環境にもすぐに慣れ、好奇心も旺盛だそうです。（のんほいパーク・八木山動物公園の発表より）"
+      },
+      "evidence_url": "https://www.nonhoi.jp/event/p18878/",
+      "reason": "園公式で12/22の公開開始を確認"
+    },
+    {
+      "op": "update_baby",
+      "id": "c0a8a6a2-0e7f-53f0-8b0a-0b2e4be0a9e0",
+      "set": {
+        "zoo_id": "a021caf6-3d74-4396-9a90-af25cc67479e",
+        "display_status": "pre",
+        "editorial_note": "ホッキョクグマのメスです。仙台市の八木山動物公園で2024年12月20日に双子で生まれました。「そら」という名前は、母「ポーラ」の由来になった北極星から付けられたもの。きょうだいはオスの「うみ」です。\n\n2026年12月23日に仙台を出発し、翌24日に鹿児島市平川動物公園へ到着しました。新しい環境に慣れしだい展示が始まる予定で、公開日はまだ決まっていません。（平川動物公園・八木山動物公園の発表より）"
+      },
+      "evidence_url": "https://hirakawazoo.jp/2026/12/24/20261224-polarbear-arrived/",
+      "reason": "平川動物公園の公式発表で12/24の到着と公開日未定を確認"
+    },
+    {
+      "op": "insert_baby",
+      "id": "9732e583-df27-4fc0-899e-27a40d64d14e",
+      "baby": {
+        "name": "はぎ",
+        "name_status": "confirmed",
+        "species": "ニホンカモシカ",
+        "birthday": "2026-09-21",
+        "zoo_id": "0b3e9d4d-966b-405d-b1b5-ee9403f33e90",
+        "display_status": "pre",
+        "editorial_note": "東京都の井の頭自然文化園で2026年9月21日に生まれた、ニホンカモシカのメスです。母は「すずな」。12月26日に、名前が「はぎ（萩）」に決まったと発表されました。\n\n10月の発表の時点では、健康管理のため、園路から離れた予備の放飼場に母子で出ていました。様子が落ち着いたら、展示場所を変える予定です。（井の頭自然文化園の発表より）"
+      },
+      "evidence_url": "https://www.tokyo-zoo.net/inokashira/news/13247/index.html",
+      "reason": "園公式で誕生と名前（12/26追記）を確認"
+    },
+    {
+      "op": "insert_baby",
+      "id": "23d0385e-e035-46b4-b4fe-eeadb7055720",
+      "baby": {
+        "name": "ムク",
+        "name_status": "confirmed",
+        "species": "チンパンジー",
+        "birthday": "2025-09-11",
+        "zoo_id": "f9f6c29e-d617-4329-9a8b-df4f09cb6b01",
+        "display_status": "pre",
+        "editorial_note": "愛知県豊橋市ののんほいパークで2025年9月11日に生まれた、チンパンジーのオスです。母は「マルタ」。2026年12月16日、母と一緒に静岡県の浜松市動物園へ移りました。日本動物園水族館協会のチンパンジー管理計画にもとづく引っ越しです。\n\n検疫を終えて、展示室や運動場に慣れる練習が進んでいます。飼育スタッフの日記によると、ガラス越しのお客さんによく反応し、母から離れて動き回ることも増えてきました。（のんほいパーク・浜松市動物園の発表より）"
+      },
+      "evidence_url": "https://www.nonhoi.jp/event/p18526/",
+      "reason": "のんほいパーク公式で名前・性別・誕生日・浜松市動物園への到着を確認"
+    },
+    {
+      "op": "insert_baby",
+      "id": "cf18ea8b-38ad-407e-94a8-83ecdcbc9264",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "アビシニアコロブス",
+        "birthday": "2026-08-05",
+        "zoo_id": "44ba2b8a-9ebd-41d3-a318-c615c9fbcfad",
+        "display_status": "public",
+        "editorial_note": "旭山動物園で2026年8月5日に生まれた、アビシニアコロブスの赤ちゃんです。母は「アビ」。園でこの種の赤ちゃんを見られるのは2年ぶりです。\n\n生まれたときは全身が真っ白な毛でおおわれ、生後3〜4か月で大人と同じ白黒に変わります。8月の発表では、ほかの個体と一緒に展示されていました。いまの様子は、おでかけ前に公式サイトで確かめてください。（旭山動物園の発表より）"
+      },
+      "evidence_url": "https://www.city.asahikawa.hokkaido.jp/asahiyamazoo/news-blog/osirase/news2026.html",
+      "reason": "園公式の8/8のお知らせで確認。同園・同種の既存登録なし"
+    },
+    {
+      "op": "insert_baby",
+      "id": "72763594-83c8-4647-846b-9d0586307f9e",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "ワオキツネザル",
+        "birthday": "2026-05-03",
+        "zoo_id": "44ba2b8a-9ebd-41d3-a318-c615c9fbcfad",
+        "display_status": "public",
+        "editorial_note": "旭山動物園で2026年5月3日に生まれた、ワオキツネザルの双子です。母は「ナスカ」。園でのワオキツネザルの出産は5年ぶりでした。\n\n5月の発表では、2頭とも順調に育っていて、天候や気温によって展示を休む日があるとされています。いまの展示の様子は、おでかけ前に公式サイトで確かめてください。（旭山動物園の発表より）"
+      },
+      "evidence_url": "https://www.city.asahikawa.hokkaido.jp/asahiyamazoo/news-blog/osirase/news2026.html",
+      "reason": "園公式の5/8のお知らせで確認。同園・同種の既存登録なし"
+    },
+    {
+      "op": "insert_baby",
+      "id": "b25aeb56-bd8c-49ff-bedc-52bdaba1ba56",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "ゴマフアザラシ",
+        "birthday": "2026-03-15",
+        "zoo_id": "44ba2b8a-9ebd-41d3-a318-c615c9fbcfad",
+        "display_status": "public",
+        "editorial_note": "旭山動物園で2026年3月15日に生まれた、ゴマフアザラシの赤ちゃんです。母の「麦」にとって、初めての出産でした。\n\n子育ての期間は2〜3週間ほど。白い毛でいられるのも同じくらいの間で、そのあとは大人と同じ毛の色に変わります。いまの展示の様子は、おでかけ前に公式サイトで確かめてください。（旭山動物園の発表より）"
+      },
+      "evidence_url": "https://www.city.asahikawa.hokkaido.jp/asahiyamazoo/news-blog/osirase/news2026.html",
+      "reason": "園公式の3/15のお知らせで確認。同園・同種の既存登録なし"
+    },
+    {
+      "op": "insert_baby",
+      "id": "fca5953d-e73c-4e4a-a357-633cab058cc4",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "シマウマ",
+        "birthday": "2026-01-03",
+        "zoo_id": "5b25338e-3f96-4e42-abdf-1b9fa2c3975c",
+        "display_status": "public",
+        "editorial_note": "静岡県裾野市の富士サファリパークで生まれた、シマウマの赤ちゃんたちです。2026年1月3日にメス、4月26日にオス、7月24日にもオスが1頭ずつ生まれました。1月のメスは、午年になって園で最初に生まれた赤ちゃんです。\n\n3頭とも、サファリゾーンの一般草食ゾーンで公開されました。大人に比べてふわふわした毛並みと、すらりと長い脚が赤ちゃんの目印です。（富士サファリパークの発表より）"
+      },
+      "evidence_url": "https://www.fujisafari.co.jp/news/baby/485416/",
+      "reason": "園公式の1/12・5/1・7/31の発表で3頭を確認。同じ種の子は1件にまとめ、誕生日は最初の子"
+    },
+    {
+      "op": "insert_baby",
+      "id": "373fd712-0033-4134-8c20-e83148226020",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "アメリカバイソン",
+        "birthday": "2026-04-12",
+        "zoo_id": "5b25338e-3f96-4e42-abdf-1b9fa2c3975c",
+        "display_status": "public",
+        "editorial_note": "富士サファリパークで2026年に生まれた、アメリカバイソンの赤ちゃんたちです。4月12日と8月16日にオス、9月1日にメスが1頭ずつ生まれました。3頭とも、サファリゾーンの山岳草食ゾーンで公開されています。\n\n大人は黒褐色ですが、生まれたばかりの赤ちゃんは、ふわふわの赤茶色の毛におおわれています。群れの中から、色の違う小さな子を探してみてください。（富士サファリパークの発表より）"
+      },
+      "evidence_url": "https://www.fujisafari.co.jp/news/baby/485762/",
+      "reason": "園公式の4/21・8/28・10/13の発表で3頭を確認。誕生日は最初の子"
+    },
+    {
+      "op": "insert_baby",
+      "id": "4594b927-03e6-46a5-8a75-c8da842eb8a9",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "エランド",
+        "birthday": "2026-04-06",
+        "zoo_id": "5b25338e-3f96-4e42-abdf-1b9fa2c3975c",
+        "display_status": "public",
+        "editorial_note": "富士サファリパークで2026年4月6日と21日に1頭ずつ生まれた、エランドの赤ちゃんです。生まれたときは体長約70センチ、体重約30キロ。5月下旬には約1メートル、約50キロまで大きくなりました。\n\n5月の発表では、サファリゾーンのゾウゾーンに入ってすぐ右側の運動場で、親子で過ごしていました。赤ちゃん同士で遊んだり、追いかけ合ったりする姿も紹介されています。（富士サファリパークの発表より）"
+      },
+      "evidence_url": "https://www.fujisafari.co.jp/news/baby/484885/",
+      "reason": "園公式の5/25の発表で2頭を確認。誕生日は最初の子"
+    },
+    {
+      "op": "insert_baby",
+      "id": "0a02d1b2-6ada-498f-a022-c442b9be54d6",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "リスザル",
+        "birthday": "2026-07-31",
+        "zoo_id": "5b25338e-3f96-4e42-abdf-1b9fa2c3975c",
+        "display_status": "public",
+        "editorial_note": "富士サファリパークで2026年7月31日に生まれた、リスザルの赤ちゃんです。生まれたときの体長は約10センチ。約1か月後に、ふれあいゾーンの「どうぶつ村」で親子そろってデビューしました。\n\n9月の発表では、お乳を飲むときも眠るときも、お母さんの背中にしがみついて過ごしていました。（富士サファリパークの発表より）"
+      },
+      "evidence_url": "https://www.fujisafari.co.jp/news/baby/485558/",
+      "reason": "園公式の9/12の発表で確認"
+    },
+    {
+      "op": "insert_baby",
+      "id": "486fb1e9-5717-4b6e-8d04-c49f225e821b",
+      "baby": {
+        "name": null,
+        "name_status": "provisional",
+        "species": "ダマジカ",
+        "birthday": "2026-06-13",
+        "zoo_id": "5b25338e-3f96-4e42-abdf-1b9fa2c3975c",
+        "display_status": "public",
+        "editorial_note": "富士サファリパークで2026年6月に生まれた、ダマジカの赤ちゃんたちです。6月13日に今シーズン最初の赤ちゃんが生まれ、21日までに6頭のお母さんが出産しました。\n\n会える場所は、サファリゾーンの山岳草食ゾーン。生まれて間もないころは、ほとんどの時間を岩陰などに隠れて過ごします。（富士サファリパークの発表より）"
+      },
+      "evidence_url": "https://www.fujisafari.co.jp/news/baby/485172/",
+      "reason": "園公式の6/22の発表で確認。誕生日は最初の子"
+    }
+  ]
+}

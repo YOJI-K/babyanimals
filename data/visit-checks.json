@@ -58,9 +58,9 @@
   "4b5f24b1-0ab2-43bf-a9c8-aaaed671baf8": {
    "label": "よこはま動物園ズーラシア オカピ ジェマ",
    "status": "open",
-   "note": "屋内展示場",
-   "checked": "2026-12-30",
-   "source_url": "https://www.hama-midorinokyokai.or.jp/zoo/zoorasia/details/2026/post-559021.php"
+   "note": "オカピ屋内展示場。1月からはほかの個体と交代で展示。親子の公開は午前中",
+   "checked": "2026-12-31",
+   "source_url": "https://www.hama-midorinokyokai.or.jp/zoo/zoorasia/details/2026/post-558970.php"
   },
   "4b2944bd-aa48-4b8b-9560-bcc676edd992": {
    "label": "多摩動物公園 アムールトラ ヒバナ・ツボミ",
@@ -283,6 +283,34 @@
    "note": "一般公開の日は、決まりしだい園が発表します",
    "checked": "2026-12-31",
    "source_url": "https://noichizoo.or.jp/information/zoo-news/entry-1828.html"
+  },
+  "f2a6f1f7-3e1a-5a96-a5b5-7d7b9a4f3d11": {
+   "label": "のんほいパーク ホッキョクグマ うみ",
+   "status": "open",
+   "note": "極地動物館。9時から16時ごろまで",
+   "checked": "2026-12-31",
+   "source_url": "https://www.nonhoi.jp/event/p18878/"
+  },
+  "c0a8a6a2-0e7f-53f0-8b0a-0b2e4be0a9e0": {
+   "label": "鹿児島市平川動物公園 ホッキョクグマ そら",
+   "status": "pre",
+   "note": "12月24日に到着。環境に慣れしだい展示が始まります",
+   "checked": "2026-12-31",
+   "source_url": "https://hirakawazoo.jp/2026/12/24/20261224-polarbear-arrived/"
+  },
+  "9732e583-df27-4fc0-899e-27a40d64d14e": {
+   "label": "井の頭自然文化園 ニホンカモシカ はぎ",
+   "status": "pre",
+   "note": "園路から離れた予備の放飼場にいます。落ち着いたら展示場所を変える予定です",
+   "checked": "2026-12-31",
+   "source_url": "https://www.tokyo-zoo.net/inokashira/news/13247/index.html"
+  },
+  "23d0385e-e035-46b4-b4fe-eeadb7055720": {
+   "label": "浜松市動物園 チンパンジー ムク",
+   "status": "pre",
+   "note": "展示室や運動場に慣れる練習中です",
+   "checked": "2026-12-31",
+   "source_url": "https://www.hamazoo.net/breeder_log.php?eid=03136"
   }
  }
 }
