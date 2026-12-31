@@ -449,7 +449,7 @@ function siteNav(activeHref) {
 
 function siteFooter() {
   return `<footer class="site-footer" aria-label="フッター">
-  <small>© どうベビ（動物園ベビー情報）　<a href="/specials/" style="color:inherit;opacity:0.7;font-size:0.9em;">特集</a>　<a href="/naming/" style="color:inherit;opacity:0.7;font-size:0.9em;">命名投票</a>　<a href="/about/" style="color:inherit;opacity:0.7;font-size:0.9em;">運営者情報</a>　<a href="/sitemap/" style="color:inherit;opacity:0.7;font-size:0.9em;">サイトマップ</a>　<a href="/privacy/" style="color:inherit;opacity:0.7;font-size:0.9em;">プライバシーポリシー</a>　<a href="/contact/" style="color:inherit;opacity:0.7;font-size:0.9em;">お問い合わせ</a></small>
+  <small>© どうベビ（動物園ベビー情報）　${loadWeeklyIssues().length ? '<a href="/weekly/" style="color:inherit;opacity:0.7;font-size:0.9em;">今週のニュース</a>　' : ''}<a href="/specials/" style="color:inherit;opacity:0.7;font-size:0.9em;">特集</a>　<a href="/naming/" style="color:inherit;opacity:0.7;font-size:0.9em;">命名投票</a>　<a href="/about/" style="color:inherit;opacity:0.7;font-size:0.9em;">運営者情報</a>　<a href="/sitemap/" style="color:inherit;opacity:0.7;font-size:0.9em;">サイトマップ</a>　<a href="/privacy/" style="color:inherit;opacity:0.7;font-size:0.9em;">プライバシーポリシー</a>　<a href="/contact/" style="color:inherit;opacity:0.7;font-size:0.9em;">お問い合わせ</a></small>
 </footer>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
         data-cf-beacon='{"token":"5b85d28b47c74f79b6ad1c1f19c0a758"}'></script>
@@ -3300,6 +3300,183 @@ function upcomingEventsHtml(babies, slugMap, { limit = 0, from = '', to = '', zo
   }).join('');
 }
 
+// ─── 今週の赤ちゃんニュース（/weekly/） ─────────────────────────────
+// 正本は data/weekly-news.json。日次調査が毎日書き足し、号の date（公開日・金曜）以降のビルドで表示される。
+// 1号1ページにはせず、最新号の下に過去の号を重ねる（内容の薄いページを増やさないため）。
+const WEEKLY_KEEP = 12;
+const WEEKLY_TYPE_COLOR = { '誕生': '#b3402a', '名前決定': '#0a7a5c', '公開': '#8a5a00', '移動': '#3f5fa8' };
+let weeklyIssuesCache = null;
+
+function loadWeeklyIssues() {
+  if (weeklyIssuesCache) return weeklyIssuesCache;
+  const ymd = /^\d{4}-\d{2}-\d{2}$/;
+  try {
+    const rows = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/weekly-news.json'), 'utf-8')).issues || [];
+    const today = jstToday();
+    weeklyIssuesCache = rows
+      .filter(i => i && [i.date, i.from, i.to].every(d => ymd.test(d || '')) && i.date <= today)
+      .map(i => ({ ...i, items: (i.items || []).filter(n => {
+        const ok = n && n.title && n.body && n.zoo_name && ymd.test(n.date || '') && /^https:\/\//.test(n.source_url || '');
+        if (!ok) console.warn(`   ⚠️  weekly-news ${i.date}: 項目不足のため省略: ${n && n.title}`);
+        return ok;
+      }) }))
+      .filter(i => i.items.length)
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, WEEKLY_KEEP);
+  } catch (e) {
+    console.warn(`   ⚠️  weekly-news.json 読込スキップ: ${e.message}`);
+    weeklyIssuesCache = [];
+  }
+  return weeklyIssuesCache;
+}
+
+function weeklyRange(issue) { return `${fmtMonthDay(issue.from)}〜${fmtMonthDay(issue.to)}`; }
+
+function weeklyBaby(n, babies) { return n.baby_id ? babies.find(b => b.id === n.baby_id) : null; }
+
+function weeklyTypeHtml(type) {
+  return type ? `<span style="font-weight:700;color:${WEEKLY_TYPE_COLOR[type] || '#4d655b'};">${esc(type)}</span>` : '';
+}
+
+/** これから7日間に1〜3歳の誕生日を迎える子 */
+function weeklyBirthdays(babies) {
+  const days = [];
+  for (let i = 0; i < 7; i++) days.push(new Date(Date.parse(jstToday()) + i * 86400000).toISOString().slice(0, 10));
+  return babies.filter(b => b.birthday && !isGone(b)).map(b => {
+    const day = days.find(d => d.slice(5) === String(b.birthday).slice(5, 10));
+    const age = day ? Number(day.slice(0, 4)) - Number(String(b.birthday).slice(0, 4)) : 0;
+    return { b, day, age };
+  }).filter(x => x.age >= 1 && x.age <= 3).sort((a, c) => a.day.localeCompare(c.day));
+}
+
+function weeklyHtml(babies, slugMap) {
+  const [latest, ...past] = loadWeeklyIssues();
+  const canonical = `${SITE_BASE}/weekly/`;
+  const range = weeklyRange(latest);
+  const title = `今週の動物園の赤ちゃんニュース（${range}）｜どうベビ`;
+  const desc = `${range}に動物園・水族館が発表した赤ちゃんのニュース${latest.items.length}件。${latest.items.slice(0, 2).map(n => n.title).join('、')}ほか。毎週金曜の朝に更新します。`;
+  const hrefOf = (b) => `/babies/${slugMap?.get(b.id) || b.id}/`;
+  const link = 'color:#0a7a5c;font-weight:700;';
+
+  const items = latest.items.map(n => {
+    const b = weeklyBaby(n, babies);
+    const v = b && b.visit;
+    const visit = v && v.note && (v.status === 'open' || v.status === 'pre')
+      ? `<p style="margin:.6rem 0 0;padding:.5rem .8rem;background:#f0f7f4;border-radius:10px;font-size:.88rem;"><strong>${v.status === 'open' ? '会える場所と時間' : 'まだ公開前'}</strong>　${esc(v.note)}${v.checked ? `（${esc(fmtMonthDay(v.checked))}確認）` : ''}</p>` : '';
+    return `<article style="margin:0 0 1rem;padding:1rem;background:#fff;border:1px solid #d6efe4;border-radius:14px;">
+      <div style="display:flex;gap:.9rem;align-items:center;">
+        ${rowThumbHtml(b || { species: n.species }, n.species || n.title)}
+        <div style="min-width:0;">
+          <div style="font-size:.85rem;color:#4d655b;">${weeklyTypeHtml(n.type)}　<time datetime="${n.date}">${esc(fmtEventDate(n.date))}発表</time></div>
+          <h3 style="margin:.15rem 0;font-size:1.05rem;line-height:1.5;">${b ? `<a href="${esc(hrefOf(b))}" style="color:inherit;">${esc(n.title)}</a>` : esc(n.title)}</h3>
+          <div style="font-size:.85rem;color:#4d655b;">📍 ${esc(n.zoo_name)}</div>
+        </div>
+      </div>
+      <p style="margin:.7rem 0 0;line-height:1.85;">${esc(n.body)}</p>
+      ${visit}
+      <p style="margin:.6rem 0 0;font-size:.88rem;">${b ? `<a href="${esc(hrefOf(b))}" style="${link}">この子のページ</a>　` : ''}<a href="${esc(n.source_url)}" target="_blank" rel="noopener" data-link-type="official" data-zoo-name="${esc(n.zoo_name)}" style="color:#0a7a5c;">公式発表</a></p>
+    </article>`;
+  }).join('');
+
+  const horizon = new Date(Date.parse(jstToday()) + 21 * 86400000).toISOString().slice(0, 10);
+  const events = upcomingEventsHtml(babies, slugMap, { to: horizon });
+  const birthdays = weeklyBirthdays(babies).map(({ b, day, age }) =>
+    `<li style="margin:0 0 .4rem;">${esc(fmtEventDate(day))}　<a href="${esc(hrefOf(b))}" style="${link}">${esc(babyCardHeading(b))}</a> ${age}歳（${esc([b.species, b.zoo_name].filter(Boolean).join('・'))}）</li>`).join('');
+  const pastHtml = past.map(i => `<section id="w-${i.date}" style="margin:0 0 1.2rem;">
+      <h3 style="font-size:1rem;margin:0 0 .4rem;">${esc(i.from.slice(0, 4))}年${esc(weeklyRange(i))}</h3>
+      <ul style="margin:0;padding-left:1.2rem;line-height:1.8;">${i.items.map(n => {
+        const b = weeklyBaby(n, babies);
+        return `<li>${weeklyTypeHtml(n.type)} <a href="${esc(b ? hrefOf(b) : n.source_url)}"${b ? '' : ' target="_blank" rel="noopener"'} style="color:#0a7a5c;">${esc(n.title)}</a>（${esc(n.zoo_name)}）</li>`;
+      }).join('')}</ul>
+    </section>`).join('');
+
+  // 毎週金曜8時の予定としてGoogleカレンダーに入れるリンク（再訪のきっかけ）
+  const fri = new Date(Date.parse(jstToday()) + 86400000);
+  while (fri.getUTCDay() !== 5) fri.setUTCDate(fri.getUTCDate() + 1);
+  const friday = fri.toISOString().slice(0, 10).replace(/-/g, '');
+  const remind = `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: '今週の赤ちゃんニュース（どうベビ）', dates: `${friday}T080000/${friday}T081500`, ctz: 'Asia/Tokyo', recur: 'RRULE:FREQ=WEEKLY;BYDAY=FR', details: canonical }).toString()}`;
+
+  const org = { '@type': 'Organization', name: 'どうベビ', url: SITE_BASE };
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: `今週の動物園の赤ちゃんニュース（${range}）`, description: desc, url: canonical,
+    datePublished: latest.date, dateModified: latest.date, author: org, publisher: org, mainEntityOfPage: canonical,
+  });
+  const breadcrumbLd = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'ホーム', item: `${SITE_BASE}/` },
+      { '@type': 'ListItem', position: 2, name: '今週の赤ちゃんニュース', item: canonical },
+    ],
+  });
+  const h2 = 'font-size:1.2rem;margin:0 0 .8rem;';
+
+  return `<!doctype html>
+<html lang="ja">
+${htmlHead({ ogImage: pickOgPhoto(latest.items.map(n => weeklyBaby(n, babies)).filter(Boolean)), title, desc, canonical, jsonLd, extraJsonLd: breadcrumbLd })}
+<body class="theme">
+${siteHeader()}
+${siteNav('/')}
+<main class="container" id="main">
+  <section class="page-hero">
+    <h1 class="page-title">今週の赤ちゃんニュース</h1>
+    <p class="page-subtitle">${esc(fmtEventDate(latest.from))}〜${esc(fmtEventDate(latest.to))}の発表　毎週金曜の朝に更新</p>
+  </section>
+
+  ${latest.lead ? `<p style="margin:1.2rem 0;line-height:1.9;">${esc(latest.lead)}</p>` : ''}
+
+  <section style="margin:1.5rem 0;">
+    <h2 style="${h2}">今週のニュース ${latest.items.length}件</h2>
+    ${items}
+    <p style="font-size:.85rem;color:#4d655b;margin:0;">園や運営会社の公式発表で確認できたものだけを載せています。展示は体調や天候で変わるため、おでかけ前に公式サイトをご確認ください。</p>
+  </section>
+
+  <p style="margin:1.8rem 0;padding:1rem;background:#fff1d4;border-radius:12px;line-height:1.8;">次の号も金曜の朝に出します。<a href="${esc(remind)}" target="_blank" rel="noopener" data-link-type="calendar-add" style="${link}">毎週の予定をカレンダーに入れる</a></p>
+
+  ${events ? `<section style="margin:1.8rem 0;">
+    <h2 style="${h2}">これから3週間の予定</h2>
+    <ul style="list-style:none;margin:0;padding:0;">${events}</ul>
+  </section>` : ''}
+
+  ${birthdays ? `<section style="margin:1.8rem 0;">
+    <h2 style="${h2}">もうすぐ誕生日の子</h2>
+    <ul style="list-style:none;margin:0;padding:0;line-height:1.8;">${birthdays}</ul>
+  </section>` : ''}
+
+  ${pastHtml ? `<section style="margin:1.8rem 0;">
+    <h2 style="${h2}">これまでのニュース</h2>
+    ${pastHtml}
+  </section>` : ''}
+
+  ${areaQuickNav()}
+</main>
+${siteFooter()}
+<script defer src="/assets/js/analytics.js"></script>
+</body>
+</html>`;
+}
+
+/** トップページの「今週の赤ちゃんニュース」 */
+function weeklyHomeHtml() {
+  const latest = loadWeeklyIssues()[0];
+  if (!latest) return '';
+  const rows = latest.items.slice(0, 3).map(n => `<li style="margin:0 0 .45rem;line-height:1.55;">${weeklyTypeHtml(n.type)}　${esc(n.title)}</li>`).join('');
+  return `
+    <section class="dbb-sec" aria-labelledby="weekly-title" style="margin-top:18px">
+      <div class="dbb-sech">
+        <div>
+          <h2 id="weekly-title" class="dbb-sect"><span class="dbb-dot" style="background:#e8663d"></span>今週の赤ちゃんニュース</h2>
+          <p class="dbb-sec__sub">${esc(weeklyRange(latest))}の発表・毎週金曜に更新</p>
+        </div>
+        <a class="dbb-sec__more" href="/weekly/">全${latest.items.length}件 ›</a>
+      </div>
+      <a href="/weekly/" style="display:block;padding:14px 16px 8px;border-radius:14px;background:#fff;border:1px solid #d6efe4;color:inherit;text-decoration:none;">
+        <ul style="list-style:none;margin:0;padding:0;font-size:.95rem;">${rows}</ul>
+      </a>
+    </section>
+`;
+}
+
 /** 園ごとのチケット導線（その園の販売ページがある場合だけ1行出す） 2026-12-28 */
 function zooTicketLine(zooName) {
   const data = ZOO_AFFILIATE_MAP[zooName];
@@ -4875,6 +5052,7 @@ function buildSitemapHtml(babies, newsItems, slugMap) {
       <li><a href="/babies/">赤ちゃん一覧（全${babies.length}頭）</a></li>
       <li><a href="/zoos/">動物園一覧（都道府県別）</a></li>
       <li><a href="/species/">動物種別一覧</a></li>
+      ${loadWeeklyIssues().length ? '<li><a href="/weekly/">📰 今週の赤ちゃんニュース</a></li>' : ''}
       <li><a href="/specials/">📚 特集・まとめ記事一覧</a></li>
       <li><a href="/specials/endangered/">🌍 絶滅危惧種の赤ちゃん特集</a></li>
       <li><a href="/specials/spring/">🌸 ${SPRING_YEAR}年春の赤ちゃん特集</a></li>
@@ -4961,6 +5139,7 @@ function buildSitemap(babies, newsItems, slugMap) {
     { loc: `${SITE_BASE}/species/`,                  priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/area/`,                     priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/spring/`,          priority: '0.9', changefreq: 'weekly',  lastmod: today },
+    ...loadWeeklyIssues().slice(0, 1).map(i => ({ loc: `${SITE_BASE}/weekly/`, priority: '0.9', changefreq: 'weekly', lastmod: i.date })),
     ...(gwPublishedNow ? [{ loc: `${SITE_BASE}/specials/golden-week/`, priority: '0.9', changefreq: 'daily', lastmod: today }] : []),
     { loc: `${SITE_BASE}/specials/summer-2026/`,     priority: '0.8', changefreq: 'weekly',  lastmod: today },
     { loc: `${SITE_BASE}/specials/july-holiday-2026/`, priority: '0.9', changefreq: 'weekly',  lastmod: today },
@@ -5272,6 +5451,7 @@ function patchIndexHtml(babies, newsItems, slugMap) {
           <div style="font-weight:700;margin-top:4px;font-size:0.95rem;">${__ss.label}</div>
         </a>`;
   html = patchSection(html, 'opennow', openNowHtml(babies, slugMap));
+  html = patchSection(html, 'weekly', weeklyHomeHtml());
   html = patchSection(html, 'seasonspecial', __seasonCard);
   const __upcoming = upcomingEventsHtml(babies, slugMap, { limit: 3 });
   html = patchSection(html, 'upcoming', __upcoming ? `
@@ -5991,6 +6171,12 @@ async function main() {
   writeHtml(path.join(WEB_DIR, 'specials', 'kansai-baby-animals', 'index.html'), kansaiBabyAnimalsSpecialHtml(babies, slugMap));
   console.log(`   ✅ /specials/kansai-baby-animals/ 出力`);
   console.log(`   ✅ /specials/kanto-baby-animals/ 出力`);
+
+  // ── 今週の赤ちゃんニュース ──
+  if (loadWeeklyIssues().length) {
+    writeHtml(path.join(WEB_DIR, 'weekly', 'index.html'), weeklyHtml(babies, slugMap));
+    console.log(`\n📰 /weekly/ 出力（最新号 ${loadWeeklyIssues()[0].date}・${loadWeeklyIssues()[0].items.length}件）`);
+  }
 
   // ── 春の特集ページ ──
   console.log(`\n🌸 ${SPRING_YEAR}年春特集ページ生成中...`);

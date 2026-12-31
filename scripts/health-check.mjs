@@ -68,6 +68,16 @@ if (babies7.length === 0) notes.push('直近7日、新しく登録された赤�
   if (ageH > 36) problems.push(`日次調査の報告が36時間以上出ていない（最新 ${last || 'なし'}）`);
 }
 
+// 3.6) 週1回の「今週の赤ちゃんニュース」（/weekly/）が毎週出ているか
+{
+  const f = new URL('../data/weekly-news.json', import.meta.url);
+  const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+  const dates = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf-8')).issues.filter((i) => i.date <= today && i.items?.length).map((i) => i.date).sort() : [];
+  const last = dates.at(-1);
+  lines.push(`- 今週の赤ちゃんニュース：最新号 ${last || 'なし'}`);
+  if (!last || Date.parse(today) - Date.parse(last) > 8 * 864e5) problems.push(`今週の赤ちゃんニュースが8日以上更新されていない（最新号 ${last || 'なし'}）`);
+}
+
 // 4) 本番サイトが見えているか
 try {
   const top = await fetch('https://zoobabies.jp/', { redirect: 'follow' });

@@ -44,10 +44,21 @@
      形式：`{"zoo_name":"zoos-data.js の db_name","closed":["2027-05-06"],"hours":"9:30〜17:00（入園16:00まで）","note":"任意","source_url":"公式URL","checked":"確認日"}`
      （休園日がなければ closed は `[]`）。赤ちゃんがいる確認済みの園が8園そろうと、/specials/golden-week/ が次のビルドで自動公開される。
      連休後も内容は消さない。翌年は、新しい年の園が8園そろってから start・end・zoos をまとめて差し替える。
+   - **今週の赤ちゃんニュース**（https://zoobabies.jp/weekly/ ）：`data/weekly-news.json` に毎日書き足す。毎週金曜の朝の更新で新しい号が自動で出る。
+     - 号は `{"date":"次の金曜（公開日）","from":"その前の金曜","to":"公開日の前日の木曜","lead":"","items":[]}`。
+       例：1/1〜1/7に見つけた発表は `date` が 2027-01-08、`from` が 2027-01-01、`to` が 2027-01-07 の号。まだ無ければ issues の先頭に作る。
+       `date` が来るまでサイトには出ないので、途中の状態で push してよい。公開済みの号には足さず、次の号に入れる（誤りの訂正だけは公開済みの号も直す）。
+     - 載せるもの：**その週に公式発表があった**誕生・名前決定・公開・移動。昔の発表をあとから登録した子は載せない。死亡は載せずにオーナー判断へ。
+       サイトに未登録の園・水族館の子も、公式発表を開いて確認できれば載せてよい（baby_id は書かない）。
+     - 項目：`{"type":"誕生|名前決定|公開|移動","date":"発表日","title":"見出し","zoo_name":"園","species":"種","baby_id":"登録済みならUUID","body":"2〜4文","source_url":"公式発表のURL"}`。
+       body は公式発表の事実だけを自分の言葉で書く。名付け親など一般の方の名前は書かない。未登録の園は所在地も書く。
+     - **木曜の調査で仕上げる**：並びを読者の関心が高そうな順にし、lead（その週の全体がわかる2〜3文）を書く。
+       発表が1件もない週は、直近の公開中の子の様子など、その週に出た園の公式の話題から1件以上を選ぶ。
+     - JSONが壊れているとページが更新されない。push の前に `node -e "JSON.parse(require('fs').readFileSync('data/weekly-news.json','utf-8'))"` で確かめる。
 6. 報告を書く：`data/research/YYYY-MM-DD.md`（登録がない日も必ず書く。健康診断が毎日これを確認する）。
    - 登録したもの（園・種・名前・何をしたか・根拠URL）／保留にしたもの（理由）／誤りとして記録したもの、を短く。
 7. コミットとプッシュ：
-   - `git add data/research data/registrations data/upcoming-events.json data/gw-info.json data/visit-checks.json data/extractions/cursor.json && node scripts/extract/next-batch.mjs --commit-cursor`
+   - `git add data/research data/registrations data/upcoming-events.json data/gw-info.json data/visit-checks.json data/weekly-news.json data/extractions/cursor.json && node scripts/extract/next-batch.mjs --commit-cursor`
    - コミットメッセージは `research: YYYY-MM-DD 日次調査（登録N件）`。**登録ファイルがあるときは [skip ci] を付けない**
      （付けると GitHub が反映処理ごと飛ばす）。登録がない日は `[skip ci]` を付ける。
    - `git push origin HEAD:main`
