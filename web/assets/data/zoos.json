@@ -15,7 +15,7 @@
     "db_name": "旭山動物園",
     "name": "旭川市旭山動物園",
     "prefecture": "北海道",
-    "count": 1
+    "count": 5
   },
   {
     "db_name": "札幌市円山動物園",
@@ -33,7 +33,7 @@
     "db_name": "東山動植物園",
     "name": "東山動植物園",
     "prefecture": "愛知県",
-    "count": 12
+    "count": 11
   },
   {
     "db_name": "天王寺動物園",
@@ -69,7 +69,7 @@
     "db_name": "八木山動物公園フジサキの杜",
     "name": "仙台市八木山動物公園",
     "prefecture": "宮城県",
-    "count": 1
+    "count": 0
   },
   {
     "db_name": "日立市かみね動物園",
@@ -129,7 +129,7 @@
     "db_name": "井の頭自然文化園",
     "name": "井の頭自然文化園",
     "prefecture": "東京都",
-    "count": 0
+    "count": 1
   },
   {
     "db_name": "羽村市動物公園",
@@ -171,7 +171,7 @@
     "db_name": "浜松市動物園",
     "name": "浜松市動物園",
     "prefecture": "静岡県",
-    "count": 1
+    "count": 2
   },
   {
     "db_name": "伊豆アニマルキングダム",
@@ -321,7 +321,7 @@
     "db_name": "鹿児島市平川動物公園",
     "name": "平川動物公園",
     "prefecture": "鹿児島県",
-    "count": 0
+    "count": 1
   },
   {
     "db_name": "東武動物公園",
