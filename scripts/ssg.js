@@ -1800,7 +1800,7 @@ function zooHtml(zoo, babies, slugMap = null) {
       </a>`
     : '';
 
-  // 宿泊（楽天トラベル）。チケットと同じ場所に並べ、広告が1ページ1か所に収まるようにする
+  // 宿泊（アゴダ）。チケットと同じ場所に並べ、広告が1ページ1か所に収まるようにする
   const hotel = hotelLink(zoo.db_name);
   const hotelBtn = hotel
     ? `<a class="zoo-link zoo-link--official"
@@ -1808,7 +1808,7 @@ function zooHtml(zoo, babies, slugMap = null) {
            target="_blank" rel="noopener sponsored"
            data-link-type="hotel"
            data-zoo-name="${esc(zoo.db_name)}">
-        🏨 ${esc(hotel.label)}の宿を探す（楽天トラベル） <small class="zoo-link__pr" style="white-space:nowrap;flex-shrink:0;">広告</small>
+        🏨 ${esc(hotel.label)}の宿を探す（アゴダ） <small class="zoo-link__pr" style="white-space:nowrap;flex-shrink:0;">広告</small>
       </a>`
     : '';
 
@@ -6095,13 +6095,13 @@ async function main() {
   patchIndexHtml(babies, newsItems, slugMap);
   console.log('   ✅ index.html 新着セクション注入完了');
 
-  // ── プライバシーポリシー：宿泊リンクを出しているときだけ楽天アフィリエイトの説明を入れる ──
+  // ── プライバシーポリシー：宿泊リンクを出しているときだけアゴダの広告の説明を入れる ──
   const privacyPath = path.join(WEB_DIR, 'privacy', 'index.html');
   if (fs.existsSync(privacyPath)) {
     const hotelOn = Object.keys(HOTEL_AREAS).some(name => hotelLink(name));
     fs.writeFileSync(privacyPath, patchSection(fs.readFileSync(privacyPath, 'utf-8'), 'rakuten', hotelOn ? `
       <p>
-        一部の動物園ページでは、<strong>楽天グループ株式会社</strong>の「楽天アフィリエイト」を利用し、楽天トラベルの宿泊ページを紹介しています。
+        一部の動物園ページでは、アフィリエイトサービス「<strong>A8.net</strong>」を通じて、宿泊予約サイト「アゴダ」のページを紹介しています。
         リンク経由で予約した場合、本サイトが一定の報酬を受け取ることがあります。リンクには「広告」と表示しています。
       </p>
       ` : ''), 'utf-8');
