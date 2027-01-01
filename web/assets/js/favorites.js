@@ -87,10 +87,12 @@
       if (window.DBBTile) await window.DBBTile.applyVisitStatus(rows);
       const order = new Map(ids.map((id, i) => [id, i]));
       (rows || []).sort((a, b) => (order.get(a.id) ?? 999) - (order.get(b.id) ?? 999));
-      const nowY = new Date().getFullYear();
+      const now = new Date();
       const html = (rows || []).map(b => {
         const o = Object.assign({}, b, { zoo_name: (b.zoo && b.zoo.name) || b.zoo_name || '' });
-        const age = b.birthday ? (nowY - new Date(b.birthday).getFullYear()) : null;
+        const bd = b.birthday ? new Date(b.birthday) : null;
+        // 今年の誕生日がまだなら1つ引く（年の差だけだと、12月生まれが元日に1歳になる）
+        const age = bd ? now.getFullYear() - bd.getFullYear() - (now < new Date(now.getFullYear(), bd.getMonth(), bd.getDate()) ? 1 : 0) : null;
         return (typeof window.renderBabyRow === 'function') ? window.renderBabyRow(o, { age }) : '';
       }).join('');
       wrap.innerHTML = html;
