@@ -7,6 +7,20 @@
   const babyId = root.dataset.babyId;
   const list = root.querySelector('[data-visits-list]');
   const note = root.querySelector('[data-visits-note]');
+
+  // 「赤ちゃんランキング」用に閲覧を数える（同じ端末では1頭につき1日1回。受付は worker/src/rank.ts）
+  if (location.hostname.endsWith('zoobabies.jp')) {
+    const SEEN = 'dbb_rank_seen', day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    let seen = null;
+    try { seen = JSON.parse(localStorage.getItem(SEEN)); } catch { /* 読めなければ数え直す */ }
+    if (!seen || seen.day !== day || !Array.isArray(seen.ids)) seen = { day, ids: [] };
+    if (!seen.ids.includes(babyId)) {
+      seen.ids.push(babyId);
+      try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch { /* 保存できなくても数える */ }
+      fetch(API.replace(/visits$/, 'rank/view'), { method: 'POST', mode: 'no-cors', body: babyId, keepalive: true }).catch(() => {});
+    }
+  }
+
   const KEYS = 'dbb_visit_keys';           // 自分の投稿を消すための鍵（この端末だけに保存）
   const MAX_SIDE = 1280, MAX_BYTES = 1400000;
 
