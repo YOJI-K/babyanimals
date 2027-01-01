@@ -3368,6 +3368,7 @@ body{ line-break: strict; }
 :root body.theme .visits__form :is(input:not([type="checkbox"]), textarea){ border-color: var(--field); background: var(--panel); }
 :root body.theme .visits__item, :root body.theme .visits__note{ background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
 :root body.theme .visits__lead, :root body.theme .visits__meta{ color: var(--brown); }
+:root body.theme :is(.visits__form, .visits__list, .visits__note){ margin-inline: 16px; }
 
 @media (min-width: 960px){
 :root body.theme .site-header{ padding-inline: max(24px, calc((100vw - 1080px) / 2)); }
