@@ -5497,26 +5497,9 @@ function patchIndexHtml(babies, newsItems, slugMap) {
     { '@context': 'https://schema.org', '@type': 'ItemList', name: '新着の赤ちゃん', itemListElement: recentBabies.map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_BASE}/babies/${slugMap?.get(b.id) || b.id}/`, name: `${displayBabyName(b)}（${b.species || ''}）` })) },
   ]);
 
-  // ヒーロー画像をDBの実写真へ差し替え（PROP-20260613-01 P2#7・名前確定優先/最新誕生・読込失敗時は従来画像）
-  const HERO_FALLBACK_IMG = 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=800&h=600&fit=crop&auto=format&q=80';
-  // トップHero画像に固定表示する赤ちゃん（手動オーバーライド・2026-06-19）。
-  // 指定IDの子を最優先で表示。null にすると自動選定（確定名・実写真の最新誕生）に戻る。差し替えはこの1行のIDを変えるだけ。
-  const HERO_BABY_ID = 'ac436e03-d4dc-5a81-8c80-d61b63f7d356'; // タオ（アジアゾウ・札幌市円山動物園）
-  const heroCand = [...babies]
-    .filter(b => b.thumbnail_url && b.birthday && !/gstatic\.com|encrypted-tbn/.test(b.thumbnail_url))
-    .sort((a, b) => String(b.birthday).localeCompare(String(a.birthday)));
-  const heroPinned = HERO_BABY_ID
-    ? babies.find(b => b.id === HERO_BABY_ID && b.thumbnail_url && !/gstatic\.com|encrypted-tbn/.test(b.thumbnail_url))
-    : null;
-  const heroBaby = heroPinned || heroCand.find(b => displayBabyName(b) !== PROVISIONAL_BABY_NAME) || heroCand[0];
-  // 2026-12-16: トップの写真は他サイトからの直リンク（出典なし）だったため、自前の図案に置き換える。
-  html = patchSection(html, 'heroimg',
-    `<div class="dbb-hero__art" aria-hidden="true"><span>🐘</span><span>🐼</span><span>🦒</span><span>🐨</span><span>🦦</span></div>`);
-  if (false && heroBaby) {
-    const hAlt = `${displayBabyName(heroBaby)}（${heroBaby.species || ''}・${heroBaby.zoo_name || ''}）`;
-    html = patchSection(html, 'heroimg',
-      `<img src="${esc(heroBaby.thumbnail_url)}" alt="${esc(hAlt)}" loading="eager" fetchpriority="high" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${HERO_FALLBACK_IMG}';">`);
-  }
+  // トップのヒーロー写真。サイトに載っている赤ちゃん本人ではないので「イメージ写真」と明記する。
+  // 出典: Unsplash（Unsplashライセンス・商用可）。他サイトの写真は直リンクせず、自前のファイルを使う。
+  html = patchSection(html, 'heroimg', `<img src="/assets/img/hero/lion-cubs-900.webp" srcset="/assets/img/hero/lion-cubs-900.webp 900w, /assets/img/hero/lion-cubs-1600.webp 1600w" sizes="(min-width: 960px) 880px, (min-width: 560px) 560px, 100vw" width="1600" height="988" alt="倒木のそばで並ぶ2頭のライオンの赤ちゃん" fetchpriority="high" decoding="async"><a class="dbb-hero__credit" href="https://unsplash.com/photos/7xtpu9J-IJI" target="_blank" rel="noopener">イメージ写真：Gurth Bramall / Unsplash</a>`);
 
   const __hero = heroBirthdayHtml(babies, slugMap);
   // 案1: 季節で「今の特集」カードを自動切替（春→夏→秋→冬）。特集が増えてもトップは3カード維持。

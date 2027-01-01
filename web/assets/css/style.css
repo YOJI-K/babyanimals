@@ -2944,12 +2944,6 @@ body.theme{ background: var(--bg); }
 .official-post--top .official-post__embed{ min-height:320px; align-items:flex-start; }
 .official-post--top .official-post__note{ font-size:10px; margin-top:4px; }
 
-/* 2026-12-16 トップのヒーロー：他サイト写真の直リンクをやめ、自前の図案に */
-.dbb-hero__art{ width:100%; height:100%; background:linear-gradient(135deg,#2D5A3D 0%,#4f8a63 55%,#9cc9a6 100%);
-  display:flex; justify-content:flex-end; align-items:flex-start; gap:6px; padding:22px 20px; box-sizing:border-box; font-size:44px; line-height:1; }
-.dbb-hero__art span{ filter:drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
-.dbb-hero__art span:nth-child(even){ margin-top:22px; }
-@media (max-width:480px){ .dbb-hero__art{ font-size:34px; } }
 .dbb-about p{ font-size:14px; line-height:1.9; color:#333; margin:.4rem 0 .6rem; }
 /* 2026-12-16 公式YouTube動画の埋め込み */
 .official-post__video{ position:relative; width:100%; max-width:560px; margin:0 auto; aspect-ratio:16/9; background:#000; border-radius:10px; overflow:hidden; }
@@ -3087,12 +3081,6 @@ body{ line-break: strict; }
 /* 指定のないリンクがブラウザ標準の青になっていた */
 :where(main) :where(a){ color: #0a7a5c; }
 
-/* トップの絵がラベルの下に隠れていた */
-@media (max-width: 480px){
-  .dbb-hero__art{ padding-top: 10px; }
-  .dbb-hero__art span:nth-child(even){ margin-top: 8px; }
-}
-
 /* カレンダー：「+1」が誕生日の印に重なっていた */
 .cal-more{ right: auto; left: calc(50% + 2px); }
 
@@ -3103,4 +3091,25 @@ body{ line-break: strict; }
 /* 幅320pxのスマホで下のメニューの右端が切れていた */
 @media (max-width: 359px){
   .tabbar--stack .tabbar__link{ min-width: 0; }
+}
+
+/* 2027-01-01 トップのヒーロー：ライオンの赤ちゃんの写真。
+   スマホでは写真を上、文字を下に置き、2頭の顔に文字が重ならないようにする */
+.dbb-hero{ height: auto; background: #1f2a17; }
+.dbb-hero > img{ height: auto; aspect-ratio: 1600 / 988; }
+.dbb-hero__grad{ display: none; }
+.dbb-hero__body{
+  position: relative; margin-top: -58px; padding: 30px 20px 20px;
+  background: linear-gradient(to bottom, transparent 0, #1f2a17 56px);
+}
+.dbb-hero__credit{
+  position: absolute; top: 8px; right: 8px; z-index: 1;
+  padding: 2px 7px; border-radius: 4px; background: rgba(0,0,0,.45);
+  color: #fff; font-size: 10px; line-height: 1.5; text-decoration: none;
+}
+/* 広い画面では、左の子の頭の上の空いた場所に文字を置く */
+@media (min-width: 960px){
+  .dbb-hero__grad{ display: block; background: radial-gradient(ellipse 62% 75% at 0 0, rgba(20,28,14,.72) 0%, rgba(20,28,14,.5) 45%, transparent 100%); }
+  .dbb-hero__body{ position: absolute; inset: 0 auto auto 0; margin: 0; padding: 26px 28px; background: none; }
+  .dbb-hero__title{ font-size: 30px; }
 }
