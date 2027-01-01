@@ -335,7 +335,7 @@ function htmlHead({ title, desc, ogImage, canonical, jsonLd, extraMeta, extraJso
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}" />
   <meta name="robots" content="${robots || 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'}" />
-  <meta name="theme-color" content="#fffbf1" />
+  <meta name="theme-color" content="#cfdcb6" />
   <meta name="format-detection" content="telephone=no" />
   <meta property="og:type" content="${ogTypeVal}" />
   <meta property="og:title" content="${esc(title)}" />
@@ -5521,7 +5521,7 @@ function patchIndexHtml(babies, newsItems, slugMap) {
 
   // トップのヒーロー写真。サイトに載っている赤ちゃん本人ではないので「イメージ写真」と明記する。
   // 出典: Unsplash（Unsplashライセンス・商用可）。他サイトの写真は直リンクせず、自前のファイルを使う。
-  html = patchSection(html, 'heroimg', `<img src="/assets/img/hero/lion-cubs-900.webp" srcset="/assets/img/hero/lion-cubs-900.webp 900w, /assets/img/hero/lion-cubs-1600.webp 1600w" sizes="(min-width: 960px) 880px, (min-width: 560px) 560px, 100vw" width="1600" height="988" alt="倒木のそばで並ぶ2頭のライオンの赤ちゃん" fetchpriority="high" decoding="async"><a class="dbb-hero__credit" href="https://unsplash.com/photos/7xtpu9J-IJI" target="_blank" rel="noopener">イメージ写真：Gurth Bramall / Unsplash</a>`);
+  html = patchSection(html, 'heroimg', `<img src="/assets/img/hero/lion-cubs-900.webp" srcset="/assets/img/hero/lion-cubs-900.webp 900w, /assets/img/hero/lion-cubs-1600.webp 1600w" sizes="(min-width: 960px) 880px, (min-width: 560px) 560px, 100vw" width="1600" height="988" alt="倒木のそばで並ぶ2頭のライオンの赤ちゃん" fetchpriority="high" decoding="async">`);
 
   const __hero = heroBirthdayHtml(babies, slugMap);
   // 案1: 季節で「今の特集」カードを自動切替（春→夏→秋→冬）。特集が増えてもトップは3カード維持。

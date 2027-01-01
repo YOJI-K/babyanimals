@@ -298,7 +298,7 @@
     var ic = iconHtml(info.icon);
     var showLabel = variant !== 'row';
     var chip = (variant === 'card' && hasOfficialPost(b))
-      ? '<span class="ph-tile__chip">' + CAMERA_SVG + '公式写真</span>' : '';
+      ? '<span class="ph-tile__chip">' + CAMERA_SVG + ((officialPost(b.official_post_url) || officialPost(b.thumbnail_url)).kind === 'youtube' ? 'ページに公式動画' : 'ページに公式写真') + '</span>' : '';
     return '<span class="ph-tile ph-tile--' + info.group + ' ph-tile--' + variant + '" aria-hidden="true">' +
       (variant === 'row' || info.icon.img ? '' : '<span class="ph-tile__wm">' + ic + '</span>') +
       '<span class="ph-tile__icon' + (info.icon.img ? ' ph-tile__icon--art' : '') + '">' + ic + '</span>' +
@@ -308,6 +308,19 @@
   }
 
   /* ---------- 公式投稿の埋め込み HTML（詳細ページ用） ---------- */
+  /**
+   * パソコンのブラウザの「スマホ表示モード」では、他サイトの埋め込みが左上の一部しか描かれない（Chrome の不具合で、
+   * ページ側では直せない）。スマホを名乗っているのに中身がパソコンのときだけ、投稿へのリンクのカードに替える。
+   * 実機のスマホとパソコンの通常表示は、いままでどおり埋め込みを出す。
+   */
+  var EMULATION_GUARD = '<script>(function(s){var n=navigator;' +
+    'if(!/Android|iPhone/.test(n.userAgent)||!/^(Win|Mac)/.test(n.platform)||window.devicePixelRatio<=1)return;' +
+    'var e=s.previousElementSibling,a=e.querySelector("a[href]")||(s.parentNode.querySelector(".official-post__link a")),v=/youtu/.test(a.href)?"YouTube":/instagram/.test(a.href)?"Instagram":"X";' +
+    'e.innerHTML=\'<div class="official-post__alt"><p></p><a class="btn" target="_blank" rel="noopener"></a><small>パソコンのスマホ表示モードでは投稿が途中で切れるため、リンクを表示しています。スマホの実機では、ここに投稿が表示されます。</small></div>\';' +
+    'e.querySelector("p").textContent="公式の投稿は"+v+"で見られます。";' +
+    'var b=e.querySelector("a");b.href=a.href;b.textContent=v+"で見る";' +
+    '})(document.currentScript)</script>';
+
   /** placement: 'top'（詳細ページ最上部・写真の代わり） | 省略（本文下のセクション） */
   function officialEmbedHtml(b, zooName, placement) {
     var post = officialPost(b && (b.official_post_url || b.thumbnail_url));
@@ -333,7 +346,7 @@
       '<div class="official-post__head"><' + (top ? 'p' : 'h2') + ' class="official-post__title" id="official-post-h">' +
       (top ? CAMERA_SVG + ' 公式の写真' : '公式の写真・動画') + '</' + (top ? 'p' : 'h2') + '>' +
       '<span class="official-post__src">' + src + '</span></div>' +
-      '<div class="official-post__embed">' + body + '</div>' +
+      '<div class="official-post__embed">' + body + '</div>' + EMULATION_GUARD +
       '<p class="official-post__note">※ 各サービスの公式埋め込みで表示しています。写真・動画の権利は各動物園に帰属します。</p>' +
       '</section>';
   }
