@@ -307,6 +307,18 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://zoobabies.jp/zoos/izu-shaboten/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://zoobabies.jp/zoos/japan-monkey-centre/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://zoobabies.jp/species/%E3%82%A8%E3%83%A9%E3%83%B3%E3%83%89/</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
@@ -434,12 +446,6 @@
   </url>
   <url>
     <loc>https://zoobabies.jp/area/%E5%8C%97%E6%B5%B7%E9%81%93/</loc>
-    <lastmod>2027-01-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://zoobabies.jp/area/%E6%9D%B1%E5%8C%97/</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -751,13 +757,13 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://zoobabies.jp/babies/%E7%A0%A5%E9%BB%84-%E7%A0%A5%E9%BB%92-%E3%82%B8%E3%83%A3%E3%82%AC%E3%83%BC-%E6%84%9B%E5%AA%9B%E7%9C%8C%E7%AB%8B%E3%81%A8%E3%81%B9%E5%8B%95%E7%89%A9%E5%9C%92/</loc>
+    <loc>https://zoobabies.jp/babies/%E3%82%B9%E3%83%B3%E3%83%80%E3%82%B9%E3%83%AD%E3%83%BC%E3%83%AD%E3%83%AA%E3%82%B9-%E6%97%A5%E6%9C%AC%E3%83%A2%E3%83%B3%E3%82%AD%E3%83%BC%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC/</loc>
     <lastmod>2026-06-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://zoobabies.jp/babies/%E3%82%B9%E3%83%B3%E3%83%80%E3%82%B9%E3%83%AD%E3%83%BC%E3%83%AD%E3%83%AA%E3%82%B9-%E6%97%A5%E6%9C%AC%E3%83%A2%E3%83%B3%E3%82%AD%E3%83%BC%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC/</loc>
+    <loc>https://zoobabies.jp/babies/%E7%A0%A5%E9%BB%84-%E7%A0%A5%E9%BB%92-%E3%82%B8%E3%83%A3%E3%82%AC%E3%83%BC-%E6%84%9B%E5%AA%9B%E7%9C%8C%E7%AB%8B%E3%81%A8%E3%81%B9%E5%8B%95%E7%89%A9%E5%9C%92/</loc>
     <lastmod>2026-06-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -823,13 +829,13 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://zoobabies.jp/babies/%E3%82%A2%E3%83%9E%E3%83%8B-%E3%83%81%E3%83%B3%E3%83%91%E3%83%B3%E3%82%B8%E3%83%BC-%E5%A4%A9%E7%8E%8B%E5%AF%BA%E5%8B%95%E7%89%A9%E5%9C%92/</loc>
+    <loc>https://zoobabies.jp/babies/%E3%83%AF%E3%83%94%E3%83%81-%E7%BE%A4%E9%A6%AC%E3%82%B5%E3%83%95%E3%82%A1%E3%83%AA%E3%83%91%E3%83%BC%E3%82%AF/</loc>
     <lastmod>2026-05-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://zoobabies.jp/babies/%E3%83%AF%E3%83%94%E3%83%81-%E7%BE%A4%E9%A6%AC%E3%82%B5%E3%83%95%E3%82%A1%E3%83%AA%E3%83%91%E3%83%BC%E3%82%AF/</loc>
+    <loc>https://zoobabies.jp/babies/%E3%82%A2%E3%83%9E%E3%83%8B-%E3%83%81%E3%83%B3%E3%83%91%E3%83%B3%E3%82%B8%E3%83%BC-%E5%A4%A9%E7%8E%8B%E5%AF%BA%E5%8B%95%E7%89%A9%E5%9C%92/</loc>
     <lastmod>2026-05-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -865,13 +871,13 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://zoobabies.jp/babies/%E3%83%92%E3%83%90%E3%83%8A-%E3%83%84%E3%83%9C%E3%83%9F-%E3%82%A2%E3%83%A0%E3%83%BC%E3%83%AB%E3%83%88%E3%83%A9-%E5%A4%9A%E6%91%A9%E5%8B%95%E7%89%A9%E5%85%AC%E5%9C%92/</loc>
+    <loc>https://zoobabies.jp/babies/%E3%82%AA%E3%82%AA%E3%82%A2%E3%83%AA%E3%82%AF%E3%82%A4-%E3%82%88%E3%81%93%E3%81%AF%E3%81%BE%E5%8B%95%E7%89%A9%E5%9C%92%E3%82%BA%E3%83%BC%E3%83%A9%E3%82%B7%E3%82%A2/</loc>
     <lastmod>2026-05-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://zoobabies.jp/babies/%E3%82%AA%E3%82%AA%E3%82%A2%E3%83%AA%E3%82%AF%E3%82%A4-%E3%82%88%E3%81%93%E3%81%AF%E3%81%BE%E5%8B%95%E7%89%A9%E5%9C%92%E3%82%BA%E3%83%BC%E3%83%A9%E3%82%B7%E3%82%A2/</loc>
+    <loc>https://zoobabies.jp/babies/%E3%83%92%E3%83%90%E3%83%8A-%E3%83%84%E3%83%9C%E3%83%9F-%E3%82%A2%E3%83%A0%E3%83%BC%E3%83%AB%E3%83%88%E3%83%A9-%E5%A4%9A%E6%91%A9%E5%8B%95%E7%89%A9%E5%85%AC%E5%9C%92/</loc>
     <lastmod>2026-05-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -1075,12 +1081,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://zoobabies.jp/babies/%E3%83%92%E3%83%87-%E3%83%9E%E3%83%8C%E3%83%AB%E3%83%8D%E3%82%B3-%E6%97%AD%E5%B1%B1%E5%8B%95%E7%89%A9%E5%9C%92/</loc>
-    <lastmod>2025-05-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://zoobabies.jp/babies/%E3%83%8E%E3%83%96-%E3%83%9E%E3%83%8C%E3%83%AB%E3%83%8D%E3%82%B3-%E4%B8%8A%E9%87%8E%E5%8B%95%E7%89%A9%E5%9C%92/</loc>
     <lastmod>2025-05-26</lastmod>
     <changefreq>monthly</changefreq>
@@ -1088,6 +1088,12 @@
   </url>
   <url>
     <loc>https://zoobabies.jp/babies/%E3%83%A4%E3%82%B9-%E3%83%9E%E3%83%8C%E3%83%AB%E3%83%8D%E3%82%B3-%E6%9D%B1%E5%B1%B1%E5%8B%95%E6%A4%8D%E7%89%A9%E5%9C%92/</loc>
+    <lastmod>2025-05-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zoobabies.jp/babies/%E3%83%92%E3%83%87-%E3%83%9E%E3%83%8C%E3%83%AB%E3%83%8D%E3%82%B3-%E6%97%AD%E5%B1%B1%E5%8B%95%E7%89%A9%E5%9C%92/</loc>
     <lastmod>2025-05-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

@@ -328,5 +328,59 @@
     "name": "沖縄こどもの国",
     "prefecture": "沖縄県",
     "count": 5
+  },
+  {
+    "db_name": "伊豆シャボテン動物公園",
+    "name": "伊豆シャボテン動物公園",
+    "prefecture": "静岡県",
+    "count": 7
+  },
+  {
+    "db_name": "日本モンキーセンター",
+    "name": "日本モンキーセンター",
+    "prefecture": "愛知県",
+    "count": 4
+  },
+  {
+    "db_name": "桐生が岡動物園",
+    "name": "桐生が岡動物園",
+    "prefecture": "群馬県",
+    "count": 1
+  },
+  {
+    "db_name": "鯖江市西山動物園",
+    "name": "鯖江市西山動物園",
+    "prefecture": "福井県",
+    "count": 1
+  },
+  {
+    "db_name": "秋吉台サファリランド",
+    "name": "秋吉台自然動物公園サファリランド",
+    "prefecture": "山口県",
+    "count": 1
+  },
+  {
+    "db_name": "福山市立動物園",
+    "name": "タカオ福山動物園（福山市立動物園）",
+    "prefecture": "広島県",
+    "count": 1
+  },
+  {
+    "db_name": "須坂市動物園",
+    "name": "須坂市動物園",
+    "prefecture": "長野県",
+    "count": 1
+  },
+  {
+    "db_name": "五月山動物園",
+    "name": "五月山動物園",
+    "prefecture": "大阪府",
+    "count": 0
+  },
+  {
+    "db_name": "岩手サファリパーク",
+    "name": "岩手サファリパーク",
+    "prefecture": "岩手県",
+    "count": 0
   }
 ]
