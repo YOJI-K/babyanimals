@@ -1,0 +1,43 @@
+{
+  "date": "2027-01-01",
+  "operations": [
+    {
+      "op": "update_baby",
+      "id": "eccb5cde-ca64-4f78-9a70-64587569056f",
+      "set": {
+        "display_status": "hidden"
+      },
+      "evidence_url": "https://sp.jorudan.co.jp/zoo_aqua/news/jrd_250605_5.html",
+      "reason": "五月山のニホンザル「バンパク」は、大分の高崎山自然動物園の子。2027-01-01にオーナーが「4件とも直す」を選択"
+    },
+    {
+      "op": "update_baby",
+      "id": "8053ad4d-7d00-4e7a-911e-a40ee8e4c2f9",
+      "set": {
+        "display_status": "hidden"
+      },
+      "evidence_url": "https://kyodonewsprwire.jp/release/201807266404",
+      "reason": "岩手サファリの「にリラ」は、2018年8月に2日間だけ来園した東北サファリパークの「リラ」。2027-01-01にオーナーが「4件とも直す」を選択"
+    },
+    {
+      "op": "update_baby",
+      "id": "e99bbd9b-df2b-4f29-9c53-449e478d67d0",
+      "set": {
+        "display_status": "hidden"
+      },
+      "evidence_url": "https://www.j-monkey.jp/information/index.html",
+      "reason": "名前も誕生日もない登録。2026-11-05の総点検で淡路島モンキーセンターの記事からの誤登録と判定。2027-01-01にオーナーが「4件とも直す」を選択"
+    },
+    {
+      "op": "update_baby",
+      "id": "7a2aa6e9-f687-44e4-a04c-50d28b882e09",
+      "set": {
+        "name": "夏輝・陽葵",
+        "name_status": "confirmed",
+        "birthday": "2026-08-19"
+      },
+      "evidence_url": "https://blog.suzaka.jp/zoo/2026/10/25/p44795",
+      "reason": "須坂のワオキツネザルの双子。名前は園の日記、誕生日は信越放送の報道（2026-09-25）で確認。2027-01-01にオーナーが「4件とも直す」を選択"
+    }
+  ]
+}
