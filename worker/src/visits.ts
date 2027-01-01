@@ -3,6 +3,7 @@
 //   公開   GET  /visits?baby_id=…            投稿の一覧と、投稿を受け付けているか
 //          GET  /visits/photo/:id            写真（公開中のものだけ）
 //          GET  /visits/export               24時間以上たった公開中の文章（SSG が静的HTMLに入れる）
+//          GET  /visits/status               受付の状態（合言葉が登録されているか）
 //          POST /visits                      投稿（multipart/form-data）
 //          POST /visits/:id/report           問題を報告 → 1件で自動非表示（運営者が確認済みのものは対象外）
 //          POST /visits/:id/delete           投稿者本人の削除（投稿時に返した delete_key が必要）
@@ -271,6 +272,11 @@ async function route(req: Request, env: VisitsEnv): Promise<unknown> {
       const before = encodeURIComponent(new Date(Date.now() - 24 * 3600_000).toISOString());
       const list = await rows(env, `visit_reports?select=*&status=eq.public&created_at=lt.${before}&order=created_at.desc&limit=1000`);
       return { ok: true, items: list.map(r => ({ ...publicView(r), baby_id: r.baby_id })) };
+    }
+    // 投稿欄が出ない原因を外から見分けるための状態（値そのものは返さない）。毎朝の健康診断も見る
+    if (parts[0] === 'status') {
+      const t = env.VISITS_ADMIN_TOKEN || '';
+      return { ok: true, enabled, admin_token: adminReady(env) ? 'ok' : t ? 'too_short' : 'missing' };
     }
     if (parts[0] === 'photo' && enabled) {
       const r = await find(env, uuid(parts[1]));
