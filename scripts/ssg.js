@@ -1593,10 +1593,30 @@ function visitStatusHtml(b) {
 }
 
 // ─── 赤ちゃんランキング（トップページ） 2027-01-02 ─────────────────────
-// よく見られている赤ちゃんページの順。data/baby-ranking.json（GA4の表示回数）を使う。
+// よく見られている赤ちゃんページの順。サイトの集計がたまるまでは data/baby-ranking.json（GA4の表示回数）を使う。
 const RANKING_SIZE = 10;
 
+const RANK_MIN_DAYS = 14, RANK_MIN_VIEWS = 100;
+let liveRanking = null;
+
+/** サイトの集計（worker/src/rank.ts、直近28日間）。2週間分・100回に満たない間は使わない */
+async function loadLiveRanking() {
+  try {
+    const res = await fetch(VISITS_API.replace(/visits$/, 'rank/export'), { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const r = await res.json();
+    const total = Object.values(r.views).reduce((a, n) => a + n, 0);
+    const days = r.since ? Math.round((Date.parse(r.to) - Date.parse(r.since)) / 86400000) + 1 : 0;
+    const ready = days >= RANK_MIN_DAYS && total >= RANK_MIN_VIEWS;
+    console.log(`   🏅 ランキング集計: ${days}日分 ${total}回（${ready ? '使用' : 'まだ少ないので baby-ranking.json を使用'}）`);
+    if (ready) liveRanking = { views: r.views, label: `${fmtMonthDay(r.since)}〜${fmtMonthDay(r.to)}によく見られたページ` };
+  } catch (e) {
+    console.warn(`   ⚠️  ランキング集計の取得失敗（baby-ranking.json を使用）: ${e.message}`);
+  }
+}
+
 function loadRanking() {
+  if (liveRanking) return liveRanking;
   try {
     const r = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/baby-ranking.json'), 'utf-8'));
     return { views: r.views || {}, label: `${fmtMonthDay(r.from)}〜${fmtMonthDay(r.to)}によく見られたページ` };
@@ -6072,7 +6092,7 @@ async function main() {
 
   // ── 赤ちゃん個別ページ（slug URL + UUID リダイレクトスタブ）──
   console.log(`\n🐣 赤ちゃん個別ページ生成中 (${babies.length} 件)...`);
-  if (!USE_MOCK) await loadVisitReports();
+  if (!USE_MOCK) await Promise.all([loadVisitReports(), loadLiveRanking()]);
   console.log(`   📰 各赤ちゃんに紐づく最新ニュースを取得中...`);
   let babyCount = 0;
   let withNewsCount = 0;

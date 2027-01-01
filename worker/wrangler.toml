@@ -12,6 +12,15 @@ SUPABASE_URL = "https://hvhpfrksyytthupboaeo.supabase.co"  # ← あなたのURL
 VISITS_ENABLED = "1"           # "0" で受付も表示も停止（緊急停止）
 VISITS_REQUIRE_APPROVAL = "0"  # "1" で承認制（管理ページで「公開する」を押すまで載らない）
 
+# 赤ちゃんページの閲覧数（src/rank.ts）。無料プランで使える SQLite 型
+[[durable_objects.bindings]]
+name = "RANK"
+class_name = "RankCounter"
+
+[[migrations]]
+tag = "v1-rank"
+new_sqlite_classes = ["RankCounter"]
+
 [triggers]
 crons = [
   "0 * * * *",    # runNewsJob              — RSS/YouTube/GoogleNews → baby_events + news_items（毎時）

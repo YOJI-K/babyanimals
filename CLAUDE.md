@@ -46,7 +46,7 @@ HTML に `<!--SSG:セクション名:start-->内容<!--SSG:セクション名:en
 ## デザイン（2027-01-02〜、よさんの Figma を適用）
 - 色・書体・部品は `web/assets/css/style.css` の末尾「2027-01-02 新デザイン」。それより上の古い指定は直さず、ここに書く。色は変数（`--ink` `--panel` `--line` `--rust` など）を使う
 - 見出しは Zen Maru Gothic 700、本文は Noto Sans JP。飾りの絵文字は使わない（種類のイラストか線のアイコン）
-- トップの「赤ちゃんランキング」は `data/baby-ranking.json`（GA4 の表示回数）から作る
+- トップの「赤ちゃんランキング」は Worker の閲覧集計（`worker/src/rank.ts`、直近28日間）から作る。2週間分・100回に満たない間は `data/baby-ranking.json`（GA4 の表示回数）で代用
 
 ## 直近の作業履歴
 - `ed3bcf4`: 詳細ページの画像高さを `aspect-ratio:1/1` に修正
