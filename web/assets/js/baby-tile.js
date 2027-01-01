@@ -166,6 +166,7 @@
 
   function iconHtml(icon) {
     if (icon && icon.img) return '<img class="ph-tile__img" src="' + esc(icon.img) + '" alt="" loading="lazy" decoding="async" data-allow-big>';
+    if (icon === '🐾') return '<span class="ph-tile__paw"></span>';
     return esc(icon);
   }
 

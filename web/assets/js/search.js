@@ -8,7 +8,7 @@
   const esc = (s) => String(s ?? '')
     .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
     .replaceAll('"','&quot;').replaceAll("'",'&#39;');
-  const TYPE_ICON = { baby: '🐾', zoo: '🏛️', species: '📖' };
+  const TYPE_ICON = { baby: '赤ちゃん', zoo: '動物園', species: '種類' };
 
   function ensureUi(){
     if (box) return;
@@ -52,11 +52,11 @@
       .slice(0, 30);
     list.innerHTML = hits.length
       ? hits.map(it => `<a class="srch__item" role="listitem" href="${esc(it.u)}">
-          <span class="srch__type" aria-hidden="true">${TYPE_ICON[it.t] || '🔎'}</span>
+          <span class="srch__type" aria-hidden="true">${TYPE_ICON[it.t] || ''}</span>
           <span class="srch__name">${esc(it.n)}</span>
           <span class="srch__sub">${esc([it.s, it.z || it.p].filter(Boolean).join(' · '))}</span>
         </a>`).join('')
-      : '<p class="srch__empty">みつかりませんでした 🐾</p>';
+      : '<p class="srch__empty">みつかりませんでした </p>';
   }
 
   function open(){

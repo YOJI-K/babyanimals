@@ -42,6 +42,19 @@ function cardThumbParts(b, alt) {
   return { thumb: DBBTile.tileHtml(b, 'card') + img, thumbCls: 'dbb-bc__img has-tile' };
 }
 
+/** 種類のイラスト（無い種類は肉球のアイコン） */
+function artHtml(species) {
+  const icon = species ? DBBTile.speciesInfo(species).icon : null;
+  return icon && icon.img
+    ? `<img src="${esc(icon.img)}" alt="" width="50" height="50" loading="lazy" decoding="async" data-allow-big>`
+    : '<svg aria-hidden="true" focusable="false"><use href="/assets/icons/icons.svg#icon-paw"></use></svg>';
+}
+/** 園の代表イラスト：その園でいちばん新しく生まれた子のうち、イラストがある種類 */
+function zooArtHtml(zooBabies) {
+  const b = (zooBabies || []).find(x => x.species && !isGone(x) && DBBTile.speciesInfo(x.species).icon.img);
+  return b ? artHtml(b.species) : '<svg aria-hidden="true" focusable="false"><use href="/assets/icons/icons.svg#icon-landmark"></use></svg>';
+}
+
 /** 行カード（.dbb-brow__thumb）用 */
 function rowThumbHtml(b, alt) {
   const img = b.thumbnail_url
@@ -60,7 +73,7 @@ const SSG_WRITE_PROD = process.env.SSG_WRITE_PROD === '1';
 const WEB_DIR    = path.resolve(__dirname, SSG_WRITE_PROD ? '../web' : '../web-local');
 console.log(SSG_WRITE_PROD
   ? '📁 出力先: web/ （本番）'
-  : '📁 出力先: web-local/ （本番には書き込みません）');
+  : '出力先: web-local/ （本番には書き込みません）');
 
 // ─── アセットのキャッシュバスティング（PROP-20260609-05）──────────────
 // JS/CSS の内容ハッシュをバージョンとして全HTMLの参照URLへ ?v= で付与する。
@@ -69,7 +82,7 @@ console.log(SSG_WRITE_PROD
 // 内容が変わった時だけハッシュが変わる＝無駄な差分を出さず必要時のみ更新。
 const ASSET_VER = (() => {
   try {
-    const files = ['app.js', 'babies.js', 'news.js', 'analytics.js', 'favorites.js', 'baby-tile.js', 'visits.js', 'visits-admin.js']
+    const files = ['app.js', 'babies.js', 'news.js', 'analytics.js', 'favorites.js', 'baby-tile.js', 'visits.js', 'visits-admin.js', 'search.js']
       .map(f => path.join(__dirname, '../web/assets/js', f))
       .concat([path.join(__dirname, '../web/assets/css/style.css')]);
     const h = crypto.createHash('sha1');
@@ -322,7 +335,7 @@ function htmlHead({ title, desc, ogImage, canonical, jsonLd, extraMeta, extraJso
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}" />
   <meta name="robots" content="${robots || 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'}" />
-  <meta name="theme-color" content="#ffd6e3" />
+  <meta name="theme-color" content="#fffbf1" />
   <meta name="format-detection" content="telephone=no" />
   <meta property="og:type" content="${ogTypeVal}" />
   <meta property="og:title" content="${esc(title)}" />
@@ -346,7 +359,7 @@ function htmlHead({ title, desc, ogImage, canonical, jsonLd, extraMeta, extraJso
   <meta name="google-adsense-account" content="ca-pub-7279120932069417">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" />
   <link rel="stylesheet" href="/assets/css/style.css" />
   <!-- Google tag (gtag.js) — GA4 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
@@ -453,8 +466,6 @@ function siteFooter() {
 </footer>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
         data-cf-beacon='{"token":"5b85d28b47c74f79b6ad1c1f19c0a758"}'></script>
-<script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
-<script>document.addEventListener('DOMContentLoaded',function(){if(window.twemoji)twemoji.parse(document.body,{folder:'svg',ext:'.svg',base:'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/'});});</script>
 <script defer src="/assets/js/baby-tile.js"></script>
 <script defer src="/assets/js/favorites.js"></script>
 <script defer src="/assets/js/search.js"></script>`;
@@ -713,7 +724,7 @@ const SPECIES_INFO = {
 function quickTicketHtml(zooName) {
   const data = ZOO_AFFILIATE_MAP[zooName];
   const url  = (data && data.asoview_url) ? data.asoview_url : asoviewAffiliate();
-  return `<p class="quick-ticket"><a href="${esc(url)}" target="_blank" rel="noopener sponsored" data-link-type="ticket-quick" data-zoo-name="${esc(zooName)}">🎟️ ${esc(zooName)}のチケットを見る</a><span class="quick-ticket__pr">広告</span></p>`;
+  return `<p class="quick-ticket"><a href="${esc(url)}" target="_blank" rel="noopener sponsored" data-link-type="ticket-quick" data-zoo-name="${esc(zooName)}">${esc(zooName)}のチケットを見る</a><span class="quick-ticket__pr">広告</span></p>`;
 }
 
 /** 赤ちゃんページ用：おでかけに必要な営業時間・休園日・料金・アクセス（元データは zoos-data.js） */
@@ -721,10 +732,10 @@ function visitInfoHtml(zooName) {
   const z = ZOOS.find(x => x.db_name === zooName);
   if (!z) return '';
   const rows = [
-    ['🕘 営業時間', z.hours],
-    ['📅 休園日', z.closed_days],
-    ['💴 入園料', z.fees],
-    ['🚃 アクセス', z.nearest_station],
+    ['営業時間', z.hours],
+    ['休園日', z.closed_days],
+    ['入園料', z.fees],
+    ['アクセス', z.nearest_station],
   ].filter(([, v]) => v);
   if (!rows.length) return '';
   return `<dl class="visit-info">
@@ -790,7 +801,7 @@ function zooLinksHtml(zooName, animalName, status = 'public') {
     : '';
 
   return `<section class="visit-cta" id="visit">
-    <h2 class="visit-cta__title">${data.asoview_url ? '🎟️' : '📍'} ${waiting ? `${safeZoo}の案内` : 'この子に会いに行こう'}</h2>
+    <h2 class="visit-cta__title">${waiting ? '園の案内' : '会いに行くメモ'}<small>${safeZoo}</small></h2>
     <p class="visit-cta__lead">${lead}</p>
     ${visitInfoHtml(zooName)}
     <div class="zoo-links" aria-label="${safeZoo}へのリンク">
@@ -816,7 +827,7 @@ function genericAsoviewCta(lead = '公式提携の電子チケット。当日窓
   if (!force) return '';
   const svgTicket = `<svg class="btn-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/icons.svg#icon-ticket"></use></svg>`;
   return `<section class="visit-cta">
-    <h2 class="visit-cta__title">🎟️ 動物園・水族館に行こう</h2>
+    <h2 class="visit-cta__title">動物園・水族館に行こう</h2>
     <p class="visit-cta__lead">${lead}</p>
     <div class="zoo-links" aria-label="チケット予約リンク">
       <a class="zoo-link zoo-link--ticket"
@@ -856,10 +867,10 @@ function familyTreeHtml(b) {
     return n.depth === 1 ? g : `${n.topSide}の${g}`;
   };
   const personCard = (label, p) => {
-    const loc = p.zoo ? `<div style="font-size:.74rem;color:#0a7a5c;margin-top:.15rem;">📍 ${esc(p.zoo)}</div>` : '';
-    const det = p.detail ? `<div style="font-size:.72rem;color:#5f7a6e;margin-top:.12rem;">${esc(p.detail)}</div>` : '';
-    return `<div style="flex:1 1 auto;min-width:104px;max-width:200px;background:#fff;border:1px solid #cfeede;border-radius:12px;padding:.55rem .65rem;text-align:center;">
-        <div style="font-size:.7rem;color:#0a7a5c;font-weight:700;">${esc(label)}</div>
+    const loc = p.zoo ? `<div style="font-size:.74rem;color:#293f2b;margin-top:.15rem;">${esc(p.zoo)}</div>` : '';
+    const det = p.detail ? `<div style="font-size:.72rem;color:#655344;margin-top:.12rem;">${esc(p.detail)}</div>` : '';
+    return `<div style="flex:1 1 auto;min-width:104px;max-width:200px;background:#fffdf7;border:1px solid #e7ddc9;border-radius:12px;padding:.55rem .65rem;text-align:center;">
+        <div style="font-size:.7rem;color:#293f2b;font-weight:700;">${esc(label)}</div>
         <div style="font-weight:700;line-height:1.3;">${esc(p.name)}</div>${loc}${det}
       </div>`;
   };
@@ -869,14 +880,14 @@ function familyTreeHtml(b) {
     const gen = nodes.filter(n => n.depth === d);
     if (!gen.length) continue;
     rows.push(`<div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;">${gen.map(n => personCard(relLabel(n), n.person)).join('')}</div>`);
-    rows.push(`<div style="text-align:center;color:#5dcaa5;font-size:1.25rem;line-height:1;margin:.1rem 0;">▾</div>`);
+    rows.push(`<div style="text-align:center;color:#a9753b;font-size:1.25rem;line-height:1;margin:.1rem 0;">▾</div>`);
   }
-  const childLoc = b.zoo_name ? ` <span style="font-weight:500;font-size:.82rem;opacity:.92;">📍${esc(b.zoo_name)}</span>` : '';
-  const child = `<div style="text-align:center;"><span style="display:inline-block;background:#0a7a5c;color:#fff;border-radius:12px;padding:.5rem 1rem;font-weight:700;">${esc(displayBabyName(b))}（${esc(b.species || '赤ちゃん')}）${childLoc}</span></div>`;
-  const note = maxDepth >= 2 ? `<p style="font-size:.78rem;color:#5f7a6e;margin:0 0 .6rem;">祖父母より前の世代も、記録がわかっている範囲で載せています。</p>` : '';
+  const childLoc = b.zoo_name ? ` <span style="font-weight:500;font-size:.82rem;opacity:.92;">${esc(b.zoo_name)}</span>` : '';
+  const child = `<div style="text-align:center;"><span style="display:inline-block;background:#293f2b;color:#fff;border-radius:12px;padding:.5rem 1rem;font-weight:700;">${esc(displayBabyName(b))}（${esc(b.species || '赤ちゃん')}）${childLoc}</span></div>`;
+  const note = maxDepth >= 2 ? `<p style="font-size:.78rem;color:#655344;margin:0 0 .6rem;">祖父母より前の世代も、記録がわかっている範囲で載せています。</p>` : '';
   return `
-    <section class="baby-family" aria-label="家系図" style="margin:1.3rem 0;padding:1rem;background:#eaf6f0;border:1px solid #d6efe4;border-radius:14px;">
-      <h2 style="font-size:1.05rem;margin:0 0 .5rem;">👪 ${esc(displayBabyName(b))}の家系図</h2>
+    <section class="baby-family">
+      <h2>${esc(displayBabyName(b))}の家系図</h2>
       ${note}
       ${rows.join('')}
       ${child}
@@ -904,12 +915,12 @@ function namingOpen(b) {
 
 function namingVoteCtaHtml(b) {
   if (!namingOpen(b)) return '';
-  const dl = b.naming_deadline ? ` <span style="font-weight:700;color:#8a6d00;">締切 ${esc(fmtMonthDay(b.naming_deadline))}</span>` : '';
+  const dl = b.naming_deadline ? ` <span style="font-weight:700;color:#8a4528;">締切 ${esc(fmtMonthDay(b.naming_deadline))}</span>` : '';
   return `
-      <aside aria-label="命名投票" style="margin:.9rem 0;padding:.9rem 1rem;background:#f4f0ff;border:1px solid #ddd2fb;border-radius:14px;">
-        <p style="margin:0 0 .55rem;font-weight:700;color:#5a45c8;">🗳️ この子の名前を決める公式投票を受付中${dl}</p>
-        <a href="${esc(b.naming_url)}" target="_blank" rel="nofollow noopener" data-link-type="naming-vote" data-zoo-name="${esc(b.zoo_name || '')}" style="display:inline-block;padding:.55rem 1.1rem;background:#5a45c8;color:#fff;border-radius:999px;text-decoration:none;font-weight:700;">公式サイトで投票する ↗</a>
-        <span style="display:block;margin-top:.45rem;font-size:.8rem;color:#7a6fa6;">外部サイト（${esc(b.zoo_name || '動物園公式')}）に移動します</span>
+      <aside aria-label="命名投票" style="margin:.9rem 0;padding:.9rem 1rem;background:#f7ead6;border:1px solid #eeddc2;border-radius:14px;">
+        <p style="margin:0 0 .55rem;font-weight:700;color:#8a4528;">この子の名前を決める公式投票を受付中${dl}</p>
+        <a href="${esc(b.naming_url)}" target="_blank" rel="nofollow noopener" data-link-type="naming-vote" data-zoo-name="${esc(b.zoo_name || '')}" style="display:inline-block;padding:.55rem 1.1rem;background:#8a4528;color:#fff;border-radius:999px;text-decoration:none;font-weight:700;">公式サイトで投票する ↗</a>
+        <span style="display:block;margin-top:.45rem;font-size:.8rem;color:#655344;">外部サイト（${esc(b.zoo_name || '動物園公式')}）に移動します</span>
       </aside>`;
 }
 
@@ -938,14 +949,14 @@ function namingHubHtml(babies, slugMap) {
     const href = `/babies/${esc((slugMap && slugMap.get(b.id)) || b.id)}/`;
     const sp = esc(b.species || '赤ちゃん');
     const zo = esc(b.zoo_name || '');
-    const dl = b.naming_deadline ? `<span style="display:inline-block;margin-left:.4rem;padding:.05rem .5rem;background:#fff4d6;color:#8a6d00;border-radius:999px;font-size:.78rem;font-weight:700;">${namingClosed(b) ? '受付終了・発表待ち' : `締切 ${esc(fmtMonthDay(b.naming_deadline))}`}</span>` : '';
+    const dl = b.naming_deadline ? `<span style="display:inline-block;margin-left:.4rem;padding:.05rem .5rem;background:#f7ead6;color:#8a4528;border-radius:999px;font-size:.78rem;font-weight:700;">${namingClosed(b) ? '受付終了・発表待ち' : `締切 ${esc(fmtMonthDay(b.naming_deadline))}`}</span>` : '';
     const action = (b.naming_url && !namingClosed(b))
-      ? `<a href="${esc(b.naming_url)}" target="_blank" rel="nofollow noopener" data-link-type="naming-vote" data-zoo-name="${zo}" style="flex:none;padding:.5rem .95rem;background:#5a45c8;color:#fff;border-radius:999px;text-decoration:none;font-weight:700;font-size:.9rem;">投票する ↗</a>`
-      : `<a href="${href}" style="flex:none;padding:.5rem .95rem;background:#fff;border:1px solid #ddd2fb;color:#5a45c8;border-radius:999px;text-decoration:none;font-weight:700;font-size:.9rem;">くわしく</a>`;
-    return `<li style="display:flex;align-items:center;gap:.7rem;padding:.7rem .2rem;border-bottom:1px solid #eee;">
+      ? `<a href="${esc(b.naming_url)}" target="_blank" rel="nofollow noopener" data-link-type="naming-vote" data-zoo-name="${zo}" style="flex:none;padding:.5rem .95rem;background:#8a4528;color:#fff;border-radius:999px;text-decoration:none;font-weight:700;font-size:.9rem;">投票する ↗</a>`
+      : `<a href="${href}" style="flex:none;padding:.5rem .95rem;background:#fffdf7;border:1px solid #eeddc2;color:#8a4528;border-radius:999px;text-decoration:none;font-weight:700;font-size:.9rem;">くわしく</a>`;
+    return `<li style="display:flex;align-items:center;gap:.7rem;padding:.7rem .2rem;border-bottom:1px solid #e7ddc9;">
         <div style="flex:1;min-width:0;">
-          <a href="${href}" style="color:#222;text-decoration:none;font-weight:700;">${sp}のなまえ待ちベビー</a>${dl}
-          <div style="font-size:.82rem;color:#777;">${zo}</div>
+          <a href="${href}" style="color:#293f2b;text-decoration:none;font-weight:700;">${sp}のなまえ待ちベビー</a>${dl}
+          <div style="font-size:.82rem;color:#655344;">${zo}</div>
         </div>${action}
       </li>`;
   }).join('\n      ');
@@ -963,16 +974,52 @@ ${siteNav('/babies/')}
   <nav class="ssg-breadcrumb" aria-label="パンくず">
     <a href="/">ホーム</a><span aria-hidden="true"> › </span><span aria-current="page">命名投票うけつけ中</span>
   </nav>
-  <h1 style="font-size:1.4rem;margin:.6rem 18px .3rem;">🗳️ ${voteCount ? '命名投票うけつけ中の赤ちゃん' : 'なまえ待ちの赤ちゃんと命名投票'}</h1>
-  <p style="color:#555;margin:0 0 .4rem;">名前がまだ決まっていない（なまえ待ち）動物園の赤ちゃんです。${voteCount ? `いま${voteCount}頭が公式の投票を受付中です。締切が近い順に並べています。投票は各動物園の公式サイトで受け付けています。` : 'いま受付中の公式投票はありません。始まったらここでお知らせします。'}</p>
+  <h1 style="font-size:1.4rem;margin:.6rem 18px .3rem;">${voteCount ? '命名投票うけつけ中の赤ちゃん' : 'なまえ待ちの赤ちゃんと命名投票'}</h1>
+  <p style="color:#655344;margin:0 0 .4rem;">名前がまだ決まっていない（なまえ待ち）動物園の赤ちゃんです。${voteCount ? `いま${voteCount}頭が公式の投票を受付中です。締切が近い順に並べています。投票は各動物園の公式サイトで受け付けています。` : 'いま受付中の公式投票はありません。始まったらここでお知らせします。'}</p>
   ${listHtml}
-  <p style="margin:1.2rem 0;font-size:.92rem;"><a href="/babies/" style="color:#0a7a5c;font-weight:700;text-decoration:none;">すべての赤ちゃんを見る →</a></p>
+  <p style="margin:1.2rem 0;font-size:.92rem;"><a href="/babies/" style="color:#293f2b;font-weight:700;text-decoration:none;">すべての赤ちゃんを見る →</a></p>
   ${ADSENSE_ENABLED ? `<div class="ad-wrap ad-wrap--labeled" aria-label="広告"><ins class="adsbygoogle adsense-slot" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT_BABY}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>` : ''}
 </main>
 ${siteFooter()}
 <script defer src="/assets/js/analytics.js"></script>
 </body>
 </html>`;
+}
+
+/** 2026年12月8日（0を付けない） */
+function fmtDateJa(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[1]}年${Number(m[2])}月${Number(m[3])}日` : '';
+}
+
+/** 写真の角に出す短い年齢。2か月までは日数で出す */
+function ageBubble(birthday) {
+  const days = Math.floor((Date.parse(jstToday()) - Date.parse(String(birthday).slice(0, 10))) / 86400000);
+  if (!(days >= 0)) return '';
+  if (days < 60) return `生後${days}日`;
+  const m = calcAgeMonths(birthday) ?? 0;
+  return m < 12 ? `生後${m}か月` : `${calcAgeYears(birthday)}歳`;
+}
+
+/** この子の経過：誕生日・週刊ニュースに載った発表・予定。確認できた記録だけを日付順に並べる */
+function babyHistory(b) {
+  const rows = [];
+  if (b.birthday) rows.push({ date: String(b.birthday).slice(0, 10), text: '誕生' });
+  for (const issue of loadWeeklyIssues()) {
+    for (const n of issue.items) if (n.baby_id === b.id) rows.push({ date: n.date, text: `${n.title}（発表）`, url: n.source_url });
+  }
+  const today = jstToday();
+  for (const e of loadUpcomingEvents({ past: true })) {
+    if (e.baby_id !== b.id) continue;
+    const over = (e.end_date || e.date) < today;
+    rows.push({ date: e.date, end: e.end_date, text: e.title + (!over && e.note ? `。${e.note}` : ''), url: e.source_url, next: !over });
+  }
+  return rows.sort((x, y) => x.date.localeCompare(y.date));
+}
+
+function babyHistoryHtml(rows) {
+  if (!rows.length) return '';
+  return `<ol class="bd-tl">${rows.map(h => `<li${h.next ? ' class="is-next"' : ''}><time datetime="${h.date}">${esc(fmtDateJa(h.date))}${h.end ? `〜${esc(fmtDateJa(h.end).replace(h.date.slice(0, 4) + '年', ''))}` : ''}${h.next && h.date > jstToday() ? '（予定）' : ''}</time>${esc(h.text)}${h.url ? ` <a href="${esc(h.url)}" target="_blank" rel="noopener" data-link-type="official">公式発表</a>` : ''}</li>`).join('')}</ol>`;
 }
 
 function babyHtml(b, slug, allBabies, slugMap, babyNews) {
@@ -1009,17 +1056,18 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
   // 種別解説マスターからデータ取得（articleLd で参照するため早期に宣言）
   const speciesData = SPECIES_INFO[species] || null;
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  // 更新日は、この子について最後に確かめた・発表があった日。毎日のビルド日を書くと、変わっていないのに更新したことになる
+  const history = babyHistory(b);
+  const modified = [b.visit && b.visit.checked, ...history.filter(h => !h.next).map(h => h.date)].filter(Boolean).sort().pop() || null;
   const articleLd = JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
+    '@type': 'Article',
     headline: `${titleCore}${b.display_status === 'memorial' ? 'の記録' : '公開情報・誕生日'}`,
     description: desc,
     image: [b.thumbnail_url || ogBabyCard(b) || `${SITE_BASE}/assets/img/og.png`],
     url: canonical,
     mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-    datePublished: b.birthday || todayIso,
-    dateModified: todayIso,
+    dateModified: modified || undefined,
     inLanguage: 'ja',
     isAccessibleForFree: true,
     author: { '@type': 'Organization', name: 'どうベビ編集部', url: SITE_BASE },
@@ -1030,17 +1078,17 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
       logo: { '@type': 'ImageObject', url: `${SITE_BASE}/assets/img/og.png`, width: 1200, height: 630 }
     },
     about: {
-      '@type': 'Animal',
-      name: name,
-      description: speciesData ? speciesData.desc.slice(0, 160) : `${species}の赤ちゃん`,
+      '@type': 'Thing',
+      name: hasRealName ? name : `${species}の赤ちゃん`,
+      description: `${zoo}の${species}の赤ちゃん${bdayFmt ? `（${bdayFmt}生まれ）` : ''}`,
     },
+    contentLocation: b.zoo_name ? { '@type': 'Zoo', name: zoo, ...(_pref ? { address: { '@type': 'PostalAddress', addressRegion: _pref, addressCountry: 'JP' } } : {}) } : undefined,
     keywords: [name, species, '赤ちゃん', zoo, '動物園', birthdayYear ? String(birthdayYear) + '年生まれ' : ''].filter(Boolean).join(','),
   });
 
   // Pinterest / 詳細OGPメタ
-  const extraMetaTags = `
-  <meta property="article:published_time" content="${esc(b.birthday || todayIso)}" />
-  <meta property="article:modified_time" content="${esc(todayIso)}" />
+  const extraMetaTags = `${modified ? `
+  <meta property="article:modified_time" content="${esc(modified)}" />` : ''}
   <meta property="article:section" content="動物の赤ちゃん" />
   <meta property="article:tag" content="${esc(species)}" />
   <meta property="article:tag" content="${esc(zoo)}" />
@@ -1065,7 +1113,9 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
   const showOfficialTop = !b.thumbnail_url && DBBTile.hasOfficialPost(b);
   const thumbHtml = b.thumbnail_url
     ? `<figure class="ssg-detail__fig"><img class="ssg-detail__img" src="${esc(b.thumbnail_url)}" alt="${esc(name)}（${esc(species)}）" loading="eager" decoding="async" data-allow-big referrerpolicy="no-referrer"><figcaption class="ssg-detail__credit">写真：${esc(zoo)}（公式サイトより）</figcaption></figure>`
-    : (showOfficialTop ? DBBTile.officialEmbedHtml(b, zoo, 'top') : DBBTile.heroHtml(b) + withheldPhotoHtml(b, zoo));
+    : (showOfficialTop ? DBBTile.officialEmbedHtml(b, zoo, 'top') : DBBTile.heroHtml(b) + (withheldPhotoHtml(b, zoo) || `<p class="ssg-detail__credit">${esc(species)}のイラスト</p>`));
+  const ageShort = b.display_status === 'memorial' || !b.birthday ? '' : ageBubble(b.birthday);
+  const photoHtml = showOfficialTop ? thumbHtml : `<div class="bd-photo">${thumbHtml}${ageShort ? `<span class="bd-age">${esc(ageShort)}</span>` : ''}</div>`;
 
   // 同じ動物園の赤ちゃん（最大6件）
   const sameZoo = (allBabies || [])
@@ -1080,15 +1130,19 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
   // 種の紹介文セクション
   const speciesInfoHtml = speciesData ? `
     <section class="species-info">
-      <h2 class="species-info__title">🌿 ${esc(species)}について</h2>
+      <h2 class="species-info__title">${esc(species)}について</h2>
       <p class="species-info__desc">${speciesData.desc}</p>
     </section>` : '';
   const _special = speciesSpecialHref(species);
   const _kantoSpecial = (typeof KANTO_PREFS !== 'undefined' && KANTO_PREFS.has(b.prefecture)) ? { href: '/specials/kanto-baby-animals/', label: '関東で会える動物の赤ちゃんまとめ' } : null;
   const _kansaiSpecial = (typeof KANSAI_PREFS !== 'undefined' && KANSAI_PREFS.has(b.prefecture)) ? { href: '/specials/kansai-baby-animals/', label: '関西で会える動物の赤ちゃんまとめ' } : null;
   const _specialLinks = [_special, _kantoSpecial, _kansaiSpecial].filter(Boolean);
-  const specialLinkHtml = _specialLinks.length ? `<p class="baby-special-link" style="margin:1rem 0;display:flex;flex-wrap:wrap;gap:.5rem;">${_specialLinks.map(sx => `<a href="${sx.href}" style="display:inline-block;padding:.55rem 1.1rem;background:#0a7a5c;color:#fff;border-radius:999px;text-decoration:none;font-weight:700;">🔆 ${esc(sx.label)}を見る →</a>`).join('')}</p>` : '';
+  const specialLinkHtml = _specialLinks.length ? `<section class="baby-special-link">
+        <h2>あわせて読みたい特集</h2>
+        <div class="sp-chips">${_specialLinks.map(sx => `<a href="${sx.href}">${esc(sx.label)}</a>`).join('')}</div>
+      </section>` : '';
 
+  const memorial = b.display_status === 'memorial';
   // === 「この子・この園の最新ニュース」（zoo_id経由の紐付け） ===
   const newsList = Array.isArray(babyNews) ? babyNews : [];
   const nameMatchNews = newsList.filter(n => isNameStrongMatch(n.title, b));
@@ -1096,7 +1150,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
 
   const babyNewsHtml = newsList.length ? `
     <section class="baby-news" aria-labelledby="baby-news-title">
-      <h2 class="baby-news__title" id="baby-news-title">🗞️ ${esc(name)}と${esc(zoo)}の最新ニュース</h2>
+      <h2 class="baby-news__title" id="baby-news-title">${esc(name)}と${esc(zoo)}の最新ニュース</h2>
       <ul class="baby-news__list">
         ${newsList.map(n => {
           const date = fmtDate(n.published_at) || '';
@@ -1166,8 +1220,10 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
     : introLines.map(l => `<p>${l}</p>`).join('\n        ');
   const babyEpisodeHtml = `
     <section class="baby-episode" aria-labelledby="baby-episode-title">
-      <h2 class="baby-episode__title" id="baby-episode-title">📖 ${esc(name)}のストーリー</h2>
+      <h2 class="baby-episode__title" id="baby-episode-title">${hasRealName ? esc(name) : `${esc(species)}の赤ちゃん`}のこれまでのこと</h2>
+      ${babyHistoryHtml(history)}
       <div class="baby-episode__body">
+        <p>${esc(zoo)}で${birthdayYear ? `${birthdayYear}年に` : ''}生まれた${esc(species)}の赤ちゃん${hasRealName ? `「${esc(name)}」` : ''}の情報ページです。誕生日は${esc(bdayFmt) || '不明'}${memorial || !b.birthday ? '' : `、現在${esc(age)}`}。</p>
         ${_episodeInner}
       </div>
     </section>`;
@@ -1175,8 +1231,8 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
   // 来園前の確認メモ：本文（editorial_note）には書かず、UI側の共通要素として1回だけ表示する。
   // 個体ごとの本文に定型文を重ねないことで、記事本文の均質化（テンプレート的に見える）を避ける。
   const visitNoteHtml = `
-    <p class="baby-visit-note" style="margin:.8rem 0 0;padding:.7rem .9rem;background:#f7f9f4;border:1px solid #e6ebe0;border-radius:8px;font-size:.9rem;color:#556;">
-      💡 ${esc(zoo)}での${esc(name)}の公開状況・展示時間は変わることがあります。おでかけ前に${esc(zoo)}の公式サイト・SNSで最新情報をご確認ください。
+    <p class="baby-visit-note">
+      ${esc(zoo)}での${esc(name)}の公開状況・展示時間は変わることがあります。おでかけ前に${esc(zoo)}の公式サイト・SNSで最新情報をご確認ください。
     </p>`;
 
   // スペック表（種類・動物園は内部ページへリンク＝相互リンク強化）
@@ -1186,22 +1242,20 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
 
   // 📍 おでかけエリア：園 → 県 → 地域 へのボトムアップ内部リンク行（PROP-20260611-04）
   const _areaChips = [];
-  if (_zooSlug) _areaChips.push(`<a href="/zoos/${esc(_zooSlug)}/" style="display:inline-block;padding:.35rem .8rem;margin:.2rem;background:#eaf6f0;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.9rem;">🏛️ ${esc(zoo)}</a>`);
-  if (_prefHref) _areaChips.push(`<a href="${_prefHref}" style="display:inline-block;padding:.35rem .8rem;margin:.2rem;background:#eaf6f0;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.9rem;">📍 ${esc(_pref)}の赤ちゃん</a>`);
-  if (_regionHref) _areaChips.push(`<a href="${_regionHref}" style="display:inline-block;padding:.35rem .8rem;margin:.2rem;background:#f0f7f4;border:1px solid #e0eee8;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.9rem;">🗺️ ${esc(_region)}エリア</a>`);
+  if (_zooSlug) _areaChips.push(`<a href="/zoos/${esc(_zooSlug)}/">${esc(zoo)}</a>`);
+  if (_prefHref) _areaChips.push(`<a href="${_prefHref}">${esc(_pref)}の赤ちゃん</a>`);
+  if (_regionHref) _areaChips.push(`<a href="${_regionHref}">${esc(_region)}エリア</a>`);
   const _areaLinkRow = _areaChips.length ? `
-      <section class="baby-area-links" aria-label="おでかけエリア" style="margin:1.2rem 0;">
-        <h2 style="font-size:1.05rem;margin:0 0 .5rem;">📍 ${esc(_pref || zoo)}でほかの赤ちゃんを探す</h2>
-        <div>${_areaChips.join('')}</div>
+      <section class="baby-area-links">
+        <h2>${esc(_pref || zoo)}でほかの赤ちゃんを探す</h2>
+        <div class="sp-chips">${_areaChips.join('')}</div>
       </section>` : '';
 
-  const memorial = b.display_status === 'memorial';
   const gone = isGone(b);
   const _visitHtml = zooLinksHtml(zoo, name, b.display_status);
   const _waiting = b.display_status === 'pre' || b.display_status === 'paused';
-  const _hasTicket = !_waiting && !!(ZOO_AFFILIATE_MAP[zoo] && ZOO_AFFILIATE_MAP[zoo].asoview_url);
-  // 広告（チケット）は1ページ1か所。紹介文を読み終えたところに置く
-  const _visitSection = _visitHtml || (b.display_status === 'public' ? genericAsoviewCta(undefined, true) : '');
+  // 広告（チケット）は1ページ1か所。園の案内がない子だけ、本文のあとに一般の案内を出す
+  const _ticketFallback = !_visitHtml && b.display_status === 'public' ? genericAsoviewCta(undefined, true) : '';
 
   const specsHtml = `
     <table class="baby-specs">
@@ -1214,7 +1268,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
 
   const sameZooHtml = sameZoo.length ? `
   <section class="ssg-related">
-    <h2 class="ssg-related__title">🏛️ ${esc(zoo)}の赤ちゃん</h2>
+    <h2 class="ssg-related__title">${esc(zoo)}の赤ちゃん</h2>
     <div class="baby-grid">
       ${sameZoo.map(x => zooBabyCardHtml(x, slugMap)).join('\n      ')}
     </div>
@@ -1222,7 +1276,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
 
   const sameSpeciesHtml = sameSpecies.length ? `
   <section class="ssg-related">
-    <h2 class="ssg-related__title">🐾 ほかの${esc(species)}の赤ちゃん</h2>
+    <h2 class="ssg-related__title">ほかの${esc(species)}の赤ちゃん</h2>
     <div class="baby-grid">
       ${sameSpecies.map(x => zooBabyCardHtml(x, slugMap)).join('\n      ')}
     </div>
@@ -1266,7 +1320,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
   });
   const babyFaqHtml = faqItems.length ? `
     <section class="baby-faq" aria-labelledby="baby-faq-title">
-      <h2 class="baby-faq__title" id="baby-faq-title">❓ ${esc(name)}についてよくある質問</h2>
+      <h2 class="baby-faq__title" id="baby-faq-title">${hasRealName ? esc(name) : `${esc(zoo)}の${esc(species)}の赤ちゃん`}についてよくある質問</h2>
       <div class="baby-faq__list">
         ${faqItems.map((f, i) => `<details class="baby-faq__item"${i === 0 ? ' open' : ''}><summary class="baby-faq__q">${esc(f.q)}</summary><div class="baby-faq__a">${f.aHtml || esc(f.a)}</div></details>`).join('\n        ')}
       </div>
@@ -1275,7 +1329,7 @@ function babyHtml(b, slug, allBabies, slugMap, babyNews) {
 <html lang="ja">
 ${htmlHead({ title, desc, ogImage: b.thumbnail_url || ogBabyCard(b), canonical, jsonLd: articleLd, extraMeta: extraMetaTags, robots: isThinBaby(b) ? 'noindex,follow' : undefined })}
 <script type="application/ld+json">${breadcrumbLd}</script>
-<script type="application/ld+json">${babyFaqLd}</script>
+${faqItems.length ? `<script type="application/ld+json">${babyFaqLd}</script>` : ''}
 <body class="theme">
 ${siteHeader()}
 ${siteNav('/babies/')}
@@ -1291,28 +1345,20 @@ ${siteNav('/babies/')}
     ` : ''}<span aria-current="page">${esc(name)}</span>
   </nav>
 
-  <article class="card ssg-detail" itemscope itemtype="https://schema.org/Animal">
-    ${thumbHtml}
+  <article class="ssg-detail bd">
+    ${photoHtml}
     <div class="ssg-detail__body">
-      <h1 class="ssg-detail__name" itemprop="name">
-        ${esc(name)}<span class="ssg-detail__species">（${esc(species)}）</span>
-      </h1>
-      <div class="ssg-detail__pills">
-        <span class="pill pill--zoo">🏛️ ${esc(zoo)}</span>
-        <span class="pill">🎂 ${esc(bdayFmt) || '—'}</span>
-        ${memorial ? '' : `<span class="pill pill--age-${ageSuffix(b.birthday)}">🎈 ${esc(age)}</span>`}
-        ${displayStatusBadge(b.display_status)}
+      <h1 class="ssg-detail__name"><span class="bd-kind">${esc(zoo)}の${esc(species)}の赤ちゃん</span>${esc(name)}</h1>
+      <div class="bd-meta">
+        <p class="bd-meta__zoo">${zooCell}${_pref ? `（${esc(_pref)}）` : ''}</p>
+        <p>${b.birthday ? `${esc(fmtDateJa(b.birthday))}生まれ${memorial ? '' : `、${esc(age)}`}` : '誕生日は未発表'}${displayStatusBadge(b.display_status)}</p>
       </div>
       ${visitStatusHtml(b)}
-      ${_visitHtml ? `<a class="visit-jump" href="#visit">${_waiting ? '園の案内を見る' : '会いに行く情報を見る'}<small>${_hasTicket ? '時間・料金・チケット' : '時間・料金・交通'}</small><span aria-hidden="true">↓</span></a>` : ''}
       ${namingVoteCtaHtml(b)}
-      <p class="ssg-detail__desc">
-        ${esc(zoo)}で${birthdayYear ? `${birthdayYear}年に` : ''}生まれた${esc(species)}の赤ちゃん「${esc(name)}」の情報ページです。
-        誕生日は${esc(bdayFmt) || '不明'}${memorial ? '' : `、現在${esc(age)}`}。
-      </p>
-      ${babyEpisodeHtml}
+      ${_visitHtml}
       ${_editorial && !gone ? visitNoteHtml : ''}
-      ${_visitSection}
+      ${babyEpisodeHtml}
+      ${_ticketFallback}
       ${speciesInfoHtml}
       ${specialLinkHtml}
       ${specsHtml}
@@ -1323,7 +1369,7 @@ ${siteNav('/babies/')}
         <button type="button" class="fav-btn fav-btn--detail" data-fav-id="${esc(b.id)}" data-fav-species="${esc(species)}" aria-pressed="false" aria-label="お気に入りに追加">
           <svg class="fav-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
         </button>
-        <a class="btn btn--primary" href="/babies/">← 赤ちゃん一覧へ戻る</a>
+        <a class="btn" href="/babies/">赤ちゃん一覧へ</a>
       </div>
     </div>
   </article>
@@ -1438,7 +1484,7 @@ function newsHtml(item) {
 
   const thumbHtml = item.thumbnail_url
     ? `<img class="ssg-detail__img" src="${esc(item.thumbnail_url)}" alt="${esc(title)}" loading="eager" decoding="async">`
-    : `<div class="ssg-detail__img ssg-detail__img--placeholder" role="img" aria-label="サムネイルなし">🗞️</div>`;
+    : `<div class="ssg-detail__img ssg-detail__img--placeholder" role="img" aria-label="サムネイルなし"></div>`;
 
   // 外部 URL への rel 属性
   const isExternal = extUrl !== '#' && !extUrl.startsWith(SITE_BASE);
@@ -1465,8 +1511,8 @@ ${siteNav('/news/')}
     <div class="ssg-detail__body">
       <h1 class="ssg-detail__title">${esc(title)}</h1>
       <div class="ssg-detail__pills">
-        <span class="pill">📅 ${esc(pubFmt) || '—'}</span>
-        ${source ? `<span class="pill pill--zoo">📰 ${esc(source)}</span>` : ''}
+        <span class="pill">${esc(pubFmt) || '—'}</span>
+        ${source ? `<span class="pill pill--zoo">${esc(source)}</span>` : ''}
       </div>
       <p class="ssg-detail__desc">
         外部サイトの記事です。下のボタンから元記事をご確認ください。
@@ -1497,7 +1543,6 @@ function displayStatusBadge(status) {
 
 // ─── 公開状況の確認記録（data/visit-checks.json）2026-12-30 ─────────────
 // 園の公式発表を実際に開いて確かめた結果と日付。記録がある子だけ「最終確認日」を出す。
-const VISIT_CHECK_FRESH_DAYS = 60;   // トップの「今会える赤ちゃん」に載せるのは、この日数以内に確認した子だけ
 const VISIT_STATUSES = new Set(['open', 'pre', 'paused', 'moved', 'memorial']);
 
 function loadVisitChecks() {
@@ -1547,61 +1592,56 @@ function visitStatusHtml(b) {
       </div>`;
 }
 
-/** トップ「今会える赤ちゃん」：最近の確認記録で公開中とわかっている子だけ。若い順 */
-function openNowBabies(babies) {
-  const limit = new Date(Date.parse(jstToday()) - VISIT_CHECK_FRESH_DAYS * 86400000).toISOString().slice(0, 10);
-  return babies
-    .filter(b => b.visit && b.visit.status === 'open' && b.visit.checked && b.visit.checked >= limit && b.birthday)
-    .sort((a, b) => String(b.birthday).localeCompare(String(a.birthday)));
+// ─── 赤ちゃんランキング（トップページ） 2027-01-02 ─────────────────────
+// よく見られている赤ちゃんページの順。data/baby-ranking.json（GA4の表示回数）を使う。
+const RANKING_SIZE = 10;
+
+function loadRanking() {
+  try {
+    const r = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/baby-ranking.json'), 'utf-8'));
+    return { views: r.views || {}, label: `${fmtMonthDay(r.from)}〜${fmtMonthDay(r.to)}によく見られたページ` };
+  } catch (e) {
+    console.warn(`   ⚠️  baby-ranking.json 読込スキップ: ${e.message}`);
+    return { views: {}, label: '' };
+  }
 }
 
-function openNowHtml(babies, slugMap) {
-  const list = openNowBabies(babies);
+/** 亡くなった子・移動した子・公開前の子は順位に入れない。同じ回数なら若い子が先 */
+function rankedBabies(babies, views) {
+  return babies
+    .filter(b => views[b.id] > 0 && !isGone(b) && b.display_status !== 'pre')
+    .sort((a, b) => views[b.id] - views[a.id] || String(b.birthday || '').localeCompare(String(a.birthday || '')))
+    .slice(0, RANKING_SIZE);
+}
+
+function rankingHtml(babies, slugMap) {
+  const { views, label } = loadRanking();
+  const list = rankedBabies(babies, views);
   if (list.length < 3) return '';
-  const regionOf = (pref) => (REGIONS.find(([, prefs]) => prefs.includes(pref)) || [''])[0];
-  const regions = REGIONS.map(([rn]) => rn).filter(rn => list.some(b => regionOf(b.prefecture) === rn));
-  const cards = list.map(b => {
+  const cards = list.map((b, i) => {
     const { thumb, thumbCls } = cardThumbParts(b, displayBabyName(b));
-    return `<a class="dbb-bc" role="listitem" data-region="${esc(regionOf(b.prefecture))}" href="/babies/${esc(slugMap?.get(b.id) || b.id)}/">
-  <div class="${thumbCls}">${thumb}</div>
+    return `<a class="dbb-bc" role="listitem" href="/babies/${esc(slugMap?.get(b.id) || b.id)}/">
+  <div class="${thumbCls}">${thumb}<span class="rank__no${i < 3 ? ' rank__no--top' : ''}" aria-label="${i + 1}位">${i + 1}</span></div>
   <div class="dbb-bc__body">
     <div class="dbb-bc__name">${esc(babyCardHeading(b))}</div>
-    <div class="dbb-bc__species">${esc(b.species || '')}・${esc(ageText(b.birthday))}</div>
-    <div class="dbb-bc__zoo">📍 ${esc(b.zoo_name || '')}${b.prefecture ? `（${esc(b.prefecture)}）` : ''}</div>
-    ${b.visit.note ? `<div class="open-now__note">${esc(b.visit.note)}</div>` : ''}
-    <div class="open-now__checked">${esc(fmtMonthDay(b.visit.checked))} 確認</div>
+    <div class="dbb-bc__species">${esc(b.species || '')}${b.birthday ? `、${esc(ageText(b.birthday))}` : ''}</div>
+    <div class="dbb-bc__zoo">${esc(b.zoo_name || '')}</div>
+    <div class="dbb-bc__status">${displayStatusBadge(b.display_status)}</div>
   </div>
 </a>`;
   }).join('\n');
   return `
-    <section class="dbb-sec open-now" aria-labelledby="open-now-title" style="margin-top:18px">
+    <section class="dbb-sec rank" aria-labelledby="rank-title">
       <div class="dbb-sech">
         <div>
-          <h2 id="open-now-title" class="dbb-sect"><span class="dbb-dot" style="background:#1fb574"></span>今会える赤ちゃん</h2>
-          <p class="dbb-sec__sub">園の発表で公開を確認した${list.length}組</p>
+          <h2 id="rank-title" class="dbb-sect">赤ちゃんランキング</h2>
+          <p class="dbb-sec__sub">${esc(label)}</p>
         </div>
-        <a class="dbb-sec__more" href="/babies/">一覧 ›</a>
+        <a class="dbb-sec__more" href="/babies/">一覧 →</a>
       </div>
-      <div class="dbb-mtabs open-now__tabs" role="group" aria-label="地域でしぼりこむ">
-        <button class="dbb-mtab is-on" type="button" data-open-region="" aria-pressed="true">全国</button>
-        ${regions.map(rn => `<button class="dbb-mtab" type="button" data-open-region="${esc(rn)}" aria-pressed="false">${esc(rn)}</button>`).join('\n        ')}
-      </div>
-      <div id="open-now-list" class="dbb-rail" role="list">
+      <div class="dbb-rail" role="list" tabindex="0" aria-label="赤ちゃんランキング">
 ${cards}
       </div>
-      <script>
-      (function () {
-        var tabs = document.querySelectorAll('[data-open-region]'), rail = document.getElementById('open-now-list');
-        tabs.forEach(function (t) {
-          t.addEventListener('click', function () {
-            var r = t.getAttribute('data-open-region');
-            tabs.forEach(function (x) { x.classList.toggle('is-on', x === t); x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); });
-            rail.querySelectorAll('[data-region]').forEach(function (c) { c.hidden = !!r && c.getAttribute('data-region') !== r; });
-            rail.scrollLeft = 0;
-          });
-        });
-      })();
-      </script>
     </section>
 `;
 }
@@ -1628,12 +1668,12 @@ function zooBabyCardHtml(b, slugMap = null) {
       <div class="dbb-bc__body">
         <div class="dbb-bc__name">${esc(heading)}</div>
         <div class="dbb-bc__species">${esc(species)}</div>
-        <div class="dbb-bc__zoo">📍 ${esc(zoo)}</div>
-        <div class="dbb-bc__bday">🎂 ${esc(date)}</div>
+        <div class="dbb-bc__zoo">${esc(zoo)}</div>
+        <div class="dbb-bc__bday">${esc(date)}${b.birthday ? ' 生まれ' : ''}</div>
         <div class="dbb-bc__status">${displayStatusBadge(b.display_status)}${namingBadgeHtml(b)}</div>
       </div>
     </a>${hasSp ? `
-    <a class="baby-card__species" href="/species/${esc(species)}/" style="display:block;padding:.1rem .9rem .7rem;font-size:.8rem;color:#0a7a5c;text-decoration:none;">\u{1F43E} ${esc(species)}の仲間をもっと見る →</a>` : ''}
+    <a class="baby-card__species" href="/species/${esc(species)}/" style="display:block;padding:.1rem .9rem .7rem;font-size:.8rem;color:#293f2b;text-decoration:none;">${esc(species)}の仲間をもっと見る →</a>` : ''}
   </div>`;
 }
 
@@ -1709,10 +1749,10 @@ function zooStoryHtml(zoo, zooBabies) {
 
 function zooStatusText(b) {
   switch (b.display_status) {
-    case 'pre':     return `\u{1F7E1} 公開前${b.public_date && b.public_date >= jstToday() ? `・${fmtMonthDay(b.public_date)}公開予定` : ''}`;
-    case 'paused':  return '\u{1F7E0} 展示休止中';
+    case 'pre':     return `公開前${b.public_date && b.public_date >= jstToday() ? `・${fmtMonthDay(b.public_date)}公開予定` : ''}`;
+    case 'paused':  return '展示休止中';
     case 'unknown': return '\u26AA 公開状況は未確認';
-    default:        return '\u{1F7E2} 公開中';
+    default:        return '公開中';
   }
 }
 
@@ -1829,7 +1869,7 @@ function zooHtml(zoo, babies, slugMap = null) {
            target="_blank" rel="noopener sponsored"
            data-link-type="ticket"
            data-zoo-name="${esc(zoo.db_name)}">
-        🎟️ チケットを事前予約 <small class="zoo-link__pr">広告</small>
+        チケットを事前予約 <small class="zoo-link__pr">広告</small>
       </a>`
     : '';
   const officialBtn = zoo.official_url
@@ -1850,7 +1890,7 @@ function zooHtml(zoo, babies, slugMap = null) {
            target="_blank" rel="noopener sponsored"
            data-link-type="hotel"
            data-zoo-name="${esc(zoo.db_name)}">
-        🏨 ${esc(hotel.label)}の宿を探す（アゴダ） <small class="zoo-link__pr" style="white-space:nowrap;flex-shrink:0;">広告</small>
+        ${esc(hotel.label)}の宿を探す（アゴダ） <small class="zoo-link__pr" style="white-space:nowrap;flex-shrink:0;">広告</small>
       </a>`
     : '';
 
@@ -1878,11 +1918,11 @@ ${siteNav('/zoos/')}
   </nav>
 
   <section class="zoo-hero">
-    <div class="zoo-hero__emoji" aria-hidden="true">${zoo.hero_emoji || '🏛️'}</div>
+    <div class="zoo-hero__emoji" aria-hidden="true">${zooArtHtml(babies.filter(b => b.zoo_name === zoo.db_name))}</div>
     <div class="zoo-hero__body">
       <p class="zoo-hero__region">${esc(zoo.prefecture)} ${esc(zoo.city)}</p>
       <h1 class="zoo-hero__title">${esc(zoo.name)}の赤ちゃん動物</h1>
-      <p class="zoo-hero__count">現在 <strong>${count}</strong> 頭の赤ちゃんが暮らしています${count > 0 ? `（\u{1F7E2} 公開中 ${pubBabies.length}頭${preBabies.length ? ` ・ \u{1F7E1} 公開前 ${preBabies.length}頭` : ''}）` : ''}</p>
+      <p class="zoo-hero__count">現在 <strong>${count}</strong> 頭の赤ちゃんが暮らしています${count > 0 ? `（公開中 ${pubBabies.length}頭${preBabies.length ? ` ・ 公開前 ${preBabies.length}頭` : ''}）` : ''}</p>
     </div>
   </section>
 
@@ -1890,7 +1930,7 @@ ${siteNav('/zoos/')}
 
   ${zooEvents ? `<section style="margin:1.5rem 0;">
     <h2 style="font-size:1.2rem;margin:0 0 .8rem;">これからの予定</h2>
-    <ul style="list-style:none;padding:0;margin:0;">${zooEvents}</ul>
+    <ul class="ev">${zooEvents}</ul>
   </section>` : ''}
 
   ${count > 0 ? `
@@ -1955,11 +1995,11 @@ ${siteNav('/zoos/')}
       </div>
     </header>
     <dl class="zoo-info">
-      ${zoo.address ? `<div class="zoo-info__row"><dt>📍 住所</dt><dd>${esc(zoo.address)}</dd></div>` : ''}
-      ${zoo.nearest_station ? `<div class="zoo-info__row"><dt>🚃 アクセス</dt><dd>${esc(zoo.nearest_station).replace(/\n/g, '<br>')}</dd></div>` : ''}
-      ${zoo.hours ? `<div class="zoo-info__row"><dt>🕘 営業時間</dt><dd>${esc(zoo.hours).replace(/\n/g, '<br>')}</dd></div>` : ''}
-      ${zoo.closed_days ? `<div class="zoo-info__row"><dt>📅 休園日</dt><dd>${esc(zoo.closed_days)}</dd></div>` : ''}
-      ${zoo.fees ? `<div class="zoo-info__row"><dt>💴 入園料</dt><dd>${esc(zoo.fees).replace(/\n/g, '<br>')}</dd></div>` : ''}
+      ${zoo.address ? `<div class="zoo-info__row"><dt>住所</dt><dd>${esc(zoo.address)}</dd></div>` : ''}
+      ${zoo.nearest_station ? `<div class="zoo-info__row"><dt>アクセス</dt><dd>${esc(zoo.nearest_station).replace(/\n/g, '<br>')}</dd></div>` : ''}
+      ${zoo.hours ? `<div class="zoo-info__row"><dt>営業時間</dt><dd>${esc(zoo.hours).replace(/\n/g, '<br>')}</dd></div>` : ''}
+      ${zoo.closed_days ? `<div class="zoo-info__row"><dt>休園日</dt><dd>${esc(zoo.closed_days)}</dd></div>` : ''}
+      ${zoo.fees ? `<div class="zoo-info__row"><dt>入園料</dt><dd>${esc(zoo.fees).replace(/\n/g, '<br>')}</dd></div>` : ''}
     </dl>
     <div class="zoo-links">
       ${ticketBtn}
@@ -2035,11 +2075,11 @@ function zooIndexHtml(babies) {
     const cards = g.zoos.map(z => {
       const n = countByDbName.get(z.db_name) || 0;
       return `<a class="zoo-card" href="/zoos/${esc(z.slug)}/">
-        <div class="zoo-card__emoji" aria-hidden="true">${z.hero_emoji || '🏛️'}</div>
+        <div class="zoo-card__emoji" aria-hidden="true">${zooArtHtml(babies.filter(b => b.zoo_name === z.db_name))}</div>
         <div class="zoo-card__body">
           <p class="zoo-card__region">${esc(z.city)}</p>
           <h3 class="zoo-card__name">${esc(z.name)}</h3>
-          <span class="zoo-card__badge${n > 0 ? ' zoo-card__badge--active' : ''}">🐣 赤ちゃん ${n}頭</span>
+          <span class="zoo-card__badge${n > 0 ? ' zoo-card__badge--active' : ''}">赤ちゃん ${n}頭</span>
         </div>
       </a>`;
     }).join('');
@@ -2067,7 +2107,7 @@ ${siteNav('/zoos/')}
     <p style="text-align:center;margin:.6rem 0 0;"><a class="dbb-cta" href="/area/">地域・エリアから赤ちゃんを探す →</a></p>
   </section>
 
-  <p style="margin:1rem 0;line-height:1.8;">日本動物園水族館協会（JAZA）に加盟している動物園は、全国に<strong>${JAZA_COUNT.zoos}園</strong>あります（${JAZA_COUNT.asOf}現在、<a href="${JAZA_COUNT.url}" target="_blank" rel="noopener" style="color:#0a7a5c;">JAZAの発表</a>）。このページでは、どうベビが赤ちゃんの情報を調べている${ZOOS.length}園を都道府県別に並べています。</p>
+  <p style="margin:1rem 0;line-height:1.8;">日本動物園水族館協会（JAZA）に加盟している動物園は、全国に<strong>${JAZA_COUNT.zoos}園</strong>あります（${JAZA_COUNT.asOf}現在、<a href="${JAZA_COUNT.url}" target="_blank" rel="noopener" style="color:#293f2b;">JAZAの発表</a>）。このページでは、どうベビが赤ちゃんの情報を調べている${ZOOS.length}園を都道府県別に並べています。</p>
 
   <nav class="zoo-jump" aria-label="都道府県ジャンプ">
     ${jumpLinks}
@@ -2076,8 +2116,8 @@ ${siteNav('/zoos/')}
   ${sections}
 
   <section style="margin:1.5rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">\u{2753} 日本の動物園 よくある質問</h2>
-    ${faq.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">日本の動物園 よくある質問</h2>
+    ${faq.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;">
       <summary style="cursor:pointer;font-weight:600;line-height:1.5;">${esc(it.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
     </details>`).join('')}
@@ -2128,8 +2168,8 @@ function babiesIndexHtml(babies, slugMap = null) {
           <div class="dbb-bc__body">
             <div class="dbb-bc__name">${esc(heading)}</div>
             <div class="dbb-bc__species">${esc(species)}</div>
-            <div class="dbb-bc__zoo">📍 ${esc(zoo)}</div>
-            <div class="dbb-bc__bday">🎂 ${esc(date)}</div>
+            <div class="dbb-bc__zoo">${esc(zoo)}</div>
+            <div class="dbb-bc__bday">${esc(date)}${b.birthday ? ' 生まれ' : ''}</div>
             <div class="dbb-bc__status">${displayStatusBadge(b.display_status)}${namingBadgeHtml(b)}</div>
           </div>
         </a>
@@ -2155,7 +2195,7 @@ function babiesIndexHtml(babies, slugMap = null) {
   <meta name="google-adsense-account" content="ca-pub-7279120932069417">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" />
   <link rel="stylesheet" href="/assets/css/style.css" />
   <script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');</script>
@@ -2166,7 +2206,7 @@ function babiesIndexHtml(babies, slugMap = null) {
 ${siteHeader()}
 ${siteNav('/babies/')}
 <main class="container">
-  <section class="page-hero"><h1 class="page-title">赤ちゃん一覧 ― いま会いに行ける</h1></section>
+  <section class="page-hero"><h1 class="page-title">赤ちゃん一覧 ― <span class="nb">いま会いに行ける</span></h1></section>
 
   <div id="controls" class="controls sticky" role="region" aria-label="検索と絞り込み">
     <input id="q" type="search" placeholder="名前・動物・動物園・県名で検索" aria-label="名前・動物種・動物園・都道府県で検索">
@@ -2208,8 +2248,6 @@ ${siteFooter()}
 <script defer src="/assets/js/app.js"></script>
 <script defer src="/assets/js/babies.js"></script>
 <script defer src="/assets/js/analytics.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
-<script>document.addEventListener('DOMContentLoaded',function(){if(window.twemoji)twemoji.parse(document.body,{folder:'svg',ext:'.svg',base:'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/'});});</script>
 </body>
 </html>`;
 }
@@ -2278,7 +2316,7 @@ function newsIndexHtml(newsItems) {
   <meta name="google-adsense-account" content="ca-pub-7279120932069417">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@700&display=swap" />
   <link rel="stylesheet" href="/assets/css/style.css" />
   <script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');</script>
@@ -2319,8 +2357,6 @@ ${siteFooter()}
 <script defer src="/assets/js/app.js"></script>
 <script defer src="/assets/js/news.js"></script>
 <script defer src="/assets/js/analytics.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
-<script>document.addEventListener('DOMContentLoaded',function(){if(window.twemoji)twemoji.parse(document.body,{folder:'svg',ext:'.svg',base:'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/'});});</script>
 </body>
 </html>`;
 }
@@ -2349,24 +2385,24 @@ function guideHtml(guide) {
   const on = list => list.filter(x => guideActive(x, jstToday()));
   const zooLink = name => {
     const z = name && ZOOS.find(x => x.db_name === name || x.name === name);
-    return z ? `<a href="/zoos/${esc(z.slug)}/" style="color:#0a7a5c;">${esc(name)}</a>` : esc(name || '');
+    return z ? `<a href="/zoos/${esc(z.slug)}/" style="color:#293f2b;">${esc(name)}</a>` : esc(name || '');
   };
   const events = on(guide.events);
   return `<section style="margin:1.5rem 0;">
     ${on(guide.lead).map(x => `<p style="margin:0 0 .8rem;line-height:1.8;">${esc(x.text)}</p>`).join('')}
     <h2 style="font-size:1.2rem;margin:1.2rem 0 .8rem;">${esc(guide.rowsTitle)}</h2>
     <ul style="list-style:none;padding:0;margin:0;">${on(guide.rows).map(x => `
-      <li style="margin:0 0 .7rem;padding:.9rem 1rem;background:#fff;border:1px solid #d6efe4;border-radius:12px;line-height:1.7;">
+      <li style="margin:0 0 .7rem;padding:.9rem 1rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:12px;line-height:1.7;">
         <div style="font-weight:700;">${esc(x.name)}</div>
         ${x.zoo ? `<div>${zooLink(x.zoo)}</div>` : ''}
-        <div><strong style="color:#0a7a5c;">${esc(x.when)}</strong></div>
+        <div><strong style="color:#293f2b;">${esc(x.when)}</strong></div>
         ${x.where ? `<div>${esc(x.where)}</div>` : ''}
-        <div style="font-size:.9rem;color:#4d655b;">${esc(x.note)} <a href="${esc(x.source)}" target="_blank" rel="noopener" data-link-type="official" style="color:#0a7a5c;">${esc(x.sourceLabel || '公式発表')}</a></div>
+        <div style="font-size:.9rem;color:#655344;">${esc(x.note)} <a href="${esc(x.source)}" target="_blank" rel="noopener" data-link-type="official" style="color:#293f2b;">${esc(x.sourceLabel || '公式発表')}</a></div>
       </li>`).join('')}
     </ul>
     ${events.length ? `<h2 style="font-size:1.2rem;margin:1.2rem 0 .6rem;">これからの予定</h2>
     <ul style="margin:0;padding-left:1.2rem;line-height:1.9;">${events.map(x => `<li><strong>${esc(x.when)}</strong> ${esc(x.text)}</li>`).join('')}</ul>` : ''}
-    <p style="margin:.8rem 0 0;font-size:.82rem;color:#4d655b;">${esc(fmtBirthdayYMD(guide.checked))}に公式発表で確認。体調や天候で変わることがあるので、お出かけ前に各園の公式サイトを見てください。</p>
+    <p style="margin:.8rem 0 0;font-size:.82rem;color:#655344;">${esc(fmtBirthdayYMD(guide.checked))}に公式発表で確認。体調や天候で変わることがあるので、お出かけ前に各園の公式サイトを見てください。</p>
   </section>`;
 }
 
@@ -2376,8 +2412,8 @@ function speciesHtml(species, babies, slugMap) {
   const info = SPECIES_INFO[species] || null;
   const otherSpecies = [...new Set(babies.map(b => b.species).filter(s => s && s !== species))].sort().slice(0, 12);
   const otherSpeciesLinks = otherSpecies.length ? `<section style="margin:1.5rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">\u{1F43E} ほかの動物の赤ちゃんも見る</h2>
-    <div style="display:flex;flex-wrap:wrap;gap:.5rem;">${otherSpecies.map(s => `<a href="/species/${esc(s)}/" style="display:inline-block;padding:.35rem .8rem;background:#f0f7f4;border-radius:999px;font-size:.9rem;color:#0a7a5c;text-decoration:none;">${esc(s)}</a>`).join('')}</div>
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">ほかの動物の赤ちゃんも見る</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem;">${otherSpecies.map(s => `<a href="/species/${esc(s)}/" style="display:inline-block;padding:.35rem .8rem;background:#fffdf7;border-radius:999px;font-size:.9rem;color:#293f2b;text-decoration:none;">${esc(s)}</a>`).join('')}</div>
     <p style="margin:1rem 0 0;font-size:.95rem;">${species === 'レッサーパンダ' ? '<a href="/specials/red-panda/">レッサーパンダの赤ちゃん特集</a> ・ ' : ''}${(SINGLE_SPECIES_SPECIALS.find(c => c.species === species) ? `<a href="/specials/${SINGLE_SPECIES_SPECIALS.find(c => c.species === species).slug}/">${species}の赤ちゃん特集</a> ・ ` : '')}<a href="/specials/endangered/">絶滅危惧種の赤ちゃん特集</a> ・ <a href="/species/">すべての種を見る</a></p>
   </section>` : '';
   // ガイドのあるページでは、名前も誕生日も分からない登録（重複の疑いがある）を載せない
@@ -2470,8 +2506,8 @@ function speciesHtml(species, babies, slugMap) {
   });
 
   const visibleFaqHtml = `<section style="margin:1.5rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">\u{2753} ${esc(species)}の赤ちゃん よくある質問</h2>
-    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">${esc(species)}の赤ちゃん よくある質問</h2>
+    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;">
       <summary style="cursor:pointer;font-weight:600;line-height:1.5;">${esc(it.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
     </details>`).join('')}
@@ -2518,18 +2554,18 @@ ${siteNav('/babies/')}
 
   ${guideHtml(guide)}
 
-  ${info ? `<section class="species-info" style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;">
-    <p style="margin:0 0 0.5rem;font-size:0.9rem;color:#666;">🌿 IUCNレッドリスト: <strong>${esc(info.iucn)}</strong></p>
+  ${info ? `<section class="species-info" style="margin:1.5rem 16px;padding:1rem;">
+    <p style="margin:0 0 0.5rem;font-size:0.9rem;color:#655344;">IUCNレッドリスト: <strong>${esc(info.iucn)}</strong></p>
     <p style="margin:0;line-height:1.7;">${esc(info.desc)}</p>
   </section>` : ''}
 
   <section style="margin:1.5rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">🐣 ${esc(species)}の赤ちゃん一覧</h2>
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">${esc(species)}の赤ちゃん一覧</h2>
     <div class="baby-grid">${cards || '<p>現在登録された赤ちゃん情報はありません。</p>'}</div>
   </section>
 
   ${zoosList ? `<section style="margin:1.5rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">🏛️ ${esc(species)}に会える動物園</h2>
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">${esc(species)}に会える動物園</h2>
     <ul style="list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.5rem;">${zoosList}</ul>
   </section>` : ''}
 
@@ -2567,8 +2603,8 @@ function recentBabiesSection(babies, slugMap, n = 8) {
   const cards = recent.map(b => zooBabyCardHtml(b, slugMap)).join('');
   return `<section style="margin:1.5rem 0;">
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin:0 0 1rem;">
-      <h2 style="font-size:1.2rem;margin:0;">\u{1F195} 最近生まれた赤ちゃん</h2>
-      <a href="/babies/" style="color:#0a7a5c;text-decoration:none;font-size:.9rem;white-space:nowrap;">もっと見る ›</a>
+      <h2 style="font-size:1.2rem;margin:0;">最近生まれた赤ちゃん</h2>
+      <a href="/babies/" style="color:#293f2b;text-decoration:none;font-size:.9rem;white-space:nowrap;">もっと見る →</a>
     </div>
     <div class="baby-grid">${cards}</div>
   </section>`;
@@ -2596,11 +2632,11 @@ function areaZooBlocks(zm, slugMap) {
   return zoos.map(([zname, x]) => {
     const slug = zooSlug(zname);
     const head = slug
-      ? `<a href="/zoos/${esc(slug)}/" style="font-weight:700;color:#0a7a5c;text-decoration:none;">${esc(zname)}</a>`
+      ? `<a href="/zoos/${esc(slug)}/" style="font-weight:700;color:#293f2b;text-decoration:none;">${esc(zname)}</a>`
       : `<span style="font-weight:700;">${esc(zname)}</span>`;
     const cards = x.babies.map(b => zooBabyCardHtml(b, slugMap)).join('');
     return `<div style="margin:0 0 1.4rem;">
-      <div style="margin-bottom:.5rem;">${head} <span style="color:#888;font-size:.85rem;">${esc(x.pref)}・${x.babies.length}頭</span></div>
+      <div style="margin-bottom:.5rem;">${head} <span style="color:#655344;font-size:.85rem;">${esc(x.pref)}・${x.babies.length}頭</span></div>
       <div class="baby-grid">${cards}</div>
     </div>`;
   }).join('');
@@ -2610,8 +2646,8 @@ function areaZooBlocks(zm, slugMap) {
 // 注: public_date / naming_url / naming_deadline はDB追加後、babies系のselectにも
 //     列を追記すると自動で反映される（未populate時は undefined で安全にフォールバック）。
 function areaMiniStatus(b) {
-  if (namingOpen(b)) return ' <span class="pill" style="background:#efeafe;color:#5a45c8;font-size:.68rem;padding:.08rem .42rem;">✏️ 名前募集中</span>';
-  if (b && b.display_status === 'pre') return ' <span class="pill" style="background:#fff4d6;color:#8a6d00;font-size:.68rem;padding:.08rem .42rem;">\u{1F7E1} 公開前</span>';
+  if (namingOpen(b)) return ' <span class="pill" style="background:#f7ead6;color:#8a4528;font-size:.68rem;padding:.08rem .42rem;">名前募集中</span>';
+  if (b && b.display_status === 'pre') return ' <span class="pill" style="background:#f7ead6;color:#8a4528;font-size:.68rem;padding:.08rem .42rem;">公開前</span>';
   return '';
 }
 function areaBabyHref(b, slugMap) { return `/babies/${esc((slugMap && slugMap.get(b.id)) || b.id)}/`; }
@@ -2627,11 +2663,11 @@ function areaStatusSections(zm, slugMap) {
   let html = '';
   if (pre.length) {
     const items = pre.map(b => {
-      const dateChip = b.public_date ? `<span style="font-weight:700;color:#8a6d00;">${fmtMonthDay(b.public_date)} </span>` : '';
-      return `<li style="margin:.3rem 0;line-height:1.6;">${dateChip}<a href="${areaBabyHref(b, slugMap)}" style="color:#0a7a5c;text-decoration:none;font-weight:700;">${esc(displayBabyName(b))}</a><span style="opacity:.65;">（${esc(b.species || '赤ちゃん')}・${esc(b.zoo_name || '')}）</span></li>`;
+      const dateChip = b.public_date ? `<span style="font-weight:700;color:#8a4528;">${fmtMonthDay(b.public_date)} </span>` : '';
+      return `<li style="margin:.3rem 0;line-height:1.6;">${dateChip}<a href="${areaBabyHref(b, slugMap)}" style="color:#293f2b;text-decoration:none;font-weight:700;">${esc(displayBabyName(b))}</a><span style="opacity:.65;">（${esc(b.species || '赤ちゃん')}・${esc(b.zoo_name || '')}）</span></li>`;
     }).join('');
-    html += `<section style="margin:1.2rem 0;padding:1rem 1.2rem;background:#fffaf0;border:1px solid #ffe6b3;border-radius:14px;">
-      <h2 style="font-size:1.1rem;margin:0 0 .5rem;">\u{1F4C5} まだ公開前の赤ちゃん</h2>
+    html += `<section style="margin:1.2rem 0;padding:1rem 1.2rem;background:#f7ead6;border:1px solid #eeddc2;border-radius:14px;">
+      <h2 style="font-size:1.1rem;margin:0 0 .5rem;">まだ公開前の赤ちゃん</h2>
       <ul style="margin:0;padding-left:1.1rem;">${items}</ul>
     </section>`;
   }
@@ -2639,12 +2675,12 @@ function areaStatusSections(zm, slugMap) {
     const items = naming.map(b => {
       const dl = b.naming_deadline ? `<span style="opacity:.65;">（〜${fmtMonthDay(b.naming_deadline)}）</span>` : '';
       const link = b.naming_url
-        ? `<a href="${esc(b.naming_url)}" rel="nofollow noopener" target="_blank" style="color:#5a45c8;text-decoration:none;font-weight:700;">投票する ↗</a><span style="opacity:.65;">（${esc(displayBabyName(b))}・${esc(b.species || '赤ちゃん')}・${esc(b.zoo_name || '')}）</span>`
-        : `<a href="${areaBabyHref(b, slugMap)}" style="color:#5a45c8;text-decoration:none;font-weight:700;">${esc(displayBabyName(b))}</a><span style="opacity:.65;">（${esc(b.species || '赤ちゃん')}・${esc(b.zoo_name || '')}）</span>`;
+        ? `<a href="${esc(b.naming_url)}" rel="nofollow noopener" target="_blank" style="color:#8a4528;text-decoration:none;font-weight:700;">投票する ↗</a><span style="opacity:.65;">（${esc(displayBabyName(b))}・${esc(b.species || '赤ちゃん')}・${esc(b.zoo_name || '')}）</span>`
+        : `<a href="${areaBabyHref(b, slugMap)}" style="color:#8a4528;text-decoration:none;font-weight:700;">${esc(displayBabyName(b))}</a><span style="opacity:.65;">（${esc(b.species || '赤ちゃん')}・${esc(b.zoo_name || '')}）</span>`;
       return `<li style="margin:.3rem 0;line-height:1.6;">${link}${dl}</li>`;
     }).join('');
-    html += `<section style="margin:1.2rem 0;padding:1rem 1.2rem;background:#faf7ff;border:1px solid #e4dbff;border-radius:14px;">
-      <h2 style="font-size:1.1rem;margin:0 0 .5rem;">✏️ 名前募集中の赤ちゃん</h2>
+    html += `<section style="margin:1.2rem 0;padding:1rem 1.2rem;background:#f7ead6;border:1px solid #eeddc2;border-radius:14px;">
+      <h2 style="font-size:1.1rem;margin:0 0 .5rem;">名前募集中の赤ちゃん</h2>
       <p style="margin:0 0 .5rem;font-size:.9rem;opacity:.75;">動物園が名前を募集しています。公式ページから参加できます。</p>
       <ul style="margin:0;padding-left:1.1rem;">${items}</ul>
     </section>`;
@@ -2721,9 +2757,9 @@ function areaIndexHtml(babies, slugMap, areaData) {
     const zm = regionMap.get(rn);
     const total = [...zm.values()].reduce((t, x) => t + x.babies.length, 0);
     const sp = new Set(); zm.forEach(x => x.babies.forEach(b => b.species && sp.add(b.species)));
-    return `<a href="/area/${encodeURI(rn)}/" style="display:block;padding:1rem 1.2rem;background:#fff;border:1px solid #d6efe4;border-radius:14px;text-decoration:none;color:inherit;">
-      <div style="font-size:1.15rem;font-weight:800;color:#0a7a5c;">${esc(rn)}で会える赤ちゃん</div>
-      <div style="margin-top:.3rem;color:#666;font-size:.9rem;">${zm.size}園・${total}頭・${sp.size}種 ›</div>
+    return `<a href="/area/${encodeURI(rn)}/" style="display:block;padding:1rem 1.2rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:14px;text-decoration:none;color:inherit;">
+      <div style="font-size:1.15rem;font-weight:800;color:#293f2b;">${esc(rn)}で会える赤ちゃん</div>
+      <div style="margin-top:.3rem;color:#655344;font-size:.9rem;">${zm.size}園・${total}頭・${sp.size}種 ›</div>
     </a>`;
   }).join('');
   return `<!doctype html>
@@ -2765,7 +2801,7 @@ function areaRegionHtml(rn, zm, totalBabies, slugMap, order) {
   const __prefLinks = Object.keys(__prefCounts)
     .filter(p => __prefCounts[p] >= PREF_PAGE_MIN && p !== rn)  // 2026-12-16: 生成している都道府県ページだけにリンク（リンク切れ防止）
     .sort((a, b) => __prefCounts[b] - __prefCounts[a])
-    .map(p => `<a href="/area/${encodeURI(p)}/" style="display:inline-block;padding:.35rem .8rem;margin:.2rem;background:#eaf6f0;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.9rem;">${esc(p)} <span style="opacity:.55;">${__prefCounts[p]}</span></a>`).join('');
+    .map(p => `<a href="/area/${encodeURI(p)}/" style="display:inline-block;padding:.35rem .8rem;margin:.2rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:999px;color:#293f2b;text-decoration:none;font-size:.9rem;">${esc(p)} <span style="opacity:.55;">${__prefCounts[p]}</span></a>`).join('');
   const prefNav = __prefLinks ? `<section style="margin:1.2rem 0;"><h2 style="font-size:1.05rem;margin:0 0 .5rem;">${esc(rn)}の都道府県から探す</h2><nav aria-label="都道府県" style="display:flex;flex-wrap:wrap;">${__prefLinks}</nav></section>` : '';
   const canonical = `${SITE_BASE}/area/${encodeURI(rn)}/`;
   const title = `${rn}の動物園で会える赤ちゃん｜会える動物園とベビーまとめ | どうベビ`;
@@ -2791,13 +2827,13 @@ function areaRegionHtml(rn, zm, totalBabies, slugMap, order) {
     mainEntity: faqItems.map(it => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
   });
   const visibleFaq = `<section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">❓ ${esc(rn)}のお出かけ前によくある質問</h2>
-    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">${esc(rn)}のお出かけ前によくある質問</h2>
+    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;">
       <summary style="cursor:pointer;font-weight:600;line-height:1.5;">${esc(it.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
     </details>`).join('')}
   </section>`;
-  const otherRegions = (order || []).filter(x => x !== rn).map(x => `<a href="/area/${encodeURI(x)}/" style="display:inline-block;padding:.35rem .8rem;margin:.2rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.9rem;">${esc(x)}</a>`).join('');
+  const otherRegions = (order || []).filter(x => x !== rn).map(x => `<a href="/area/${encodeURI(x)}/" style="display:inline-block;padding:.35rem .8rem;margin:.2rem;background:#fffdf7;border-radius:999px;color:#293f2b;text-decoration:none;font-size:.9rem;">${esc(x)}</a>`).join('');
   return `<!doctype html>
 <html lang="ja">
 ${htmlHead({ ogImage: zmPhoto(zm), title, desc, canonical, jsonLd })}
@@ -2887,13 +2923,13 @@ function areaPrefHtml(pref, zm, region, slugMap, siblingPrefs) {
     mainEntity: faqItems.map(it => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
   });
   const visibleFaq = `<section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">❓ ${esc(pref)}のお出かけ前によくある質問</h2>
-    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">${esc(pref)}のお出かけ前によくある質問</h2>
+    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;">
       <summary style="cursor:pointer;font-weight:600;line-height:1.5;">${esc(it.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
     </details>`).join('')}
   </section>`;
-  const siblings = (siblingPrefs || []).filter(x => x !== pref).map(x => `<a href="/area/${encodeURI(x)}/" style="display:inline-block;padding:.35rem .8rem;margin:.2rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.9rem;">${esc(x)}</a>`).join('');
+  const siblings = (siblingPrefs || []).filter(x => x !== pref).map(x => `<a href="/area/${encodeURI(x)}/" style="display:inline-block;padding:.35rem .8rem;margin:.2rem;background:#fffdf7;border-radius:999px;color:#293f2b;text-decoration:none;font-size:.9rem;">${esc(x)}</a>`).join('');
   return `<!doctype html>
 <html lang="ja">
 ${htmlHead({ ogImage: zmPhoto(zm), title, desc, canonical, jsonLd })}
@@ -2917,7 +2953,7 @@ ${siteNav('/zoos/')}
     <p class="page-subtitle">${zm.size}園・${prefTotal}頭・${prefSp.size}種に会えます</p>
   </section>
   ${areaNarrative(pref, zm)}
-  <p style="line-height:1.7;margin:.2rem 0 1rem;"><a href="/area/${encodeURI(region)}/" style="color:#0a7a5c;text-decoration:none;font-weight:700;">${esc(region)}全体で見る →</a></p>
+  <p style="line-height:1.7;margin:.2rem 0 1rem;"><a href="/area/${encodeURI(region)}/" style="color:#293f2b;text-decoration:none;font-weight:700;">${esc(region)}全体で見る →</a></p>
   ${areaStatusSections(zm, slugMap)}
   <section style="margin:1.5rem 0;">
     ${areaZooBlocks(zm, slugMap)}
@@ -2955,12 +2991,11 @@ function speciesIndexHtml(babies, slugMap) {
 
   const cards = entries.map(([sp, n]) => {
     const slug = encodeURI(sp);
-    const emoji = pickEmoji(sp);
-    return `<a class="species-card" href="/species/${slug}/" style="display:flex;align-items:center;gap:0.75rem;padding:1rem;background:rgba(255,255,255,0.7);border-radius:12px;text-decoration:none;color:inherit;transition:transform .15s;">
-      <div style="font-size:2.4rem;">${emoji}</div>
+    return `<a class="species-card" href="/species/${slug}/" style="display:flex;align-items:center;gap:0.75rem;padding:.8rem 1rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:18px;text-decoration:none;color:inherit;transition:transform .15s;">
+      <div class="art-box">${artHtml(sp)}</div>
       <div>
         <h3 style="margin:0;font-size:1.05rem;">${esc(sp)}</h3>
-        <p style="margin:0.25rem 0 0;font-size:0.85rem;color:#666;">🐣 ${n}頭の赤ちゃん</p>
+        <p style="margin:0.25rem 0 0;font-size:0.85rem;color:#655344;">${n}頭の赤ちゃん</p>
       </div>
     </a>`;
   }).join('');
@@ -2992,33 +3027,33 @@ ${siteFooter()}
 
 // 季節特集どうしの相互リンク（評価の循環＋季節をまたいだ回遊）
 // ─── エリア8地域へのクイック導線（クロール未到達エリアページの回収）PROP-20260702 P1-② ──
+let areaNavRegions = []; // 赤ちゃんがいてページが作られる地域だけ（いない地域へのリンクは404になる）
 function areaQuickNav() {
-  const regions = ['北海道', '東北', '関東', '中部', '近畿', '中国', '四国', '九州・沖縄'];
-  const chips = regions.map(rn => `<a href="/area/${encodeURI(rn)}/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">\u{1F4CD} ${esc(rn)} →</a>`).join('');
+  const chips = areaNavRegions.map(rn => `<a href="/area/${encodeURI(rn)}/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:999px;color:#293f2b;text-decoration:none;font-weight:700;font-size:.92rem;">${esc(rn)} →</a>`).join('');
   return `<section style="margin:1.5rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">\u{1F5FE} エリアから探す</h2>
-    <nav aria-label="エリア" style="display:flex;flex-wrap:wrap;">${chips}<a href="/area/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#0a7a5c;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">エリア一覧 →</a></nav>
+    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">エリアから探す</h2>
+    <nav aria-label="エリア" style="display:flex;flex-wrap:wrap;">${chips}<a href="/area/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#293f2b;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">エリア一覧 →</a></nav>
   </section>`;
 }
 
 function seasonCrossNav(current) {
   const all = [
-    ...(gwPublishedNow ? [{ key: 'gw', href: '/specials/golden-week/', label: '\u{1F38F} ゴールデンウィークに会える赤ちゃん' }] : []),
-    { key: 'spring', href: '/specials/spring/', label: `\u{1F338} ${SPRING_YEAR}年春の赤ちゃん特集` },
-    { key: 'summer', href: '/specials/summer-2026/', label: '☀️ 2026年夏の赤ちゃん特集' },
-    { key: 'holiday', href: '/specials/july-holiday-2026/', label: '\u{1F3D6}\u{FE0F} 7月の3連休に会える赤ちゃん' },
-    ...(rush2027Active() ? [{ key: 'rush2027', href: '/specials/baby-rush-2027/', label: '\u{1F389} 2027年ベビーラッシュ' }] : []),
-    { key: 'rush', href: '/specials/baby-rush-2026/', label: '\u{1F389} 2026年ベビーラッシュ全記録' },
-    { key: 'y2025', href: '/specials/born-2025/', label: '\u{1F43E} 2025年生まれの赤ちゃんまとめ' },
-    { key: 'kanto', href: '/specials/kanto-baby-animals/', label: '\u{1F5FE} 関東で会える赤ちゃんまとめ' },
-    { key: 'kansai', href: '/specials/kansai-baby-animals/', label: '\u{26E9}\u{FE0F} 関西で会える赤ちゃんまとめ' },
+    ...(gwPublishedNow ? [{ key: 'gw', href: '/specials/golden-week/', label: 'ゴールデンウィークに会える赤ちゃん' }] : []),
+    { key: 'spring', href: '/specials/spring/', label: `${SPRING_YEAR}年春の赤ちゃん特集` },
+    { key: 'summer', href: '/specials/summer-2026/', label: '2026年夏の赤ちゃん特集' },
+    { key: 'holiday', href: '/specials/july-holiday-2026/', label: '7月の3連休に会える赤ちゃん' },
+    ...(rush2027Active() ? [{ key: 'rush2027', href: '/specials/baby-rush-2027/', label: '2027年ベビーラッシュ' }] : []),
+    { key: 'rush', href: '/specials/baby-rush-2026/', label: '2026年ベビーラッシュ全記録' },
+    { key: 'y2025', href: '/specials/born-2025/', label: '2025年生まれの赤ちゃんまとめ' },
+    { key: 'kanto', href: '/specials/kanto-baby-animals/', label: '関東で会える赤ちゃんまとめ' },
+    { key: 'kansai', href: '/specials/kansai-baby-animals/', label: '関西で会える赤ちゃんまとめ' },
   ];
   const chips = all.filter(x => x.key !== current).map(x =>
-    `<a href="${x.href}" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">${x.label} →</a>`
+    `<a href="${x.href}" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:999px;color:#293f2b;text-decoration:none;font-weight:700;font-size:.92rem;">${x.label} →</a>`
   ).join('');
-  return `<section style="margin:1.8rem 0;padding:1rem 1.2rem;background:rgba(255,255,255,0.55);border-radius:14px;">
+  return `<section style="margin:1.8rem 0;padding:1rem 1.2rem;">
     <h2 style="font-size:1.05rem;margin:0 0 .6rem;">ほかの季節の赤ちゃん特集もチェック</h2>
-    <nav aria-label="季節特集" style="display:flex;flex-wrap:wrap;">${chips}<a href="/specials/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#0a7a5c;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">\u{1F4DA} 特集をすべて見る →</a></nav>
+    <nav aria-label="季節特集" style="display:flex;flex-wrap:wrap;">${chips}<a href="/specials/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#293f2b;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">特集をすべて見る →</a></nav>
   </section>`;
 }
 
@@ -3038,10 +3073,10 @@ function featuredZoosBlock(babies) {
   const zoos = [...byZoo.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 12);
   if (!zoos.length) return '';
   const chips = zoos.map(([slug, z]) =>
-    `<a href="/zoos/${esc(slug)}/" style="display:inline-block;padding:.5rem .95rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:12px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">${esc(z.name)}の赤ちゃん <span style="color:#888;font-weight:normal;font-size:.8rem;">${z.count}頭</span></a>`
+    `<a href="/zoos/${esc(slug)}/" style="display:inline-block;padding:.5rem .95rem;margin:.25rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:12px;color:#293f2b;text-decoration:none;font-weight:700;font-size:.92rem;">${esc(z.name)}の赤ちゃん <span style="color:#655344;font-weight:normal;font-size:.8rem;">${z.count}頭</span></a>`
   ).join('');
   return `<section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">\u{1F4CD} 赤ちゃんに会える注目の動物園</h2>
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">赤ちゃんに会える注目の動物園</h2>
     <nav aria-label="注目の動物園" style="display:flex;flex-wrap:wrap;">${chips}</nav>
   </section>`;
 }
@@ -3055,10 +3090,10 @@ function popularSpeciesNav(babies) {
   for (const sp of present) { if (ordered.length >= 8) break; if (!ordered.includes(sp)) ordered.push(sp); }
   const list = ordered.slice(0, 8);
   if (!list.length) return '';
-  const chips = list.map(sp => `<a href="/species/${encodeURI(sp)}/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">\u{1F43E} ${esc(sp)}の赤ちゃん →</a>`).join('');
+  const chips = list.map(sp => `<a href="/species/${encodeURI(sp)}/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:999px;color:#293f2b;text-decoration:none;font-weight:700;font-size:.92rem;">${esc(sp)}の赤ちゃん →</a>`).join('');
   return `<section style="margin:1.5rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">\u{1F50E} 人気の種から探す</h2>
-    <nav aria-label="人気の種" style="display:flex;flex-wrap:wrap;">${chips}<a href="/species/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#0a7a5c;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">すべての種を見る →</a></nav>
+    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">人気の種から探す</h2>
+    <nav aria-label="人気の種" style="display:flex;flex-wrap:wrap;">${chips}<a href="/species/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#293f2b;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">すべての種を見る →</a></nav>
   </section>`;
 }
 
@@ -3101,27 +3136,27 @@ function kantoBabyAnimalsSpecialHtml(babies, slugMap) {
   const speciesList = [...new Set(list.map(b => b.species).filter(Boolean))];
   const speciesPhrase = speciesList.slice(0, 5).join('・') || '人気の動物';
   const zooSlug = (name) => { const z = (typeof ZOOS !== 'undefined') ? ZOOS.find(x => x.db_name === name) : null; return z ? z.slug : null; };
-  const infoRow = (label, val) => val ? `<div style="font-size:.85rem;line-height:1.65;margin:.1rem 0;"><span style="color:#0a7a5c;font-weight:700;">${label}</span> ${esc(val)}</div>` : '';
+  const infoRow = (label, val) => val ? `<div style="font-size:.85rem;line-height:1.65;margin:.1rem 0;"><span style="color:#293f2b;font-weight:700;">${label}</span> ${esc(val)}</div>` : '';
   const sections = prefOrder.filter(p => byPref.has(p)).map(pref => {
     const zm = byPref.get(pref);
     const zblocks = [...zm.entries()].sort((a, b) => b[1].length - a[1].length).map(([zname, bs]) => {
       const slug = zooSlug(zname);
       const head = slug
-        ? `<a href="/zoos/${esc(slug)}/" style="color:#0a7a5c;text-decoration:none;">${esc(zname)}</a>`
+        ? `<a href="/zoos/${esc(slug)}/" style="color:#293f2b;text-decoration:none;">${esc(zname)}</a>`
         : esc(zname);
       const vi = ZOO_VISIT_INFO[zname];
-      const infoBox = vi ? `<div style="margin:.4rem 0 .8rem;padding:.7rem .9rem;background:rgba(255,255,255,0.6);border-radius:10px;">
-        ${infoRow('💴 料金', vi.fee)}${infoRow('🕘 時間', vi.hours)}${infoRow('🚉 アクセス', vi.access)}${infoRow('👶 子連れ', vi.kids)}
+      const infoBox = vi ? `<div style="margin:.4rem 0 .8rem;padding:.7rem .9rem;">
+        ${infoRow('料金', vi.fee)}${infoRow('時間', vi.hours)}${infoRow('アクセス', vi.access)}${infoRow('子連れ', vi.kids)}
       </div>` : '';
       const cards = bs.map(b => zooBabyCardHtml(b, slugMap)).join('');
       return `<div style="margin:0 0 1.6rem;">
-        <h3 style="font-size:1.08rem;margin:0 0 .2rem;">${head} <span style="color:#888;font-size:.8rem;font-weight:normal;">${esc(pref)}・${bs.length}頭</span></h3>
+        <h3 style="font-size:1.08rem;margin:0 0 .2rem;">${head} <span style="color:#655344;font-size:.8rem;font-weight:normal;">${esc(pref)}・${bs.length}頭</span></h3>
         ${infoBox}${zooTicketLine(zname)}
         <div class="baby-grid">${cards}</div>
       </div>`;
     }).join('');
     return `<section style="margin:1.8rem 0;">
-      <h2 style="font-size:1.25rem;margin:0 0 1rem;border-bottom:2px solid #d6efe4;padding-bottom:.35rem;">📍 ${esc(pref)}</h2>
+      <h2 style="font-size:1.25rem;margin:0 0 1rem;border-bottom:2px solid #e7ddc9;padding-bottom:.35rem;">${esc(pref)}</h2>
       ${zblocks}
     </section>`;
   }).join('');
@@ -3132,14 +3167,14 @@ function kantoBabyAnimalsSpecialHtml(babies, slugMap) {
 
   const faqItems = [
     { q: '関東で動物の赤ちゃんに会える動物園はどこですか？', a: `東京（上野動物園・多摩動物公園ほか）、神奈川（よこはま動物園ズーラシア・金沢動物園）、埼玉（東武動物公園・大宮公園小動物園）、千葉（市原ぞうの国・市川市動植物園）、栃木（那須どうぶつ王国）などで、いま${speciesPhrase}などの赤ちゃんに会えます。園ごとの最新情報はこのページで随時更新しています。` },
-    { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「🟢 公開中」「🟡 公開前」のバッジを表示しています。🟢 は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイト・SNSで当日の展示状況をご確認ください。' },
+    { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「公開中」「公開前」のバッジを表示しています。は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイト・SNSで当日の展示状況をご確認ください。' },
     { q: '子連れ・ベビーカーでも大丈夫ですか？', a: '多くの園に授乳室・おむつ替え・ベビーカー貸出があります。各園の欄に子連れおでかけ情報をまとめています。上野・多摩・ズーラシアなどは授乳室が複数あり、乳幼児連れでも安心して回れます。' },
     { q: '無料で入れる関東の動物園はありますか？', a: '大宮公園小動物園（さいたま）は入園無料。羽村市動物公園は18歳未満が無料です。無料の野毛山動物園（横浜）は、リニューアル工事のため2027年1月7日から長期休園します（再開は2029年の予定）。' },
   ];
   const faqLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqItems.map(it => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })) });
   const visibleFaq = `<section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">❓ お出かけ前によくある質問</h2>
-    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">お出かけ前によくある質問</h2>
+    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;">
       <summary style="cursor:pointer;font-weight:600;line-height:1.5;">${esc(it.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
     </details>`).join('')}
@@ -3167,13 +3202,13 @@ ${siteNav('/')}
   </nav>
 
   <section class="page-hero">
-    <h1 class="page-title">🗾 関東で“動物の赤ちゃん”に<br>会える動物園まとめ</h1>
+    <h1 class="page-title">関東で“動物の赤ちゃん”に<br>会える動物園まとめ</h1>
     <p class="page-subtitle">いま関東 ${zoosCount}園・${list.length}頭の赤ちゃんに会いに行こう</p>
   </section>
 
-  <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.8;">
+  <section style="margin:1.5rem 0;padding:1rem;line-height:1.8;">
     <p>「動物園で赤ちゃんに会いたい」——そう思っても、<strong>いまどこの動物園にどんな赤ちゃんがいるのか</strong>は意外とまとまっていません。このページでは、<strong>関東（東京・神奈川・埼玉・千葉・栃木ほか）でいま動物の赤ちゃんに会える動物園</strong>を園別に整理。会える赤ちゃんの種類・愛称に加えて、<strong>料金・アクセス・授乳室やベビーカーなど子連れおでかけ情報</strong>もまとめました。掲載情報は毎日更新しています。</p>
-    <p style="margin:.6rem 0 0;padding:.6rem .8rem;background:#fffaf0;border:1px solid #ffe6b3;border-radius:8px;font-size:.9rem;">⚠️ 赤ちゃんは体調や展示の都合で公開時間が変わることがあります。会いに行く前に各園の公式サイト・SNSで当日の情報をご確認ください。料金・時間も変わることがあるため、最新は各園公式でご確認ください。</p>
+    <p style="margin:.6rem 0 0;padding:.6rem .8rem;background:#f7ead6;border:1px solid #eeddc2;border-radius:8px;font-size:.9rem;">赤ちゃんは体調や展示の都合で公開時間が変わることがあります。会いに行く前に各園の公式サイト・SNSで当日の情報をご確認ください。料金・時間も変わることがあるため、最新は各園公式でご確認ください。</p>
   </section>
 
   ${sections || '<p>関東の赤ちゃん情報を準備中です。</p>'}
@@ -3184,7 +3219,7 @@ ${siteNav('/')}
 
   ${visibleFaq}
 
-  <section style="margin:2rem 0;padding:1rem 1.2rem;background:rgba(255,255,255,0.55);border-radius:12px;line-height:1.8;">
+  <section style="margin:2rem 0;padding:1rem 1.2rem;line-height:1.8;">
     <h2 style="font-size:1.15rem;margin:0 0 .6rem;">会いに行く前のコツ</h2>
     <p><strong>「誕生」と「公開」は別。</strong>生まれてすぐは巣ごもりのことが多く、各園が「公開」を発表してからが本番です。屋外デビュー直後の“よちよち期”は数週間で終わるので、公開が発表されたら早めの計画がおすすめ。当日の展示は公式SNSでの確認が確実です。</p>
   </section>
@@ -3219,27 +3254,27 @@ function kansaiBabyAnimalsSpecialHtml(babies, slugMap) {
   const speciesList = [...new Set(list.map(b => b.species).filter(Boolean))];
   const speciesPhrase = speciesList.slice(0, 5).join('・') || '人気の動物';
   const zooSlug = (name) => { const z = (typeof ZOOS !== 'undefined') ? ZOOS.find(x => x.db_name === name) : null; return z ? z.slug : null; };
-  const infoRow = (label, val) => val ? `<div style="font-size:.85rem;line-height:1.65;margin:.1rem 0;"><span style="color:#0a7a5c;font-weight:700;">${label}</span> ${esc(val)}</div>` : '';
+  const infoRow = (label, val) => val ? `<div style="font-size:.85rem;line-height:1.65;margin:.1rem 0;"><span style="color:#293f2b;font-weight:700;">${label}</span> ${esc(val)}</div>` : '';
   const sections = prefOrder.filter(p => byPref.has(p)).map(pref => {
     const zm = byPref.get(pref);
     const zblocks = [...zm.entries()].sort((a, b) => b[1].length - a[1].length).map(([zname, bs]) => {
       const slug = zooSlug(zname);
       const head = slug
-        ? `<a href="/zoos/${esc(slug)}/" style="color:#0a7a5c;text-decoration:none;">${esc(zname)}</a>`
+        ? `<a href="/zoos/${esc(slug)}/" style="color:#293f2b;text-decoration:none;">${esc(zname)}</a>`
         : esc(zname);
       const vi = ZOO_VISIT_INFO[zname];
-      const infoBox = vi ? `<div style="margin:.4rem 0 .8rem;padding:.7rem .9rem;background:rgba(255,255,255,0.6);border-radius:10px;">
-        ${infoRow('💴 料金', vi.fee)}${infoRow('🕘 時間', vi.hours)}${infoRow('🚉 アクセス', vi.access)}${infoRow('👶 子連れ', vi.kids)}
+      const infoBox = vi ? `<div style="margin:.4rem 0 .8rem;padding:.7rem .9rem;">
+        ${infoRow('料金', vi.fee)}${infoRow('時間', vi.hours)}${infoRow('アクセス', vi.access)}${infoRow('子連れ', vi.kids)}
       </div>` : '';
       const cards = bs.map(b => zooBabyCardHtml(b, slugMap)).join('');
       return `<div style="margin:0 0 1.6rem;">
-        <h3 style="font-size:1.08rem;margin:0 0 .2rem;">${head} <span style="color:#888;font-size:.8rem;font-weight:normal;">${esc(pref)}・${bs.length}頭</span></h3>
+        <h3 style="font-size:1.08rem;margin:0 0 .2rem;">${head} <span style="color:#655344;font-size:.8rem;font-weight:normal;">${esc(pref)}・${bs.length}頭</span></h3>
         ${infoBox}${zooTicketLine(zname)}
         <div class="baby-grid">${cards}</div>
       </div>`;
     }).join('');
     return `<section style="margin:1.8rem 0;">
-      <h2 style="font-size:1.25rem;margin:0 0 1rem;border-bottom:2px solid #d6efe4;padding-bottom:.35rem;">📍 ${esc(pref)}</h2>
+      <h2 style="font-size:1.25rem;margin:0 0 1rem;border-bottom:2px solid #e7ddc9;padding-bottom:.35rem;">${esc(pref)}</h2>
       ${zblocks}
     </section>`;
   }).join('');
@@ -3252,12 +3287,12 @@ function kansaiBabyAnimalsSpecialHtml(babies, slugMap) {
     { q: '関西で動物の赤ちゃんに会える動物園はどこですか？', a: `兵庫（神戸市立王子動物園・神戸どうぶつ王国・姫路セントラルパーク・姫路市立動物園）、京都（京都市動物園）などで、いま${speciesPhrase}などの赤ちゃんに会えます。園ごとの最新状況はこのページで随時更新しています。` },
     { q: '安く入れる関西の動物園はありますか？', a: '姫路市立動物園は大人250円・こども50円と格安です。神戸市立王子動物園と京都市動物園は中学生以下が無料なので、家族連れなら大人の入園料だけで楽しめます。入園無料の五月山動物園（池田市）は、リニューアル工事のため休園中です。' },
     { q: '雨の日でも赤ちゃんに会えますか？', a: '神戸どうぶつ王国は屋内エリア中心の全天候型で、雨の日でもゆっくり赤ちゃんを観察できます。屋外中心の園では雨天時に展示が変わることがあるため、当日の公式情報の確認がおすすめです。' },
-    { q: '公開状況はどう確認すればいいですか？', a: '各カードに「🟢 公開中」「🟡 公開前」のバッジを表示しています。展示は体調・天候・季節で変わることがあるので、来園直前に各園の公式サイト・SNSで当日の状況をご確認ください。' },
+    { q: '公開状況はどう確認すればいいですか？', a: '各カードに「公開中」「公開前」のバッジを表示しています。展示は体調・天候・季節で変わることがあるので、来園直前に各園の公式サイト・SNSで当日の状況をご確認ください。' },
   ];
   const faqLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqItems.map(it => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })) });
   const visibleFaq = `<section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">❓ お出かけ前によくある質問</h2>
-    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">お出かけ前によくある質問</h2>
+    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;">
       <summary style="cursor:pointer;font-weight:600;line-height:1.5;">${esc(it.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
     </details>`).join('')}
@@ -3285,14 +3320,14 @@ ${siteNav('/')}
   </nav>
 
   <section class="page-hero">
-    <h1 class="page-title">⛩️ 関西で“動物の赤ちゃん”に<br>会える動物園まとめ</h1>
+    <h1 class="page-title">関西で“動物の赤ちゃん”に<br>会える動物園まとめ</h1>
     <p class="page-subtitle">いま関西 ${zoosCount}園・${list.length}頭の赤ちゃんに会いに行こう</p>
   </section>
 
-  <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.8;">
+  <section style="margin:1.5rem 0;padding:1rem;line-height:1.8;">
     <p>関西の動物園めぐりは、実は<strong>コスパの良さ</strong>が光ります。大人250円の姫路市立動物園、中学生以下無料の王子動物園と京都市動物園——赤ちゃん目当てのおでかけを、財布にやさしく計画できるのがこのエリアの魅力。姫路城や岡崎エリアなど、<strong>観光名所とセットで回れる園が多い</strong>のも関西ならではです。</p>
     <p>このページでは、いま関西で動物の赤ちゃんに会える動物園を園別に整理し、会える子の種類・愛称と、入園料・アクセス・子連れ向け情報をあわせて掲載しています。</p>
-    <p style="margin:.6rem 0 0;padding:.6rem .8rem;background:#fffaf0;border:1px solid #ffe6b3;border-radius:8px;font-size:.9rem;">⚠️ 赤ちゃんの展示は体調や天候で変わることがあります。料金・営業時間も改定されることがあるため、おでかけ直前に各園の公式サイトで最新情報をご確認ください。</p>
+    <p style="margin:.6rem 0 0;padding:.6rem .8rem;background:#f7ead6;border:1px solid #eeddc2;border-radius:8px;font-size:.9rem;">赤ちゃんの展示は体調や天候で変わることがあります。料金・営業時間も改定されることがあるため、おでかけ直前に各園の公式サイトで最新情報をご確認ください。</p>
   </section>
 
   ${sections || '<p>関西の赤ちゃん情報を準備中です。</p>'}
@@ -3328,12 +3363,12 @@ function jstToday() {
   return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
-function loadUpcomingEvents() {
+function loadUpcomingEvents({ past = false } = {}) {
   try {
     const rows = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/upcoming-events.json'), 'utf-8')).events || [];
     const today = jstToday();
     return rows
-      .filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && e.title && e.source_url && (e.end_date || e.date) >= today)
+      .filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && e.title && e.source_url && (past || (e.end_date || e.date) >= today))
       .sort((a, b) => a.date.localeCompare(b.date));
   } catch (e) {
     console.warn(`   ⚠️  upcoming-events.json 読込スキップ: ${e.message}`);
@@ -3371,11 +3406,11 @@ function upcomingEventsHtml(babies, slugMap, { limit = 0, from = '', to = '', zo
     const baby = e.baby_id ? babies.find(b => b.id === e.baby_id) : null;
     const href = baby ? `/babies/${slugMap?.get(baby.id) || baby.id}/` : '';
     const when = e.end_date ? `${fmtEventDate(e.date)}〜${fmtEventDate(e.end_date)}` : `${fmtEventDate(e.date)}${e.time ? ` ${e.time}〜` : ''}`;
-    return `<li style="margin:0 0 .7rem;padding:.8rem 1rem;background:#fff;border:1px solid #d6efe4;border-radius:12px;line-height:1.65;">
-      <div style="color:#0a7a5c;font-weight:700;font-size:.92rem;">${esc(when)}</div>
-      <div style="font-weight:700;">${href ? `<a href="${esc(href)}" style="color:inherit;">${esc(e.title)}</a>` : esc(e.title)}</div>
-      <div style="font-size:.88rem;color:#4d655b;">${esc(e.zoo_name)}${e.note ? `｜${esc(e.note)}` : ''}</div>
-      <div style="font-size:.85rem;margin-top:.3rem;"><a href="${esc(calendarAddUrl(e, href ? SITE_BASE + href : SITE_BASE + '/'))}" target="_blank" rel="noopener" data-link-type="calendar-add" data-zoo-name="${esc(e.zoo_name)}" style="color:#0a7a5c;font-weight:700;">カレンダーに入れる</a>　<a href="${esc(e.source_url)}" target="_blank" rel="noopener" data-link-type="official" data-zoo-name="${esc(e.zoo_name)}" style="color:#0a7a5c;">公式発表</a></div>
+    return `<li>
+      <div class="ev__when">${esc(when)}</div>
+      <div class="ev__title">${href ? `<a href="${esc(href)}">${esc(e.title)}</a>` : esc(e.title)}</div>
+      <div class="ev__note">${esc(e.zoo_name)}${e.note ? `｜${esc(e.note)}` : ''}</div>
+      <div class="ev__links"><a href="${esc(calendarAddUrl(e, href ? SITE_BASE + href : SITE_BASE + '/'))}" target="_blank" rel="noopener" data-link-type="calendar-add" data-zoo-name="${esc(e.zoo_name)}">カレンダーに入れる</a><a href="${esc(e.source_url)}" target="_blank" rel="noopener" data-link-type="official" data-zoo-name="${esc(e.zoo_name)}">公式発表</a></div>
     </li>`;
   }).join('');
 }
@@ -3384,7 +3419,7 @@ function upcomingEventsHtml(babies, slugMap, { limit = 0, from = '', to = '', zo
 // 正本は data/weekly-news.json。日次調査が毎日書き足し、号の date（公開日・金曜）以降のビルドで表示される。
 // 1号1ページにはせず、最新号の下に過去の号を重ねる（内容の薄いページを増やさないため）。
 const WEEKLY_KEEP = 12;
-const WEEKLY_TYPE_COLOR = { '誕生': '#b3402a', '名前決定': '#0a7a5c', '公開': '#8a5a00', '移動': '#3f5fa8' };
+const WEEKLY_TYPE_COLOR = { '誕生': '#8a4528', '名前決定': '#293f2b', '公開': '#8a4528', '移動': '#52644c' };
 let weeklyIssuesCache = null;
 
 function loadWeeklyIssues() {
@@ -3415,7 +3450,7 @@ function weeklyRange(issue) { return `${fmtMonthDay(issue.from)}〜${fmtMonthDay
 function weeklyBaby(n, babies) { return n.baby_id ? babies.find(b => b.id === n.baby_id) : null; }
 
 function weeklyTypeHtml(type) {
-  return type ? `<span style="font-weight:700;color:${WEEKLY_TYPE_COLOR[type] || '#4d655b'};">${esc(type)}</span>` : '';
+  return type ? `<span style="font-weight:700;color:${WEEKLY_TYPE_COLOR[type] || '#655344'};">${esc(type)}</span>` : '';
 }
 
 /** これから7日間に1〜3歳の誕生日を迎える子 */
@@ -3436,25 +3471,25 @@ function weeklyHtml(babies, slugMap) {
   const title = `今週の動物園の赤ちゃんニュース（${range}）｜どうベビ`;
   const desc = `${range}に動物園・水族館が発表した赤ちゃんのニュース${latest.items.length}件。${latest.items.slice(0, 2).map(n => n.title).join('、')}ほか。毎週金曜の朝に更新します。`;
   const hrefOf = (b) => `/babies/${slugMap?.get(b.id) || b.id}/`;
-  const link = 'color:#0a7a5c;font-weight:700;';
+  const link = 'color:#293f2b;font-weight:700;';
 
   const items = latest.items.map(n => {
     const b = weeklyBaby(n, babies);
     const v = b && b.visit;
     const visit = v && v.note && (v.status === 'open' || v.status === 'pre')
-      ? `<p style="margin:.6rem 0 0;padding:.5rem .8rem;background:#f0f7f4;border-radius:10px;font-size:.88rem;"><strong>${v.status === 'open' ? '会える場所と時間' : 'まだ公開前'}</strong>　${esc(v.note)}${v.checked ? `（${esc(fmtMonthDay(v.checked))}確認）` : ''}</p>` : '';
-    return `<article style="margin:0 0 1rem;padding:1rem;background:#fff;border:1px solid #d6efe4;border-radius:14px;">
+      ? `<p style="margin:.6rem 0 0;padding:.5rem .8rem;background:#fffdf7;border-radius:10px;font-size:.88rem;"><strong>${v.status === 'open' ? '会える場所と時間' : 'まだ公開前'}</strong>　${esc(v.note)}${v.checked ? `（${esc(fmtMonthDay(v.checked))}確認）` : ''}</p>` : '';
+    return `<article style="margin:0 0 1rem;padding:1rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:14px;">
       <div style="display:flex;gap:.9rem;align-items:center;">
         ${rowThumbHtml(b || { species: n.species }, n.species || n.title)}
         <div style="min-width:0;">
-          <div style="font-size:.85rem;color:#4d655b;">${weeklyTypeHtml(n.type)}　<time datetime="${n.date}">${esc(fmtEventDate(n.date))}発表</time></div>
+          <div style="font-size:.85rem;color:#655344;">${weeklyTypeHtml(n.type)}　<time datetime="${n.date}">${esc(fmtEventDate(n.date))}発表</time></div>
           <h3 style="margin:.15rem 0;font-size:1.05rem;line-height:1.5;">${b ? `<a href="${esc(hrefOf(b))}" style="color:inherit;">${esc(n.title)}</a>` : esc(n.title)}</h3>
-          <div style="font-size:.85rem;color:#4d655b;">📍 ${esc(n.zoo_name)}</div>
+          <div style="font-size:.85rem;color:#655344;">${esc(n.zoo_name)}</div>
         </div>
       </div>
       <p style="margin:.7rem 0 0;line-height:1.85;">${esc(n.body)}</p>
       ${visit}
-      <p style="margin:.6rem 0 0;font-size:.88rem;">${b ? `<a href="${esc(hrefOf(b))}" style="${link}">この子のページ</a>　` : ''}<a href="${esc(n.source_url)}" target="_blank" rel="noopener" data-link-type="official" data-zoo-name="${esc(n.zoo_name)}" style="color:#0a7a5c;">公式発表</a></p>
+      <p style="margin:.6rem 0 0;font-size:.88rem;">${b ? `<a href="${esc(hrefOf(b))}" style="${link}">この子のページ</a>　` : ''}<a href="${esc(n.source_url)}" target="_blank" rel="noopener" data-link-type="official" data-zoo-name="${esc(n.zoo_name)}" style="color:#293f2b;">公式発表</a></p>
     </article>`;
   }).join('');
 
@@ -3466,7 +3501,7 @@ function weeklyHtml(babies, slugMap) {
       <h3 style="font-size:1rem;margin:0 0 .4rem;">${esc(i.from.slice(0, 4))}年${esc(weeklyRange(i))}</h3>
       <ul style="margin:0;padding-left:1.2rem;line-height:1.8;">${i.items.map(n => {
         const b = weeklyBaby(n, babies);
-        return `<li>${weeklyTypeHtml(n.type)} <a href="${esc(b ? hrefOf(b) : n.source_url)}"${b ? '' : ' target="_blank" rel="noopener"'} style="color:#0a7a5c;">${esc(n.title)}</a>（${esc(n.zoo_name)}）</li>`;
+        return `<li>${weeklyTypeHtml(n.type)} <a href="${esc(b ? hrefOf(b) : n.source_url)}"${b ? '' : ' target="_blank" rel="noopener"'} style="color:#293f2b;">${esc(n.title)}</a>（${esc(n.zoo_name)}）</li>`;
       }).join('')}</ul>
     </section>`).join('');
 
@@ -3508,14 +3543,14 @@ ${siteNav('/')}
   <section style="margin:1.5rem 0;">
     <h2 style="${h2}">今週のニュース ${latest.items.length}件</h2>
     ${items}
-    <p style="font-size:.85rem;color:#4d655b;margin:0;">園や運営会社の公式発表で確認できたものだけを載せています。展示は体調や天候で変わるため、おでかけ前に公式サイトをご確認ください。</p>
+    <p style="font-size:.85rem;color:#655344;margin:0;">園や運営会社の公式発表で確認できたものだけを載せています。展示は体調や天候で変わるため、おでかけ前に公式サイトをご確認ください。</p>
   </section>
 
-  <p style="margin:1.8rem 0;padding:1rem;background:#fff1d4;border-radius:12px;line-height:1.8;">次の号も金曜の朝に出します。<a href="${esc(remind)}" target="_blank" rel="noopener" data-link-type="calendar-add" style="${link}">毎週の予定をカレンダーに入れる</a></p>
+  <p style="margin:1.8rem 0;padding:1rem;background:#f7ead6;border-radius:12px;line-height:1.8;">次の号も金曜の朝に出します。<a href="${esc(remind)}" target="_blank" rel="noopener" data-link-type="calendar-add" style="${link}">毎週の予定をカレンダーに入れる</a></p>
 
   ${events ? `<section style="margin:1.8rem 0;">
     <h2 style="${h2}">これから3週間の予定</h2>
-    <ul style="list-style:none;margin:0;padding:0;">${events}</ul>
+    <ul class="ev">${events}</ul>
   </section>` : ''}
 
   ${birthdays ? `<section style="margin:1.8rem 0;">
@@ -3537,22 +3572,23 @@ ${siteFooter()}
 }
 
 /** トップページの「今週の赤ちゃんニュース」 */
-function weeklyHomeHtml() {
+function weeklyHomeHtml(babies, slugMap) {
   const latest = loadWeeklyIssues()[0];
   if (!latest) return '';
-  const rows = latest.items.slice(0, 3).map(n => `<li style="margin:0 0 .45rem;line-height:1.55;">${weeklyTypeHtml(n.type)}　${esc(n.title)}</li>`).join('');
+  const rows = latest.items.slice(0, 4).map(n => {
+    const b = weeklyBaby(n, babies);
+    return `<li><a href="${b ? `/babies/${esc(slugMap?.get(b.id) || b.id)}/` : '/weekly/'}"><b>${esc(n.type || 'お知らせ')}</b><span>${esc(n.title)}</span><i class="chev" aria-hidden="true"></i></a></li>`;
+  }).join('');
   return `
-    <section class="dbb-sec" aria-labelledby="weekly-title" style="margin-top:18px">
+    <section class="dbb-sec" aria-labelledby="weekly-title">
       <div class="dbb-sech">
         <div>
-          <h2 id="weekly-title" class="dbb-sect"><span class="dbb-dot" style="background:#e8663d"></span>今週の赤ちゃんニュース</h2>
+          <h2 id="weekly-title" class="dbb-sect">今週の赤ちゃんニュース</h2>
           <p class="dbb-sec__sub">${esc(weeklyRange(latest))}の発表・毎週金曜に更新</p>
         </div>
-        <a class="dbb-sec__more" href="/weekly/">全${latest.items.length}件 ›</a>
+        <a class="dbb-sec__more" href="/weekly/">全${latest.items.length}件 →</a>
       </div>
-      <a href="/weekly/" style="display:block;padding:14px 16px 8px;border-radius:14px;background:#fff;border:1px solid #d6efe4;color:inherit;text-decoration:none;">
-        <ul style="list-style:none;margin:0;padding:0;font-size:.95rem;">${rows}</ul>
-      </a>
+      <ul class="wk">${rows}</ul>
     </section>
 `;
 }
@@ -3561,7 +3597,7 @@ function weeklyHomeHtml() {
 function zooTicketLine(zooName) {
   const data = ZOO_AFFILIATE_MAP[zooName];
   if (!data || !data.asoview_url) return '';
-  return `<p style="margin:.2rem 0 .8rem;font-size:.9rem;"><a href="${esc(data.asoview_url)}" target="_blank" rel="noopener sponsored" data-link-type="ticket-special" data-zoo-name="${esc(zooName)}" style="color:#0a7a5c;font-weight:700;">🎟️ ${esc(zooName)}のチケットを事前予約</a> <small style="color:#777;">広告</small></p>`;
+  return `<p style="margin:.2rem 0 .8rem;font-size:.9rem;"><a href="${esc(data.asoview_url)}" target="_blank" rel="noopener sponsored" data-link-type="ticket-special" data-zoo-name="${esc(zooName)}" style="color:#293f2b;font-weight:700;">${esc(zooName)}のチケットを事前予約</a> <small style="color:#655344;">広告</small></p>`;
 }
 
 /** 特集ページ用：掲載園のうち販売ページがある園だけを1か所にまとめる（なければ何も出さない） */
@@ -3619,21 +3655,21 @@ function springSpecialHtml(babies, slugMap) {
 
   const upcoming = upcomingEventsHtml(babies, slugMap);
   const gw = gwState(babies);
-  const gwLink = gw.active ? `<p style="margin:.6rem 0 0;"><a href="/specials/golden-week/" style="color:#0a7a5c;font-weight:700;">ゴールデンウィークに開いている園の一覧を見る →</a></p>` : '';
+  const gwLink = gw.active ? `<p style="margin:.6rem 0 0;"><a href="/specials/golden-week/" style="color:#293f2b;font-weight:700;">ゴールデンウィークに開いている園の一覧を見る →</a></p>` : '';
   const ticketZoos = [...new Set(springBabies.map(b => b.zoo_name).filter(Boolean))].map(zooTicketLine).join('');
 
   const sections = regionOrder.map(rn => {
     const list = regionMap.get(rn).sort(byNewest);
     const cards = list.map(b => zooBabyCardHtml(b, slugMap)).join('');
     return `<section style="margin:1.8rem 0;">
-      <h2 style="font-size:1.2rem;margin:0 0 1rem;border-bottom:2px solid #d6efe4;padding-bottom:.35rem;">\u{1F4CD} ${esc(rn)}で会える赤ちゃん <span style="font-size:.82rem;color:#888;font-weight:normal;">${list.length}頭</span></h2>
+      <h2 style="font-size:1.2rem;margin:0 0 1rem;border-bottom:2px solid #e7ddc9;padding-bottom:.35rem;">${esc(rn)}で会える赤ちゃん <span style="font-size:.82rem;color:#655344;font-weight:normal;">${list.length}頭</span></h2>
       <div class="baby-grid">${cards}</div>
     </section>`;
   }).join('');
 
   const faqItems = [
     { q: '動物園の赤ちゃんはいつ見頃ですか？', a: '生後2〜6か月ごろは活発に動き、親子の様子も観察しやすい見頃です。午前中の涼しい時間帯に活動的なことが多いので、開園直後の来園がおすすめです。' },
-    { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「\u{1F7E2} 公開中（一般公開中）」「\u{1F7E1} 公開前」のバッジを表示しています。\u{1F7E2} は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイトやSNSで当日の展示状況をご確認ください。' },
+    { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「公開中（一般公開中）」「公開前」のバッジを表示しています。は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイトやSNSで当日の展示状況をご確認ください。' },
     { q: '予約やチケットは必要ですか？', a: '多くの動物園は当日入園できますが、前売り券を用意しておくと当日スムーズです。混雑期は入場制限がある園もあるため、公式サイトで最新情報を確認してからのお出かけが安心です。' },
     { q: '近くの動物園の赤ちゃんはどう探せますか？', a: 'このページは地域別にまとめています。さらに詳しく探すなら、エリア別ハブから全国の動物園と赤ちゃんを地域でしぼり込めます。' },
   ];
@@ -3642,8 +3678,8 @@ function springSpecialHtml(babies, slugMap) {
     mainEntity: faqItems.map(it => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
   });
   const visibleFaq = `<section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">\u{2753} お出かけ前によくある質問</h2>
-    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">お出かけ前によくある質問</h2>
+    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;">
       <summary style="cursor:pointer;font-weight:600;line-height:1.5;">${esc(it.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
     </details>`).join('')}
@@ -3676,22 +3712,22 @@ ${siteHeader()}
 ${siteNav('/')}
 <main class="container" id="main">
   <section class="page-hero">
-    <h1 class="page-title">\u{1F338} ${SPRING_YEAR}年春<br>動物園で会える赤ちゃん</h1>
+    <h1 class="page-title">${SPRING_YEAR}年春<br>動物園で会える赤ちゃん</h1>
     <p class="page-subtitle">春休み・ゴールデンウィークに会いたい${springBabies.length}頭を地域別に</p>
   </section>
 
-  <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.8;">
+  <section style="margin:1.5rem 0;padding:1rem;line-height:1.8;">
     <p>${SPRING_YEAR}年の春に会える、<strong>${SPRING_YEAR - 1}年3月以降に生まれた赤ちゃん</strong>を地域別にまとめました。新しい誕生や名前の決定があるたびに書き足しています。</p>
     <p style="margin:.6rem 0 0;">おでかけしやすい連休：</p>
     <ul style="margin:.2rem 0 0;padding-left:1.3rem;">${SPRING_HOLIDAYS.map(([n, d]) => `<li><strong>${esc(n)}</strong> ${esc(d)}</li>`).join('')}</ul>
     ${gwLink}
-    <p style="margin:.6rem 0 0;">気になる子はカードのハートを押すと<a href="/favorites/" style="color:#0a7a5c;font-weight:700;">お気に入り</a>に残り、次に来たときすぐ見つかります。</p>
+    <p style="margin:.6rem 0 0;">気になる子はカードのハートを押すと<a href="/favorites/" style="color:#293f2b;font-weight:700;">お気に入り</a>に残り、次に来たときすぐ見つかります。</p>
   </section>
 
   ${upcoming ? `<section style="margin:1.8rem 0;">
     <h2 style="font-size:1.2rem;margin:0 0 .8rem;">これからの予定</h2>
-    <ul style="list-style:none;margin:0;padding:0;">${upcoming}</ul>
-    <p style="font-size:.85rem;color:#666;margin:.3rem 0 0;">動物の体調などで変わることがあります。おでかけ前に公式発表をご確認ください。</p>
+    <ul class="ev">${upcoming}</ul>
+    <p style="font-size:.85rem;color:#655344;margin:.3rem 0 0;">動物の体調などで変わることがあります。おでかけ前に公式発表をご確認ください。</p>
   </section>` : ''}
 
   ${sections || '<p>赤ちゃん情報を準備中です。</p>'}
@@ -3780,12 +3816,12 @@ function goldenWeekSpecialHtml(babies, slugMap) {
   const checked = zoos.map(z => z.checked).sort().pop();
 
   const allOpen = zoos.filter(z => !days.some(d => z.closed.includes(d)));
-  const th = 'padding:.45rem .15rem;border-bottom:2px solid #d6efe4;text-align:center;white-space:nowrap;';
-  const td = 'padding:.45rem .15rem;border-bottom:1px solid #e3efe8;text-align:center;';
-  const table = `<div style="overflow-x:auto;background:#fff;border:1px solid #d6efe4;border-radius:12px;padding:.4rem;">
+  const th = 'padding:.45rem .15rem;border-bottom:2px solid #e7ddc9;text-align:center;white-space:nowrap;';
+  const td = 'padding:.45rem .15rem;border-bottom:1px solid #e7ddc9;text-align:center;';
+  const table = `<div style="overflow-x:auto;background:#fffdf7;border:1px solid #e7ddc9;border-radius:12px;padding:.4rem;">
     <table style="width:100%;border-collapse:collapse;font-size:.85rem;">
       <thead><tr><th scope="col" style="${th}text-align:left;">園</th>${days.map(d => { const [md, w] = fmtEventDate(d).split('（'); return `<th scope="col" style="${th}">${md}<br><span style="font-weight:normal;">${w.replace('）', '')}</span></th>`; }).join('')}</tr></thead>
-      <tbody>${zoos.map(z => `<tr><th scope="row" style="${td}text-align:left;min-width:6.5rem;"><a href="#gw-${esc(z.master.slug)}" style="color:#0a7a5c;">${esc(z.master.name)}</a></th>${days.map(d => z.closed.includes(d) ? `<td style="${td}background:#f3f3f3;color:#b3402a;font-weight:700;">休</td>` : `<td style="${td}color:#0a7a5c;"><span role="img" aria-label="開園">○</span></td>`).join('')}</tr>`).join('')}</tbody>
+      <tbody>${zoos.map(z => `<tr><th scope="row" style="${td}text-align:left;min-width:6.5rem;"><a href="#gw-${esc(z.master.slug)}" style="color:#293f2b;">${esc(z.master.name)}</a></th>${days.map(d => z.closed.includes(d) ? `<td style="${td}background:#eee9df;color:#8a4528;font-weight:700;">休</td>` : `<td style="${td}color:#293f2b;"><span role="img" aria-label="開園">○</span></td>`).join('')}</tr>`).join('')}</tbody>
     </table>
   </div>`;
 
@@ -3793,12 +3829,12 @@ function goldenWeekSpecialHtml(babies, slugMap) {
   const sections = zoos.map(z => {
     const closed = days.filter(d => z.closed.includes(d));
     return `<section id="gw-${esc(z.master.slug)}" style="margin:1.8rem 0;">
-      <h2 style="font-size:1.15rem;margin:0 0 .5rem;"><a href="/zoos/${esc(z.master.slug)}/" style="color:#0a7a5c;text-decoration:none;">${esc(z.master.name)}</a> <span style="font-size:.82rem;color:#666;font-weight:normal;">${esc(z.master.prefecture)}・${z.babies.length}頭</span></h2>
-      <div style="margin:0 0 .8rem;padding:.7rem .9rem;background:rgba(255,255,255,0.6);border-radius:10px;font-size:.88rem;line-height:1.7;">
+      <h2 style="font-size:1.15rem;margin:0 0 .5rem;"><a href="/zoos/${esc(z.master.slug)}/" style="color:#293f2b;text-decoration:none;">${esc(z.master.name)}</a> <span style="font-size:.82rem;color:#655344;font-weight:normal;">${esc(z.master.prefecture)}・${z.babies.length}頭</span></h2>
+      <div style="margin:0 0 .8rem;padding:.7rem .9rem;font-size:.88rem;line-height:1.7;">
         <div><strong>休園日</strong> ${closed.length ? closed.map(d => esc(fmtEventDate(d))).join('、') : '期間中は毎日開園'}</div>
         <div><strong>開園時間</strong> ${esc(z.hours)}</div>
         ${z.note ? `<div>${esc(z.note)}</div>` : ''}
-        <div><a href="${esc(z.source_url)}" target="_blank" rel="noopener" data-link-type="official" data-zoo-name="${esc(z.zoo_name)}" style="color:#0a7a5c;">公式発表</a>（${esc(fmtEventDate(z.checked))}に確認）</div>
+        <div><a href="${esc(z.source_url)}" target="_blank" rel="noopener" data-link-type="official" data-zoo-name="${esc(z.zoo_name)}" style="color:#293f2b;">公式発表</a>（${esc(fmtEventDate(z.checked))}に確認）</div>
       </div>
       <div class="baby-grid">${z.babies.map(b => zooBabyCardHtml(b, slugMap)).join('')}</div>
     </section>`;
@@ -3829,12 +3865,12 @@ ${siteHeader()}
 ${siteNav('/')}
 <main class="container" id="main">
   <section class="page-hero">
-    <h1 class="page-title">\u{1F38F} ${year}年ゴールデンウィーク<br>赤ちゃんに会える動物園</h1>
+    <h1 class="page-title">${year}年ゴールデンウィーク<br>赤ちゃんに会える動物園</h1>
     <p class="page-subtitle">開園日を確認できた${zoos.length}園・赤ちゃん${list.length}頭</p>
   </section>
 
-  <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.8;">
-    ${active ? '' : `<p style="margin:0 0 .6rem;"><strong>${year}年のゴールデンウィークは終わりました。</strong>下の開園日は${year}年のものです。今会える子は<a href="/babies/" style="color:#0a7a5c;font-weight:700;">赤ちゃん一覧</a>で確認できます。</p>`}
+  <section style="margin:1.5rem 0;padding:1rem;line-height:1.8;">
+    ${active ? '' : `<p style="margin:0 0 .6rem;"><strong>${year}年のゴールデンウィークは終わりました。</strong>下の開園日は${year}年のものです。今会える子は<a href="/babies/" style="color:#293f2b;font-weight:700;">赤ちゃん一覧</a>で確認できます。</p>`}
     <p style="margin:0;">${esc(fmtEventDate(info.start))}〜${esc(fmtEventDate(info.end))}の開園日を、各園の公式発表で確認できた園だけ載せています。${allOpen.length ? `期間中に休園日がないのは${allOpen.length}園です。` : ''}</p>
     <p style="${p}font-size:.88rem;">最後に確認した日：${esc(fmtEventDate(checked))}。赤ちゃんの展示は体調や天候で変わります。おでかけ前に公式サイトをご確認ください。</p>
   </section>
@@ -3842,12 +3878,12 @@ ${siteNav('/')}
   <section style="margin:1.8rem 0;">
     <h2 style="font-size:1.2rem;margin:0 0 .8rem;">開園日の早見表</h2>
     ${table}
-    <p style="font-size:.82rem;color:#666;margin:.4rem 0 0;">○＝開園　休＝休園日</p>
+    <p style="font-size:.82rem;color:#655344;margin:.4rem 0 0;">○＝開園　休＝休園日</p>
   </section>
 
   ${events ? `<section style="margin:1.8rem 0;">
     <h2 style="font-size:1.2rem;margin:0 0 .8rem;">連休中の予定</h2>
-    <ul style="list-style:none;margin:0;padding:0;">${events}</ul>
+    <ul class="ev">${events}</ul>
   </section>` : ''}
 
   ${sections}
@@ -3903,14 +3939,14 @@ function summerSpecialHtml(babies, slugMap) {
     const list = regionMap.get(rn).sort(byNewest);
     const cards = list.map(b => zooBabyCardHtml(b, slugMap)).join('');
     return `<section style="margin:1.8rem 0;">
-      <h2 style="font-size:1.2rem;margin:0 0 1rem;border-bottom:2px solid #d6efe4;padding-bottom:.35rem;">📍 ${esc(rn)}で会える赤ちゃん <span style="font-size:.82rem;color:#888;font-weight:normal;">${list.length}頭</span></h2>
+      <h2 style="font-size:1.2rem;margin:0 0 1rem;border-bottom:2px solid #e7ddc9;padding-bottom:.35rem;">${esc(rn)}で会える赤ちゃん <span style="font-size:.82rem;color:#655344;font-weight:normal;">${list.length}頭</span></h2>
       <div class="baby-grid">${cards}</div>
     </section>`;
   }).join('');
 
   const faqItems = [
     { q: '夏の動物園は赤ちゃんに会いやすいですか？', a: '夏は前年〜春に生まれた赤ちゃんがすくすく育ち、活発に動く姿を観察しやすい時期です。暑い日中は動物が日陰で休むことも多いので、開園直後の午前中の来園がおすすめです。' },
-    { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「🟢 公開中（一般公開中）」「🟡 公開前」のバッジを表示しています。🟢 は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイトやSNSで当日の展示状況をご確認ください。' },
+    { q: '赤ちゃんは毎日会えますか？公開状況の見方は？', a: '各カードに「公開中（一般公開中）」「公開前」のバッジを表示しています。は通常展示で会えますが、体調・天候・季節で展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイトやSNSで当日の展示状況をご確認ください。' },
     { q: '夏のお出かけで気をつけることは？', a: '熱中症対策として、帽子・水分・日陰での休憩をこまめに。屋内展示や水辺の動物を組み合わせると涼しく楽しめます。前売り券を用意しておくと当日スムーズです。' },
     { q: 'お盆に動物園の赤ちゃんに会えますか？', a: 'お盆期間もほとんどの動物園は開園していますが、来園者が増えて混雑しやすく、臨時の開園時間や入園制限が設けられることもあります。おでかけ前に各動物園の公式サイトで開園日・時間と当日の展示状況をご確認ください。' },
     { q: '夏休みの自由研究に動物園の赤ちゃんは使えますか？', a: '赤ちゃんの誕生日・種類・成長の様子は、観察日記や自由研究の題材にぴったりです。各赤ちゃんのページで誕生日や種の解説を確認し、実際に会いに行って気づいたことをまとめると、オリジナルの研究になります。' },
@@ -3921,14 +3957,14 @@ function summerSpecialHtml(babies, slugMap) {
     mainEntity: faqItems.map(it => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
   });
   const visibleFaq = `<section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">❓ 夏休み・お盆のおでかけ前によくある質問</h2>
-    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">夏休み・お盆のおでかけ前によくある質問</h2>
+    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;">
       <summary style="cursor:pointer;font-weight:600;line-height:1.5;">${esc(it.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
     </details>`).join('')}
   </section>`;
 
-  const outingGuide = `<section style="margin:2rem 0;padding:1.1rem 1.2rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.9;">
+  const outingGuide = `<section style="margin:2rem 0;padding:1.1rem 1.2rem;line-height:1.9;">
     <h2 style="font-size:1.2rem;margin:0 0 .8rem;">\uD83E\uDDF3 夏休み・お盆の動物園おでかけガイド</h2>
     <ul style="margin:0;padding-left:1.2rem;">
       <li><strong>涼しく回るなら午前中</strong>：暑い日中は動物が日陰で休みがち。開園直後〜午前中は、赤ちゃんが活発に動く姿を見やすい時間帯です。</li>
@@ -3966,14 +4002,14 @@ ${siteHeader()}
 ${siteNav('/')}
 <main class="container" id="main">
   <section class="page-hero">
-    <h1 class="page-title">☀️ 2026年 夏休み・お盆に会える<br>動物園の赤ちゃん</h1>
+    <h1 class="page-title">2026年 夏休み・お盆に会える<br>動物園の赤ちゃん</h1>
     <p class="page-subtitle">全国 ${prefSet.size}都道府県・${summerBabies.length}頭｜夏休みのおでかけ地域別ガイド</p>
   </section>
 
-  <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.8;">
+  <section style="margin:1.5rem 0;padding:1rem;line-height:1.8;">
     <p>夏休みのお出かけ先に、動物園の赤ちゃんはいかが？<strong>${esc(speciesPhrase)}</strong>──いま全国の動物園では、たくさんの赤ちゃんがすくすく育っています。</p>
     <p>このページでは、全国の赤ちゃんを<strong>地域別</strong>にご紹介。各カードの<strong>公開状況バッジ</strong>で「いま会えるか」もひと目でわかります。暑い時季は午前中が見頃。お近くの動物園を見つけて、会いに行く参考にどうぞ。</p>
-    <p style="margin-top:.6rem;"><a href="/area/" style="color:#0a7a5c;font-weight:700;text-decoration:none;">🗾 地域・エリアからもっと探す →</a></p>
+    <p style="margin-top:.6rem;"><a href="/area/" style="color:#293f2b;font-weight:700;text-decoration:none;">地域・エリアからもっと探す →</a></p>
   </section>
 
   ${sections || '<p>赤ちゃん情報を準備中です。</p>'}
@@ -4064,7 +4100,7 @@ function redPandaSpecialHtml(babies, slugMap) {
   }).join('');
 
   const faqHtml = faq.map(f => `
-    <details style="margin:.6rem 0;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <details style="margin:.6rem 0;padding:.8rem 1rem;">
       <summary style="font-weight:700;cursor:pointer;">${esc(f.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.8;">${esc(f.a)}</p>
     </details>`).join('');
@@ -4086,39 +4122,39 @@ ${siteNav('/')}
   </nav>
 
   <section class="page-hero">
-    <h1 class="page-title">🐼 レッサーパンダの<br>赤ちゃん特集</h1>
+    <h1 class="page-title">レッサーパンダの<br>赤ちゃん特集</h1>
     <p class="page-subtitle">日本の動物園で会えるレッサーパンダのベビー ${count}頭・${zooCount}園</p>
   </section>
 
-  <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.9;">
+  <section style="margin:1.5rem 0;padding:1rem;line-height:1.9;">
     <p>木に登る愛らしい姿と、赤茶色のふさふさの毛で世界的に人気の<strong>レッサーパンダ</strong>。${esc(info.desc || '')}</p>
     <p><strong>赤ちゃんの育ち</strong>：レッサーパンダの赤ちゃんは巣箱の中で生まれ、最初は目も耳も閉じた状態。母親に守られて育ち、約3ヶ月で巣立ちを迎えます。生まれたては白っぽく、成長とともに親と同じ赤茶色になっていきます。</p>
     <p><strong>会いに行くベストシーズン</strong>：出産は初夏（6〜7月ごろ）が中心で、赤ちゃんが屋外に出て公開されるのは夏〜秋が見頃。下のカードの<strong>公開状況バッジ</strong>で「いま会えるか」を確認して、お出かけの参考にどうぞ。</p>
   </section>
 
   <section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">🐣 いま会えるレッサーパンダの赤ちゃん</h2>
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">いま会えるレッサーパンダの赤ちゃん</h2>
     ${cards}
   </section>
 
-  ${zooListHtml ? `<section style="margin:2rem 0;padding:1rem;background:rgba(255,255,255,0.5);border-radius:12px;">
-    <h2 style="font-size:1.15rem;margin:0 0 .6rem;">🏛️ レッサーパンダの赤ちゃんに会える動物園</h2>
+  ${zooListHtml ? `<section style="margin:2rem 0;padding:1rem;">
+    <h2 style="font-size:1.15rem;margin:0 0 .6rem;">レッサーパンダの赤ちゃんに会える動物園</h2>
     <ul style="line-height:2;margin:0;padding-left:1.2rem;">${zooListHtml}</ul>
   </section>` : ''}
 
   ${zooTicketSection(targets)}
 
   <section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 .6rem;">❓ レッサーパンダの赤ちゃん よくある質問</h2>
+    <h2 style="font-size:1.2rem;margin:0 0 .6rem;">レッサーパンダの赤ちゃん よくある質問</h2>
     ${faqHtml}
   </section>
 
-  <section style="margin:1.8rem 0;padding:1rem 1.2rem;background:rgba(255,255,255,0.55);border-radius:14px;">
+  <section style="margin:1.8rem 0;padding:1rem 1.2rem;">
     <h2 style="font-size:1.05rem;margin:0 0 .6rem;">関連ページ</h2>
     <nav style="display:flex;flex-wrap:wrap;">
-      <a href="/species/${encodeURI('レッサーパンダ')}/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">レッサーパンダの種ページ →</a>
-      <a href="/specials/endangered/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">🌍 絶滅危惧種の赤ちゃん特集 →</a>
-      <a href="/specials/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#0a7a5c;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">📚 特集をすべて見る →</a>
+      <a href="/species/${encodeURI('レッサーパンダ')}/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:999px;color:#293f2b;text-decoration:none;font-weight:700;font-size:.92rem;">レッサーパンダの種ページ →</a>
+      <a href="/specials/endangered/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:999px;color:#293f2b;text-decoration:none;font-weight:700;font-size:.92rem;">絶滅危惧種の赤ちゃん特集 →</a>
+      <a href="/specials/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#293f2b;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">特集をすべて見る →</a>
     </nav>
   </section>
 
@@ -4182,14 +4218,14 @@ function seaOtterSpecialHtml() {
     mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   });
   const faqHtml = faq.map(f => `
-    <details style="margin:.6rem 0;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <details style="margin:.6rem 0;padding:.8rem 1rem;">
       <summary style="font-weight:700;cursor:pointer;">${esc(f.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.8;">${esc(f.a)}</p>
     </details>`).join('');
 
-  const otterRows = otters.map(o => `<tr><th style="text-align:left;padding:.5rem .6rem;border-bottom:1px solid #e3efe9;">${esc(o.name)}</th><td style="padding:.5rem .6rem;border-bottom:1px solid #e3efe9;">${esc(o.sex)}</td><td style="padding:.5rem .6rem;border-bottom:1px solid #e3efe9;">${esc(o.meaning)}</td></tr>`).join('');
+  const otterRows = otters.map(o => `<tr><th style="text-align:left;padding:.5rem .6rem;border-bottom:1px solid #e7ddc9;">${esc(o.name)}</th><td style="padding:.5rem .6rem;border-bottom:1px solid #e7ddc9;">${esc(o.sex)}</td><td style="padding:.5rem .6rem;border-bottom:1px solid #e7ddc9;">${esc(o.meaning)}</td></tr>`).join('');
 
-  const box = 'margin:1.5rem 0;padding:1rem 1.1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.9;';
+  const box = 'margin:1.5rem 0;padding:1rem 1.1rem;line-height:1.9;';
 
   return `<!doctype html>
 <html lang="ja">
@@ -4206,7 +4242,7 @@ ${siteNav('/')}
   </nav>
 
   <section class="page-hero">
-    <h1 class="page-title">🦦 ラッコに会える水族館は2館<br>日本にいるラッコ全5頭</h1>
+    <h1 class="page-title">ラッコに会える水族館は2館<br>日本にいるラッコ全5頭</h1>
     <p class="page-subtitle">大阪・海遊館の子どものラッコ4頭と、鳥羽水族館のメイ（${SEA_OTTER_UPDATED.replace(/-/g, '.')} 時点）</p>
   </section>
 
@@ -4215,11 +4251,11 @@ ${siteNav('/')}
   </section>
 
   <section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">🌊 海遊館（大阪市港区）：アラスカから来た4頭</h2>
+    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">海遊館（大阪市港区）：アラスカから来た4頭</h2>
     <p style="line-height:1.9;">4頭はいずれも1歳前後。2025年、アメリカ・アラスカ州の海岸で母親とはぐれ、弱っていたところを現地の保護施設「アラスカ・シーライフ・センター」に相次いで救助されました。野生のラッコの捕獲や輸入が難しいなか、海遊館は2022年からこの施設と話し合いを重ね、2026年4月に4頭を迎え入れています。飼育員が受け入れまでに3度アラスカへ足を運んだという、時間をかけてつながった命です。</p>
     <div style="overflow-x:auto;margin:1rem 0;">
       <table style="width:100%;border-collapse:collapse;background:#fff;border-radius:10px;font-size:.95rem;">
-        <thead><tr style="background:#eef8f3;"><th style="text-align:left;padding:.5rem .6rem;">名前</th><th style="text-align:left;padding:.5rem .6rem;">性別</th><th style="text-align:left;padding:.5rem .6rem;">名前の意味（アラスカ先住民の言葉）</th></tr></thead>
+        <thead><tr style="background:#fffdf7;"><th style="text-align:left;padding:.5rem .6rem;">名前</th><th style="text-align:left;padding:.5rem .6rem;">性別</th><th style="text-align:left;padding:.5rem .6rem;">名前の意味（アラスカ先住民の言葉）</th></tr></thead>
         <tbody>${otterRows}</tbody>
       </table>
     </div>
@@ -4228,7 +4264,7 @@ ${siteNav('/')}
   </section>
 
   <section style="${box}">
-    <h2 style="font-size:1.1rem;margin:0 0 .6rem;">👀 海遊館でラッコを見るときのポイント</h2>
+    <h2 style="font-size:1.1rem;margin:0 0 .6rem;">海遊館でラッコを見るときのポイント</h2>
     <ul style="margin:0;padding-left:1.2rem;">
       <li><strong>観覧は閉館40分前まで</strong>。混雑や体調によって変わることがあります。</li>
       <li><strong>午後が狙い目</strong>。朝は食後に眠っていることがあり、17時以降は照明を落とした「夜の水族館」になるため、のんびりした姿が中心になります。</li>
@@ -4238,13 +4274,13 @@ ${siteNav('/')}
   </section>
 
   <section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">🐚 鳥羽水族館（三重県鳥羽市）：22歳のメイ</h2>
+    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">鳥羽水族館（三重県鳥羽市）：22歳のメイ</h2>
     <p style="line-height:1.9;">鳥羽水族館では、22歳のメス<strong>メイ</strong>が暮らしています。長年いっしょに過ごしてきた18歳のキラが2026年11月5日に死に、一時は国内でラッコはメイだけになりました。水族館はキラの治療のため展示を止めていましたが、メイに変わった様子がないことを確かめ、11月11日に展示と水槽のライブ配信を再開しています。人間にたとえればかなりの高齢で、ゆったりと過ごす姿を静かに見守りたい存在です。</p>
     ${seaOtterVideoHtml('MWMhqLEN0Kg', '鳥羽水族館 公式「ラッコのメイ特集」')}
   </section>
 
   <section style="${box}">
-    <h2 style="font-size:1.1rem;margin:0 0 .6rem;">📉 日本のラッコはなぜ5頭になったのか</h2>
+    <h2 style="font-size:1.1rem;margin:0 0 .6rem;">日本のラッコはなぜ5頭になったのか</h2>
     <p>日本にラッコがやって来たのは1982年。アラスカからの輸入をきっかけに各地の水族館でブームとなり、ピークの1994年には全国28館で122頭が飼われていました。しかしその後、アメリカでの捕獲禁止や国際取引の規制で新しいラッコを迎えることができなくなり、水族館どうしで個体を貸し借りして繁殖を目指しても、思うように赤ちゃんは増えませんでした。2025年1月には福岡・マリンワールド海の中道のオスが死に、国内は鳥羽水族館の2頭だけに。海遊館の4頭は、保護された野生のラッコを受け入れるという新しい形で、日本にラッコを取り戻した存在です。</p>
     <h3 style="font-size:1rem;margin:1rem 0 .4rem;">ラッコを守る国際ルールと「繁殖しない」理由</h3>
     <p>ラッコはワシントン条約（CITES）の附属書IIに掲載された動物で、国をまたいで移動させるには輸出国の許可が欠かせません（カリフォルニアの亜種ミナミラッコは、より厳しい附属書I）。アメリカでは1972年の海洋哺乳類保護法により野生のラッコを捕まえることができず、水族館へ渡れるのは、保護されたものの野生に戻せないと判断された個体だけです。海遊館の4頭もアメリカ魚類野生生物局（USFWS）の輸出許可で来日しており、この許可では<strong>繁殖が禁止</strong>されています。オス2頭は来日前に去勢手術を受けており、4頭から赤ちゃんが生まれることはありません。4頭は「数を増やすため」ではなく、「行き場を失った命を最後まで守るため」に日本へやって来たのです。</p>
@@ -4254,16 +4290,16 @@ ${siteNav('/')}
   ${seaOtterVideoHtml('2ErIrB7uxRs', '共同通信「9年ぶりラッコお披露目 大阪・海遊館、保護の4匹」')}
 
   <section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 .6rem;">❓ ラッコについてよくある質問</h2>
+    <h2 style="font-size:1.2rem;margin:0 0 .6rem;">ラッコについてよくある質問</h2>
     ${faqHtml}
   </section>
 
-  <section style="margin:1.8rem 0;padding:1rem 1.2rem;background:rgba(255,255,255,0.55);border-radius:14px;">
+  <section style="margin:1.8rem 0;padding:1rem 1.2rem;">
     <h2 style="font-size:1.05rem;margin:0 0 .6rem;">関連ページ</h2>
     <nav style="display:flex;flex-wrap:wrap;">
-      <a href="/specials/otter/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">🦦 コツメカワウソの赤ちゃん特集 →</a>
-      <a href="/specials/endangered/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">🌍 絶滅危惧種の赤ちゃん特集 →</a>
-      <a href="/specials/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#0a7a5c;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">📚 特集をすべて見る →</a>
+      <a href="/specials/otter/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:999px;color:#293f2b;text-decoration:none;font-weight:700;font-size:.92rem;">コツメカワウソの赤ちゃん特集 →</a>
+      <a href="/specials/endangered/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:999px;color:#293f2b;text-decoration:none;font-weight:700;font-size:.92rem;">絶滅危惧種の赤ちゃん特集 →</a>
+      <a href="/specials/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#293f2b;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">特集をすべて見る →</a>
     </nav>
     <p style="font-size:.82rem;opacity:.75;margin:.8rem 0 0;line-height:1.7;">情報源：海遊館・鳥羽水族館の発表、共同通信・NHKほか各社の報道（${SEA_OTTER_UPDATED.replace(/-/g, '/')}確認）。展示状況は変わることがあるため、おでかけ前に各館の公式サイトをご確認ください。</p>
   </section>
@@ -4277,19 +4313,19 @@ ${siteFooter()}
 
 const SINGLE_SPECIES_SPECIALS = [
   {
-    species: 'ライオン', slug: 'lion', emoji: '🦁', datePublished: '2026-06-26',
+    species: 'ライオン', slug: 'lion', datePublished: '2026-06-26',
     hook: '「百獣の王」として親しまれ、群れ（プライド）で暮らす唯一のネコ科動物<strong>ライオン</strong>。',
     growth: '赤ちゃんは2〜4頭で生まれ、しばらくは巣で過ごします。群れの母ライオンたちが協力して子育てをする社会的な姿が見られ、きょうだいでじゃれ合いながら成長していきます。',
     season: '出産は通年で起こり得ます。赤ちゃんは生後数週間は奥で過ごすため、公開時期は各動物園の発表を確認するのがおすすめです。',
   },
   {
-    species: 'コツメカワウソ', slug: 'otter', emoji: '🦦', datePublished: '2026-06-26',
+    species: 'コツメカワウソ', slug: 'otter', datePublished: '2026-06-26',
     hook: '器用な前足で貝や小魚をつかんで食べる、世界最小のカワウソ<strong>コツメカワウソ</strong>。',
     growth: '赤ちゃんは目が閉じた状態で生まれ、両親を含む家族全員で協力して育てます。仲間とのコミュニケーションが豊かで、親から子へ生きるすべを丁寧に教える様子が観察できます。',
     season: '繁殖は通年で起こり得ます。生まれてしばらくは巣箱の中で過ごすため、公開は生後数週間以降が目安です。',
   },
   {
-    species: 'ミーアキャット', slug: 'meerkat', emoji: '🐾', datePublished: '2026-06-26',
+    species: 'ミーアキャット', slug: 'meerkat', datePublished: '2026-06-26',
     hook: '後ろ足で直立して周囲を見渡す姿が愛らしい、群れで暮らす<strong>ミーアキャット</strong>。',
     growth: '赤ちゃんは目が開かない状態で生まれ、巣穴の中で数週間育てられます。群れの仲間が交代で世話をする「ヘルパー」の行動が知られ、家族みんなで子育てする様子が見どころです。',
     season: '繁殖は通年で起こり得ます。赤ちゃんは生後数週間は巣穴で過ごすため、公開は少し成長してからが目安です。',
@@ -4346,7 +4382,7 @@ function singleSpeciesSpecialHtml(cfg, babies, slugMap) {
   }).join('');
 
   const faqHtml = faq.map(f => `
-    <details style="margin:.6rem 0;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <details style="margin:.6rem 0;padding:.8rem 1rem;">
       <summary style="font-weight:700;cursor:pointer;">${esc(f.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.8;">${esc(f.a)}</p>
     </details>`).join('');
@@ -4368,39 +4404,39 @@ ${siteNav('/')}
   </nav>
 
   <section class="page-hero">
-    <h1 class="page-title">${cfg.emoji} ${esc(SPECIES)}の<br>赤ちゃん特集</h1>
+    <h1 class="page-title">${esc(SPECIES)}の<br>赤ちゃん特集</h1>
     <p class="page-subtitle">日本の動物園で会える${esc(SPECIES)}のベビー ${count}頭・${zooCount}園</p>
   </section>
 
-  <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.9;">
+  <section style="margin:1.5rem 0;padding:1rem;line-height:1.9;">
     <p>${cfg.hook}${esc(info.desc || '')}</p>
     <p><strong>赤ちゃんの育ち</strong>：${esc(cfg.growth)}</p>
     <p><strong>会いに行くタイミング</strong>：${esc(cfg.season)}下のカードの<strong>公開状況バッジ</strong>で「いま会えるか」を確認して、お出かけの参考にどうぞ。</p>
   </section>
 
   <section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">🐣 いま会える${esc(SPECIES)}の赤ちゃん</h2>
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">いま会える${esc(SPECIES)}の赤ちゃん</h2>
     ${cards}
   </section>
 
-  ${zooListHtml ? `<section style="margin:2rem 0;padding:1rem;background:rgba(255,255,255,0.5);border-radius:12px;">
-    <h2 style="font-size:1.15rem;margin:0 0 .6rem;">🏛️ ${esc(SPECIES)}の赤ちゃんに会える動物園</h2>
+  ${zooListHtml ? `<section style="margin:2rem 0;padding:1rem;">
+    <h2 style="font-size:1.15rem;margin:0 0 .6rem;">${esc(SPECIES)}の赤ちゃんに会える動物園</h2>
     <ul style="line-height:2;margin:0;padding-left:1.2rem;">${zooListHtml}</ul>
   </section>` : ''}
 
   ${zooTicketSection(targets)}
 
   <section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 .6rem;">❓ ${esc(SPECIES)}の赤ちゃん よくある質問</h2>
+    <h2 style="font-size:1.2rem;margin:0 0 .6rem;">${esc(SPECIES)}の赤ちゃん よくある質問</h2>
     ${faqHtml}
   </section>
 
-  <section style="margin:1.8rem 0;padding:1rem 1.2rem;background:rgba(255,255,255,0.55);border-radius:14px;">
+  <section style="margin:1.8rem 0;padding:1rem 1.2rem;">
     <h2 style="font-size:1.05rem;margin:0 0 .6rem;">関連ページ</h2>
     <nav style="display:flex;flex-wrap:wrap;">
-      <a href="/species/${encodeURI(SPECIES)}/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">${esc(SPECIES)}の種ページ →</a>
-      <a href="/specials/endangered/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">🌍 絶滅危惧種の赤ちゃん特集 →</a>
-      <a href="/specials/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#0a7a5c;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">📚 特集をすべて見る →</a>
+      <a href="/species/${encodeURI(SPECIES)}/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:999px;color:#293f2b;text-decoration:none;font-weight:700;font-size:.92rem;">${esc(SPECIES)}の種ページ →</a>
+      <a href="/specials/endangered/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:999px;color:#293f2b;text-decoration:none;font-weight:700;font-size:.92rem;">絶滅危惧種の赤ちゃん特集 →</a>
+      <a href="/specials/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#293f2b;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">特集をすべて見る →</a>
     </nav>
   </section>
 
@@ -4416,15 +4452,16 @@ ${siteFooter()}
 // ─── 年別まとめ特集（2026ベビーラッシュ／2025年生まれ）PROP-20260702 P2・P3 ──
 // 検索実態: 「2026年 ベビーラッシュ」8〜12位（受け皿強化）／「動物園 赤ちゃん 2025」45表示・32位（受け皿新設）
 const YEAR_SPECIALS = [
-  { year: 2027, slug: 'baby-rush-2027', emoji: '\u{1F389}', datePublished: '2027-01-01', groupBy: 'month', crossKey: 'rush2027' },
-  { year: 2026, slug: 'baby-rush-2026', emoji: '\u{1F389}', datePublished: '2026-07-02', groupBy: 'month', crossKey: 'rush' },
-  { year: 2025, slug: 'born-2025', emoji: '\u{1F43E}', datePublished: '2026-07-02', groupBy: 'region', crossKey: 'y2025' },
+  { year: 2027, slug: 'baby-rush-2027', datePublished: '2027-01-01', groupBy: 'month', crossKey: 'rush2027' },
+  { year: 2026, slug: 'baby-rush-2026', datePublished: '2026-07-02', groupBy: 'month', crossKey: 'rush' },
+  { year: 2025, slug: 'born-2025', datePublished: '2026-07-02', groupBy: 'region', crossKey: 'y2025' },
 ];
 
 // 新しい年の特集は、赤ちゃんが3頭そろうまで作らない（薄いページを出さない）。そろえば自動で公開し、各所からリンクする。
 const YEAR_SPECIAL_MIN = 3;
 let activeYearSpecials = [];
 function setActiveYearSpecials(babies) {
+  areaNavRegions = areaRegionData(babies).order;
   activeYearSpecials = YEAR_SPECIALS.filter(cfg => babies.filter(b => (b.birthday || '').startsWith(String(cfg.year))).length >= YEAR_SPECIAL_MIN);
 }
 const rush2027Active = () => activeYearSpecials.some(cfg => cfg.year === 2027);
@@ -4452,11 +4489,11 @@ function yearSpecialHtml(cfg, babies, slugMap) {
   if (isRush) {
     title = `${cfg.year}年の動物園ベビーラッシュ｜${isThisYear ? '今年' : ''}生まれた赤ちゃん${count}頭を月別に総まとめ｜どうベビ`;
     desc = `${cfg.year}年に日本の動物園で誕生した赤ちゃん${count}頭を月別タイムラインで総まとめ。${spPhrase}など${isThisYear ? '今年' : `${cfg.year}年`}のベビーラッシュを、誕生日・公開状況・会える動物園とあわせて紹介。`.slice(0, 200);
-    h1 = `${cfg.emoji} ${cfg.year}年<br>動物園ベビーラッシュ`;
+    h1 = `${cfg.year}年<br>動物園ベビーラッシュ`;
     sub = `${isThisYear ? '今年' : `${cfg.year}年に`}生まれた赤ちゃん${count}頭の誕生タイムライン【随時更新】`;
     intro = `
     <p>「${isThisYear ? '今年' : `${cfg.year}年`}はどの動物園で、どんな赤ちゃんが生まれた？」に一気に答える、<strong>${cfg.year}年生まれ全頭の記録ページ</strong>です。掲載するのは各園の公式発表・プレスリリースで誕生を確認できた子だけ。新しい誕生がわかりしだい、このタイムラインに追加していきます。</p>
-    <p>いちばん新しいのは${esc(latestPhrase)}。名前がまだ決まっていない子は「なまえ待ちベビー」として掲載し、命名されたら更新します。<a href="/naming/" style="color:#0a7a5c;font-weight:700;text-decoration:none;">\u{1F5F3}\u{FE0F} 命名投票うけつけ中の子はこちら →</a></p>`;
+    <p>いちばん新しいのは${esc(latestPhrase)}。名前がまだ決まっていない子は「なまえ待ちベビー」として掲載し、命名されたら更新します。<a href="/naming/" style="color:#293f2b;font-weight:700;text-decoration:none;">命名投票うけつけ中の子はこちら →</a></p>`;
     faqItems = [
       { q: `${cfg.year}年は動物園で何頭の赤ちゃんが生まれましたか？`, a: `当サイトが園公式・プレスリリースで確認できた${cfg.year}年生まれは現在${count}頭です（新しい発表があり次第追加します）。園が公表していない誕生もあるため、実際の総数はこれより多くなります。` },
       { q: '生まれたばかりの赤ちゃんにはいつ会えますか？', a: '多くの園では母子の健康状態が安定するまで非公開で育て、生後数週間〜数か月してから一般公開が始まります。各カードの公開状況バッジで「いま会えるか」を確認できます。' },
@@ -4465,7 +4502,7 @@ function yearSpecialHtml(cfg, babies, slugMap) {
   } else {
     title = `動物園の赤ちゃん 2025年生まれ${count}頭まとめ｜成長中のこどもたちに会いに行く｜どうベビ`;
     desc = `2025年に日本の動物園で生まれた赤ちゃん${count}頭を地域別に掲載。${spPhrase}など、よちよち期を卒業して活発に動きまわるこどもたちの誕生日・公開状況・会える動物園がわかります。`.slice(0, 200);
-    h1 = `${cfg.emoji} 2025年生まれの<br>赤ちゃんたち`;
+    h1 = `2025年生まれの<br>赤ちゃんたち`;
     sub = `全国${zooSet.size}園・${count}頭。よちよち期を卒業した、いまが見頃`;
     intro = `
     <p>2025年に生まれた子たちは、よちよち歩きを卒業して、走る・登る・じゃれ合うが日ごとに上手になる、<strong>見ていていちばん飽きない時期</strong>を迎えています。</p>
@@ -4489,7 +4526,7 @@ function yearSpecialHtml(cfg, babies, slugMap) {
       const list = mMap.get(mo);
       const cards = list.map(b => zooBabyCardHtml(b, slugMap)).join('');
       return `<section style="margin:1.8rem 0;">
-      <h2 style="font-size:1.2rem;margin:0 0 1rem;border-bottom:2px solid #d6efe4;padding-bottom:.35rem;">\u{1F5D3}\u{FE0F} ${cfg.year}年${mo}月生まれ <span style="font-size:.82rem;color:#888;font-weight:normal;">${list.length}頭</span></h2>
+      <h2 style="font-size:1.2rem;margin:0 0 1rem;border-bottom:2px solid #e7ddc9;padding-bottom:.35rem;">${cfg.year}年${mo}月生まれ <span style="font-size:.82rem;color:#655344;font-weight:normal;">${list.length}頭</span></h2>
       <div class="baby-grid">${cards}</div>
     </section>`;
     }).join('');
@@ -4507,7 +4544,7 @@ function yearSpecialHtml(cfg, babies, slugMap) {
     sections = regionOrder.map(rn => {
       const cards = regionMap.get(rn).map(b => zooBabyCardHtml(b, slugMap)).join('');
       return `<section style="margin:1.8rem 0;">
-      <h2 style="font-size:1.2rem;margin:0 0 1rem;border-bottom:2px solid #d6efe4;padding-bottom:.35rem;">\u{1F4CD} ${esc(rn)}の${cfg.year}年生まれ <span style="font-size:.82rem;color:#888;font-weight:normal;">${regionMap.get(rn).length}頭</span></h2>
+      <h2 style="font-size:1.2rem;margin:0 0 1rem;border-bottom:2px solid #e7ddc9;padding-bottom:.35rem;">${esc(rn)}の${cfg.year}年生まれ <span style="font-size:.82rem;color:#655344;font-weight:normal;">${regionMap.get(rn).length}頭</span></h2>
       <div class="baby-grid">${cards}</div>
     </section>`;
     }).join('');
@@ -4537,8 +4574,8 @@ function yearSpecialHtml(cfg, babies, slugMap) {
   const extraJsonLd = `<script type="application/ld+json">${faqLd}</script>`;
 
   const visibleFaq = `<section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">\u{2753} よくある質問</h2>
-    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">よくある質問</h2>
+    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;">
       <summary style="cursor:pointer;font-weight:600;line-height:1.5;">${esc(it.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
     </details>`).join('')}
@@ -4566,7 +4603,7 @@ ${siteNav('/')}
     <p class="page-subtitle">${esc(sub)}</p>
   </section>
 
-  <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.8;">${intro}
+  <section style="margin:1.5rem 0;padding:1rem;line-height:1.8;">${intro}
   </section>
 
   ${sections || '<p>情報を準備中です。</p>'}
@@ -4641,7 +4678,7 @@ function kobitokabaSpecialHtml(babies, slugMap) {
   }).join('');
 
   const faqHtml = faq.map(f => `
-    <details style="margin:.6rem 0;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <details style="margin:.6rem 0;padding:.8rem 1rem;">
       <summary style="font-weight:700;cursor:pointer;">${esc(f.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.8;">${esc(f.a)}</p>
     </details>`).join('');
@@ -4663,38 +4700,38 @@ ${siteNav('/')}
   </nav>
 
   <section class="page-hero">
-    <h1 class="page-title">🦛 コビトカバの<br>赤ちゃん特集</h1>
+    <h1 class="page-title">コビトカバの<br>赤ちゃん特集</h1>
     <p class="page-subtitle">日本の動物園で会えるコビトカバのベビー ${count}頭・${zooCount}園</p>
   </section>
 
-  <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.9;">
+  <section style="margin:1.5rem 0;padding:1rem;line-height:1.9;">
     <p>まんまるな体と愛らしい表情で世界的な人気を集める<strong>コビトカバ</strong>。${esc(info.desc || '')}</p>
     <p>このページでは、<strong>日本の動物園でいま会えるコビトカバの赤ちゃん</strong>を、公開状況・誕生日・会える動物園とあわせてまとめています。お出かけ前のチェックにどうぞ。</p>
   </section>
 
   <section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">🐣 いま会えるコビトカバの赤ちゃん</h2>
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">いま会えるコビトカバの赤ちゃん</h2>
     ${cards}
   </section>
 
-  ${zooListHtml ? `<section style="margin:2rem 0;padding:1rem;background:rgba(255,255,255,0.5);border-radius:12px;">
-    <h2 style="font-size:1.15rem;margin:0 0 .6rem;">🏛️ コビトカバの赤ちゃんに会える動物園</h2>
+  ${zooListHtml ? `<section style="margin:2rem 0;padding:1rem;">
+    <h2 style="font-size:1.15rem;margin:0 0 .6rem;">コビトカバの赤ちゃんに会える動物園</h2>
     <ul style="line-height:2;margin:0;padding-left:1.2rem;">${zooListHtml}</ul>
   </section>` : ''}
 
   ${genericAsoviewCta('コビトカバに会える動物園の電子チケット。当日窓口と同じ料金で、並ばず入園できます。')}
 
   <section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 .6rem;">❓ コビトカバの赤ちゃん よくある質問</h2>
+    <h2 style="font-size:1.2rem;margin:0 0 .6rem;">コビトカバの赤ちゃん よくある質問</h2>
     ${faqHtml}
   </section>
 
-  <section style="margin:1.8rem 0;padding:1rem 1.2rem;background:rgba(255,255,255,0.55);border-radius:14px;">
+  <section style="margin:1.8rem 0;padding:1rem 1.2rem;">
     <h2 style="font-size:1.05rem;margin:0 0 .6rem;">関連ページ</h2>
     <nav style="display:flex;flex-wrap:wrap;">
-      <a href="/species/${encodeURI('コビトカバ')}/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">コビトカバの種ページ →</a>
-      <a href="/specials/endangered/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fff;border:1px solid #d6efe4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-weight:700;font-size:.92rem;">🌍 絶滅危惧種の赤ちゃん特集 →</a>
-      <a href="/specials/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#0a7a5c;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">📚 特集をすべて見る →</a>
+      <a href="/species/${encodeURI('コビトカバ')}/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:999px;color:#293f2b;text-decoration:none;font-weight:700;font-size:.92rem;">コビトカバの種ページ →</a>
+      <a href="/specials/endangered/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:999px;color:#293f2b;text-decoration:none;font-weight:700;font-size:.92rem;">絶滅危惧種の赤ちゃん特集 →</a>
+      <a href="/specials/" style="display:inline-block;padding:.45rem .9rem;margin:.25rem;background:#293f2b;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.92rem;">特集をすべて見る →</a>
     </nav>
   </section>
 
@@ -4785,18 +4822,18 @@ ${siteNav('/')}
   </nav>
 
   <section class="page-hero">
-    <h1 class="page-title">🌍 絶滅危惧種の<br>赤ちゃん特集</h1>
+    <h1 class="page-title">絶滅危惧種の<br>赤ちゃん特集</h1>
     <p class="page-subtitle">日本の動物園で会える希少な命 ${targets.length}頭・${speciesSet.size}種</p>
   </section>
 
-  <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.9;">
+  <section style="margin:1.5rem 0;padding:1rem;line-height:1.9;">
     <p>世界では今、多くの動物が絶滅の危機に瀕しています。国際自然保護連合（IUCN）が作成する<strong>レッドリスト</strong>では、危機の度合いに応じて生き物がランク分けされています。</p>
     <p>動物園で生まれる希少種の赤ちゃん一頭一頭は、その種の未来をつなぐ、かけがえのない存在です。このページでは、<strong>日本の動物園で暮らす絶滅危惧種の赤ちゃん</strong>を、保全の優先度が高い順にご紹介します。会いに行くことが、その動物たちを知り、守る第一歩になります。</p>
   </section>
 
   ${rankSections || `<div class="baby-grid">${cards}</div>`}
 
-  <section style="margin:2rem 0;padding:1rem;background:rgba(255,255,255,0.5);border-radius:12px;line-height:1.8;">
+  <section style="margin:2rem 0;padding:1rem;line-height:1.8;">
     <h2 style="font-size:1.1rem;margin:0 0 .5rem;">動物園での繁殖が大切な理由</h2>
     <p>生息地の開発や気候変動により、野生動物の数は世界的に減り続けています。動物園は単に動物を「見せる」場所ではなく、希少種を計画的に繁殖させ、研究し、いつか野生に還す可能性をつなぐ「箱舟」としての役割を担っています。赤ちゃんの誕生は、その地道な取り組みが実を結んだ瞬間なのです。</p>
   </section>
@@ -4858,12 +4895,12 @@ function julyHolidaySpecialHtml(babies, slugMap) {
 
   const sections = regionOrder.map(rn => {
     const list = regionMap.get(rn);
-    const blocks = list.map(r => `<article style="margin:0 0 1.4rem;padding:0 0 1.1rem;border-bottom:1px dashed #d6efe4;">
+    const blocks = list.map(r => `<article style="margin:0 0 1.4rem;padding:0 0 1.1rem;border-bottom:1px dashed #e7ddc9;">
         <div class="baby-grid" style="margin-bottom:.7rem;">${zooBabyCardHtml(r.b, slugMap)}</div>
         <p style="margin:0;line-height:1.9;">${esc(r.hook)}</p>
       </article>`).join('');
     return `<section style="margin:1.8rem 0;">
-      <h2 style="font-size:1.2rem;margin:0 0 1rem;border-bottom:2px solid #d6efe4;padding-bottom:.35rem;">📍 ${esc(rn)}で会える赤ちゃん <span style="font-size:.82rem;color:#888;font-weight:normal;">${list.length}頭</span></h2>
+      <h2 style="font-size:1.2rem;margin:0 0 1rem;border-bottom:2px solid #e7ddc9;padding-bottom:.35rem;">${esc(rn)}で会える赤ちゃん <span style="font-size:.82rem;color:#655344;font-weight:normal;">${list.length}頭</span></h2>
       ${blocks}
     </section>`;
   }).join('');
@@ -4871,7 +4908,7 @@ function julyHolidaySpecialHtml(babies, slugMap) {
   const faqItems = [
     { q: '2026年の海の日はいつ？3連休は？', a: '2026年の海の日は7月20日（月）です。7月18日（土）・19日（日）・20日（月・海の日）の3連休になります。夏本番前の、この夏いちばん最初の遠出のチャンスです。' },
     { q: 'この特集の赤ちゃんは名前が決まっていますか？', a: 'はい。この特集で紹介しているのは、すべて愛称（名前）が正式に決まった赤ちゃんです。命名の由来や投票のエピソードも、それぞれのページで紹介しています。' },
-    { q: '赤ちゃんは連休中に必ず会えますか？', a: '各カードに「🟢 公開中」などの公開状況バッジを表示していますが、体調・天候・季節によって展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイトやSNSで、当日の展示状況を必ずご確認ください。' },
+    { q: '赤ちゃんは連休中に必ず会えますか？', a: '各カードに「公開中」などの公開状況バッジを表示していますが、体調・天候・季節によって展示時間や場所が変わることがあります。おでかけ前に各動物園の公式サイトやSNSで、当日の展示状況を必ずご確認ください。' },
     { q: '夏の連休のおでかけで気をつけることは？', a: '熱中症対策として帽子・水分・日陰での休憩をこまめに。赤ちゃんは涼しい午前中のほうが活発なことが多いです。連休は混雑しやすいので、電子チケットの事前購入がスムーズです。' },
     { q: '近くの動物園の赤ちゃんはどう探せますか？', a: 'この特集は地域別にまとめています。さらに詳しく探すなら、エリア別ハブから全国の動物園と赤ちゃんを地域でしぼり込めます。ページ下部の「エリアから探す」もご活用ください。' },
   ];
@@ -4880,15 +4917,15 @@ function julyHolidaySpecialHtml(babies, slugMap) {
     mainEntity: faqItems.map(it => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
   });
   const visibleFaq = `<section style="margin:2rem 0;">
-    <h2 style="font-size:1.2rem;margin:0 0 1rem;">❓ 3連休のおでかけ前によくある質問</h2>
-    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;background:rgba(255,255,255,0.6);border-radius:10px;">
+    <h2 style="font-size:1.2rem;margin:0 0 1rem;">3連休のおでかけ前によくある質問</h2>
+    ${faqItems.map(it => `<details style="margin:0 0 .6rem;padding:.8rem 1rem;">
       <summary style="cursor:pointer;font-weight:600;line-height:1.5;">${esc(it.q)}</summary>
       <p style="margin:.6rem 0 0;line-height:1.7;">${esc(it.a)}</p>
     </details>`).join('')}
   </section>`;
 
-  const outingGuide = `<section style="margin:2rem 0;padding:1.1rem 1.2rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.9;">
-    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">🧳 3連休の動物園おでかけガイド</h2>
+  const outingGuide = `<section style="margin:2rem 0;padding:1.1rem 1.2rem;line-height:1.9;">
+    <h2 style="font-size:1.2rem;margin:0 0 .8rem;">3連休の動物園おでかけガイド</h2>
     <ul style="margin:0;padding-left:1.2rem;">
       <li><strong>赤ちゃんが活発なのは午前中</strong>：暑い日中は動物が日陰で休みがち。開園直後〜午前中は、赤ちゃんが動く姿を見やすい時間帯です。</li>
       <li><strong>連休は混雑・開園時間に注意</strong>：来園者が増え、臨時の開園時間や整理券制になる園もあります。おでかけ前に各動物園の公式サイトで当日の情報を確認しましょう。</li>
@@ -4924,14 +4961,14 @@ ${siteHeader()}
 ${siteNav('/')}
 <main class="container" id="main">
   <section class="page-hero">
-    <h1 class="page-title">🏖️ 7月の3連休に会える<br>動物園の赤ちゃん 2026</h1>
+    <h1 class="page-title">7月の3連休に会える<br>動物園の赤ちゃん 2026</h1>
     <p class="page-subtitle">海の日をはさむ3連休（7/18〜20）のおでかけに｜名前が決まった話題のベビー ${count}頭・${prefSet.size}都道府県</p>
   </section>
 
-  <section style="margin:1.5rem 0;padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;line-height:1.85;">
+  <section style="margin:1.5rem 0;padding:1rem;line-height:1.85;">
     <p>海の日をはさむ3連休（7月18日〜20日）は、この夏いちばん最初の遠出のチャンス。各地の動物園では<strong>名前が決まったばかりの赤ちゃん</strong>がそろい、SNSでもかわいさが話題になっています。</p>
     <p>なかでも<strong>コビトカバ</strong>の赤ちゃんは、ここ最近Xで見ない日がないほどの人気ぶり。<strong>チンパンジーやゾウ</strong>の命名式の様子も、動物園公式アカウントの投稿が100万回以上表示されるなど、赤ちゃんの話題は今いちばん人が集まるジャンルです。この特集では「いま話題」で「もう名前が決まっている」赤ちゃんを、おでかけしやすい地域別にまとめました。</p>
-    <p style="margin-top:.6rem;"><a href="/area/" style="color:#0a7a5c;font-weight:700;text-decoration:none;">🗾 地域・エリアからもっと探す →</a></p>
+    <p style="margin-top:.6rem;"><a href="/area/" style="color:#293f2b;font-weight:700;text-decoration:none;">地域・エリアからもっと探す →</a></p>
   </section>
 
   ${sections || '<p>赤ちゃん情報を準備中です。</p>'}
@@ -4994,73 +5031,73 @@ function specialsIndexHtml(babies) {
   const features = [
     ...(gw.published ? [{
       href: '/specials/golden-week/',
-      emoji: '\u{1F38F}',
+      art: 'カピバラ',
       heading: 'ゴールデンウィークに会える赤ちゃん',
       text: `公式発表で開園日を確認できた${gw.zoos.length}園の休園日・開園時間と、会える赤ちゃん${gw.babies.length}頭をまとめました。`,
     }] : []),
     {
       href: '/specials/kanto-baby-animals/',
-      emoji: '🗾',
+      art: 'ゴリラ',
       heading: '関東で会える動物の赤ちゃんまとめ',
       text: `関東の動物園でいま会える赤ちゃん${kantoCount}頭を、園別に料金・アクセス・子連れ情報つきでまとめました。`,
     },
     {
       href: '/specials/kansai-baby-animals/',
-      emoji: '⛩️',
+      art: 'ペンギン',
       heading: '関西で会える動物の赤ちゃんまとめ',
       text: `関西の動物園でいま会える赤ちゃん${kansaiCount}頭を、園別に料金・アクセス・子連れ情報つきで紹介します。`,
     },
     ...(rush2027Active() ? [{
       href: '/specials/baby-rush-2027/',
-      emoji: '\u{1F389}',
+      art: 'ライオン',
       heading: '2027年ベビーラッシュ',
       text: '2027年に日本の動物園で生まれた赤ちゃんを、月別タイムラインで紹介します。',
     }] : []),
     {
       href: '/specials/baby-rush-2026/',
-      emoji: '\u{1F389}',
+      art: 'ライオン',
       heading: '2026年ベビーラッシュ 全記録',
       text: `2026年に日本の動物園で生まれた赤ちゃん${rush26Count}頭を月別タイムラインで総まとめ。`,
     },
     {
       href: '/specials/born-2025/',
-      emoji: '\u{1F43E}',
+      art: 'キリン',
       heading: '2025年生まれの赤ちゃんまとめ',
       text: `2025年生まれの${born25Count}頭。成長した姿に、地域別で会いに行けます。`,
     },
     {
       href: '/specials/sea-otter/',
-      emoji: '🦦',
+      art: 'ラッコ',
       heading: 'ラッコに会える水族館は2館｜国内全5頭',
       text: '2026年12月に大阪・海遊館で公開が始まった子どものラッコ4頭と、鳥羽水族館のメイ。名前の意味や見に行くコツをまとめました。',
     },
     {
       href: '/specials/red-panda/',
-      emoji: '🐼',
+      art: 'レッサーパンダ',
       heading: 'レッサーパンダの赤ちゃん特集',
       text: `木に登る愛らしい姿で人気のレッサーパンダ。いま全国で会える赤ちゃん${redPandaCount}頭の公開状況・会える動物園をまとめました。`,
     },
     {
       href: '/specials/july-holiday-2026/',
-      emoji: '\u{1F3D6}\u{FE0F}',
+      art: 'アシカ',
       heading: '7月の3連休に会える赤ちゃん2026',
       text: '海の日をはさむ3連休（7/18〜20）のおでかけに。名前が決まった、いまSNSで話題の人気ベビーを地域別にまとめました。',
     },
     {
       href: '/specials/summer-2026/',
-      emoji: '☀️',
+      art: 'ゾウ',
       heading: '2026年夏の動物園赤ちゃん特集',
       text: `夏休みのお出かけに、いま全国で会える夏ベビー${summerCount}頭を地域別にピックアップ。`,
     },
     {
       href: '/specials/endangered/',
-      emoji: '🌍',
+      art: 'アムールトラ',
       heading: '絶滅危惧種の赤ちゃん特集',
       text: `日本の動物園で会える希少種の赤ちゃん${endangeredCount}頭を、IUCN保全ランク順にご紹介。`,
     },
     {
       href: '/specials/spring/',
-      emoji: '🌸',
+      art: 'カンガルー',
       heading: `${SPRING_YEAR}年春 動物園で会える赤ちゃん`,
       text: `春休み・ゴールデンウィークに会いたい${springCount}頭を地域別に。命名式や公開開始の予定も掲載。`,
     },
@@ -5068,12 +5105,12 @@ function specialsIndexHtml(babies) {
 
   for (const cfg of SINGLE_SPECIES_SPECIALS) {
     const n = babies.filter(b => b.species === cfg.species).length;
-    features.push({ href: `/specials/${cfg.slug}/`, emoji: cfg.emoji, heading: `${cfg.species}の赤ちゃん特集`, text: `いま全国で会える${cfg.species}の赤ちゃん${n}頭の公開状況・会える動物園をまとめました。` });
+    features.push({ href: `/specials/${cfg.slug}/`, art: cfg.species, heading: `${cfg.species}の赤ちゃん特集`, text: `いま全国で会える${cfg.species}の赤ちゃん${n}頭の公開状況・会える動物園をまとめました。` });
   }
 
   const cards = features.map(f => `
-    <a href="${f.href}" style="display:block;padding:.85rem;background:#fff;border:1px solid #e3efe8;border-radius:14px;text-decoration:none;color:inherit;">
-      <div style="font-size:1.5rem;line-height:1;">${f.emoji}</div>
+    <a href="${f.href}" style="display:block;padding:.85rem;background:#fffdf7;border:1px solid #e7ddc9;border-radius:14px;text-decoration:none;color:inherit;">
+      <div class="art-box">${artHtml(f.art)}</div>
       <h2 style="font-size:.97rem;margin:.4rem 0 .3rem;line-height:1.35;">${esc(f.heading)}</h2>
       <p style="margin:0;font-size:.8rem;opacity:.8;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(f.text)}</p>
     </a>`).join('');
@@ -5093,7 +5130,7 @@ ${siteNav('/')}
   </nav>
 
   <section class="page-hero">
-    <h1 class="page-title">📚 特集・まとめ記事</h1>
+    <h1 class="page-title">特集・まとめ記事</h1>
     <p class="page-subtitle">テーマ別に動物園の赤ちゃんを深掘り</p>
   </section>
 
@@ -5132,30 +5169,30 @@ function buildSitemapHtml(babies, newsItems, slugMap) {
       <li><a href="/babies/">赤ちゃん一覧（全${babies.length}頭）</a></li>
       <li><a href="/zoos/">動物園一覧（都道府県別）</a></li>
       <li><a href="/species/">動物種別一覧</a></li>
-      ${loadWeeklyIssues().length ? '<li><a href="/weekly/">📰 今週の赤ちゃんニュース</a></li>' : ''}
-      <li><a href="/specials/">📚 特集・まとめ記事一覧</a></li>
-      <li><a href="/specials/endangered/">🌍 絶滅危惧種の赤ちゃん特集</a></li>
-      <li><a href="/specials/spring/">🌸 ${SPRING_YEAR}年春の赤ちゃん特集</a></li>
-      ${gwPublishedNow ? '<li><a href="/specials/golden-week/">🎏 ゴールデンウィークに会える赤ちゃん</a></li>' : ''}
-      <li><a href="/specials/summer-2026/">☀️ 2026年夏の動物園赤ちゃん特集</a></li>
-      <li><a href="/specials/july-holiday-2026/">🏖️ 7月の3連休に会える赤ちゃん2026</a></li>
-      ${rush2027Active() ? '<li><a href="/specials/baby-rush-2027/">🎉 2027年ベビーラッシュ</a></li>' : ''}
-      <li><a href="/specials/baby-rush-2026/">🎉 2026年ベビーラッシュ 全記録</a></li>
-      <li><a href="/specials/born-2025/">🐾 2025年生まれの赤ちゃんまとめ</a></li>
-      <li><a href="/specials/red-panda/">🐼 レッサーパンダの赤ちゃん特集</a></li>
-      <li><a href="/specials/kanto-baby-animals/">🗾 関東で会える動物の赤ちゃんまとめ</a></li>
-      <li><a href="/specials/kansai-baby-animals/">⛩️ 関西で会える動物の赤ちゃんまとめ</a></li>
-      <li><a href="/species/ホワイトタイガー/">🐯 ホワイトタイガーの赤ちゃん</a></li>
-      <li><a href="/specials/lion/">🦁 ライオンの赤ちゃん特集</a></li>
-      <li><a href="/specials/sea-otter/">🦦 ラッコに会える水族館（国内全5頭）</a></li>
-      <li><a href="/specials/otter/">🦦 コツメカワウソの赤ちゃん特集</a></li>
-      <li><a href="/specials/meerkat/">🐾 ミーアキャットの赤ちゃん特集</a></li>
+      ${loadWeeklyIssues().length ? '<li><a href="/weekly/">今週の赤ちゃんニュース</a></li>' : ''}
+      <li><a href="/specials/">特集・まとめ記事一覧</a></li>
+      <li><a href="/specials/endangered/">絶滅危惧種の赤ちゃん特集</a></li>
+      <li><a href="/specials/spring/">${SPRING_YEAR}年春の赤ちゃん特集</a></li>
+      ${gwPublishedNow ? '<li><a href="/specials/golden-week/">ゴールデンウィークに会える赤ちゃん</a></li>' : ''}
+      <li><a href="/specials/summer-2026/">2026年夏の動物園赤ちゃん特集</a></li>
+      <li><a href="/specials/july-holiday-2026/">7月の3連休に会える赤ちゃん2026</a></li>
+      ${rush2027Active() ? '<li><a href="/specials/baby-rush-2027/">2027年ベビーラッシュ</a></li>' : ''}
+      <li><a href="/specials/baby-rush-2026/">2026年ベビーラッシュ 全記録</a></li>
+      <li><a href="/specials/born-2025/">2025年生まれの赤ちゃんまとめ</a></li>
+      <li><a href="/specials/red-panda/">レッサーパンダの赤ちゃん特集</a></li>
+      <li><a href="/specials/kanto-baby-animals/">関東で会える動物の赤ちゃんまとめ</a></li>
+      <li><a href="/specials/kansai-baby-animals/">関西で会える動物の赤ちゃんまとめ</a></li>
+      <li><a href="/species/ホワイトタイガー/">ホワイトタイガーの赤ちゃん</a></li>
+      <li><a href="/specials/lion/">ライオンの赤ちゃん特集</a></li>
+      <li><a href="/specials/sea-otter/">ラッコに会える水族館（国内全5頭）</a></li>
+      <li><a href="/specials/otter/">コツメカワウソの赤ちゃん特集</a></li>
+      <li><a href="/specials/meerkat/">ミーアキャットの赤ちゃん特集</a></li>
       <li><a href="/calendar/">誕生日カレンダー</a></li>
       <li><a href="/area/">エリア（地域）から探す</a></li>
     </ul>`;
 
   // 動物園一覧
-  const zooLinks = ZOOS.map(z => `<li><a href="/zoos/${esc(z.slug)}/">${esc(z.name)}<small style="color:#888;"> （${esc(z.prefecture)}）</small></a></li>`).join('');
+  const zooLinks = ZOOS.map(z => `<li><a href="/zoos/${esc(z.slug)}/">${esc(z.name)}<small style="color:#655344;"> （${esc(z.prefecture)}）</small></a></li>`).join('');
 
   // 種別一覧
   const speciesSet = new Set(babies.map(b => b.species).filter(Boolean));
@@ -5165,7 +5202,7 @@ function buildSitemapHtml(babies, newsItems, slugMap) {
   const babyLinks = babies.filter(b => !isThinBaby(b)).slice(0, 100).map(b => {
     const slug = slugMap?.get(b.id) || b.id;
     const label = b.name ? `${esc(b.name)}（${esc(b.species || '?')}）` : esc(b.species || '名前未判明');
-    return `<li><a href="/babies/${slug}/">${label}<small style="color:#888;"> @ ${esc(b.zoo_name || '?')}</small></a></li>`;
+    return `<li><a href="/babies/${slug}/">${label}<small style="color:#655344;"> @ ${esc(b.zoo_name || '?')}</small></a></li>`;
   }).join('');
 
   return `<!doctype html>
@@ -5181,22 +5218,22 @@ ${siteNav('/')}
   </section>
 
   <section style="margin:1.5rem 0;">
-    <h2 style="font-size:1.1rem;margin:0 0 .5rem;">📄 主要ページ</h2>
+    <h2 style="font-size:1.1rem;margin:0 0 .5rem;">主要ページ</h2>
     ${mainPages}
   </section>
 
   <section style="margin:1.5rem 0;">
-    <h2 style="font-size:1.1rem;margin:0 0 .5rem;">🏛️ 動物園（${ZOOS.length}園）</h2>
+    <h2 style="font-size:1.1rem;margin:0 0 .5rem;">動物園（${ZOOS.length}園）</h2>
     <ul style="columns:2;column-gap:1rem;">${zooLinks}</ul>
   </section>
 
   <section style="margin:1.5rem 0;">
-    <h2 style="font-size:1.1rem;margin:0 0 .5rem;">🐾 動物種別（${speciesSet.size}種）</h2>
+    <h2 style="font-size:1.1rem;margin:0 0 .5rem;">動物種別（${speciesSet.size}種）</h2>
     <ul style="columns:2;column-gap:1rem;">${speciesLinks}</ul>
   </section>
 
   <section style="margin:1.5rem 0;">
-    <h2 style="font-size:1.1rem;margin:0 0 .5rem;">🐣 赤ちゃん（${babies.length}頭）</h2>
+    <h2 style="font-size:1.1rem;margin:0 0 .5rem;">赤ちゃん（${babies.length}頭）</h2>
     <ul style="columns:2;column-gap:1rem;">${babyLinks}</ul>
   </section>
 
@@ -5304,41 +5341,6 @@ function patchSection(html, sectionName, newContent) {
   return html.replace(re, `<!--SSG:${sectionName}:start-->${newContent}<!--SSG:${sectionName}:end-->`);
 }
 
-/** 種別からemoji */
-function pickEmoji(species) {
-  const s = String(species || '').toLowerCase();
-  const MAP = [
-    ['🦊', ['レッサーパンダ', 'lesser panda', 'red panda']],
-    ['🐼', ['パンダ', 'panda']],
-    ['🐻‍❄️', ['ホッキョクグマ', 'polar bear', 'polar']],
-    ['🐻', ['ヒグマ', 'ツキノワグマ', 'bear']],
-    ['🐯', ['ホワイトタイガー', 'white tiger', 'アムールトラ', 'スマトラトラ', 'トラ', 'tiger']],
-    ['🦁', ['ライオン', 'lion']],
-    ['🐘', ['ゾウ', 'elephant']],
-    ['🦒', ['キリン', 'giraffe', 'オカピ', 'okapi']],
-    ['🦛', ['カバ', 'hippo']],
-    ['🦏', ['サイ', 'rhino']],
-    ['🐨', ['コアラ', 'koala']],
-    ['🦦', ['カワウソ', 'otter']],
-    ['🐧', ['ペンギン', 'penguin']],
-    ['🦍', ['ゴリラ', 'gorilla']],
-    ['🦧', ['オランウータン', 'orangutan']],
-    ['🐒', ['サル', 'monkey', 'ニホンザル', 'テングザル', 'ミーアキャット']],
-    ['🦫', ['ビーバー', 'beaver']],
-    ['🦨', ['コアリクイ', 'anteater']],
-    ['🐆', ['ヒョウ', 'leopard', 'ジャガー', 'jaguar']],
-    ['🦁', ['ライオン', 'lion']],
-    ['🦓', ['シマウマ', 'zebra']],
-    ['🦌', ['シカ', 'deer', 'エランド', 'eland']],
-    ['🦩', ['フラミンゴ', 'flamingo']],
-    ['🦭', ['アシカ', 'アザラシ', 'seal', 'sea lion']],
-  ];
-  for (const [emoji, keys] of MAP) {
-    if (keys.some(k => s.includes(k.toLowerCase()))) return emoji;
-  }
-  return '🐾';
-}
-
 /** 経過時間ラベル */
 function agoLabel(iso) {
   if (!iso) return '';
@@ -5357,8 +5359,8 @@ function categorizeNews(title) {
   const t = String(title || '');
   if (/(誕生|生まれ|赤ちゃん|出産|公開デビュー)/.test(t)) return { tag: '誕生',    icon: '🐾', bg: 'var(--news-tag-birth-bg)', color: 'var(--ac)' };
   if (/(死去|逝去|亡くなり|訃報|死亡)/.test(t))           return { tag: '訃報',    icon: '💐', bg: 'var(--news-tag-death-bg)', color: 'var(--news-tag-death-text)' };
-  if (/(イベント|祭り|ナイト|ふれあい|GW|夏休み|開催)/.test(t)) return { tag: 'イベント', icon: '🎉', bg: 'var(--news-tag-event-bg)', color: '#E8963A' };
-  return { tag: 'お知らせ', icon: '🏛️', bg: 'var(--news-tag-info-bg)', color: '#5B8AC4' };
+  if (/(イベント|祭り|ナイト|ふれあい|GW|夏休み|開催)/.test(t)) return { tag: 'イベント', icon: '🎉', bg: 'var(--news-tag-event-bg)', color: '#8a4528' };
+  return { tag: 'お知らせ', icon: '🏛️', bg: 'var(--news-tag-info-bg)', color: '#52644c' };
 }
 
 /** MM/DD 形式 */
@@ -5406,7 +5408,7 @@ function heroBirthdayHtml(babies, slugMap) {
     ? '0〜3歳 · 今月生まれ'
     : `0〜3歳 · ${ref.getFullYear()}年${ref.getMonth() + 1}月生まれ`;
   if (!list.length) {
-    return { html: `\n<div class="empty-state"><p class="empty-state__desc">今月お誕生日の赤ちゃんはおやすみ中です。<a href="/babies/">最近生まれた赤ちゃんを見る ›</a></p></div>\n`, label: '0〜3歳 · 今月生まれ' };
+    return { html: `\n<div class="empty-state"><p class="empty-state__desc">今月お誕生日の赤ちゃんはおやすみ中です。<a href="/babies/">最近生まれた赤ちゃんを見る →</a></p></div>\n`, label: '0〜3歳 · 今月生まれ' };
   }
   list = [...list].sort((a, b) => a.birthday.localeCompare(b.birthday));
   const cards = list.map(b => {
@@ -5424,8 +5426,8 @@ function heroBirthdayHtml(babies, slugMap) {
   <div class="dbb-bc__body">
     <div class="dbb-bc__name">${heading}</div>
     <div class="dbb-bc__species">${sp}</div>
-    <div class="dbb-bc__zoo">📍 ${zoo}</div>
-    <div class="dbb-bc__bday">🎂 ${date}</div>
+    <div class="dbb-bc__zoo">${zoo}</div>
+    <div class="dbb-bc__bday">${date} 生まれ</div>
     <div class="dbb-bc__status">${displayStatusBadge(b.display_status)}${namingBadgeHtml(b)}</div>
   </div>
 </a>`;
@@ -5458,7 +5460,7 @@ function patchIndexHtml(babies, newsItems, slugMap) {
   <div class="dbb-brow__info">
     <div class="dbb-brow__name">${heading}</div>
     <div class="dbb-brow__species">${species}</div>
-    ${zoo ? `<div class="dbb-brow__zoo">📍 ${zoo}</div>` : ''}
+    ${zoo ? `<div class="dbb-brow__zoo">${zoo}</div>` : ''}
   </div>
   ${ago ? `<div class="dbb-brow__badge">${ago}</div>` : ''}
 </a>`;
@@ -5487,7 +5489,7 @@ function patchIndexHtml(babies, newsItems, slugMap) {
   babies.forEach(b => { if (b.species) speciesCount[b.species] = (speciesCount[b.species] || 0) + 1; });
   const topSpecies = Object.entries(speciesCount).sort((a, b) => b[1] - a[1]).slice(0, 16);
   const speciesHubHtml = topSpecies.map(([sp, n]) =>
-    `<a href="/species/${encodeURI(sp)}/" style="display:inline-block;padding:.4rem .9rem;margin:.25rem;background:#f0f7f4;border-radius:999px;color:#0a7a5c;text-decoration:none;font-size:.95rem;">${esc(sp)} <span style="opacity:.55;font-size:.85em;">${n}</span></a>`
+    `<a href="/species/${encodeURI(sp)}/">${esc(sp)}<span>${n}頭</span></a>`
   ).join('\n');
 
   // 構造化データ（WebSite / Organization / ItemList）
@@ -5505,25 +5507,22 @@ function patchIndexHtml(babies, newsItems, slugMap) {
   // 案1: 季節で「今の特集」カードを自動切替（春→夏→秋→冬）。特集が増えてもトップは3カード維持。
   const __mon = new Date().getMonth() + 1;
   let __ss;
-  if (gwState(babies).active)        __ss = { href: './specials/golden-week/', emoji: '🎏', label: 'GWに会える<br>赤ちゃん' };
-  else if (__mon === 12 || __mon <= 5)    __ss = { href: './specials/spring/', emoji: '🌸', label: `${SPRING_YEAR}年<br>春の特集` };
-  else if (__mon >= 6 && __mon <= 8) __ss = { href: './specials/summer-2026/', emoji: '☀️', label: '2026年<br>夏の特集' };
-  else                               __ss = { href: './specials/', emoji: '📚', label: '季節の<br>特集' };
-  const __seasonCard = `<a href="${__ss.href}" style="display:block;padding:14px 12px;border-radius:14px;background:linear-gradient(135deg,#ffd6e7,#fff1d4);text-decoration:none;color:#5a3a3a;">
-          <div style="font-size:1.6rem;line-height:1;">${__ss.emoji}</div>
-          <div style="font-weight:700;margin-top:4px;font-size:0.95rem;">${__ss.label}</div>
-        </a>`;
-  html = patchSection(html, 'opennow', openNowHtml(babies, slugMap));
-  html = patchSection(html, 'weekly', weeklyHomeHtml());
+  if (gwState(babies).active)        __ss = { href: './specials/golden-week/', label: 'GWに会える<br>赤ちゃん' };
+  else if (__mon === 12 || __mon <= 5)    __ss = { href: './specials/spring/', label: `${SPRING_YEAR}年<br>春の特集` };
+  else if (__mon >= 6 && __mon <= 8) __ss = { href: './specials/summer-2026/', label: '2026年<br>夏の特集' };
+  else                               __ss = { href: './specials/', label: '季節の<br>特集' };
+  const __seasonCard = `<a href="${__ss.href}"><span>${__ss.label}</span></a>`;
+  html = patchSection(html, 'ranking', rankingHtml(babies, slugMap));
+  html = patchSection(html, 'weekly', weeklyHomeHtml(babies, slugMap));
   html = patchSection(html, 'seasonspecial', __seasonCard);
   const __upcoming = upcomingEventsHtml(babies, slugMap, { limit: 3 });
   html = patchSection(html, 'upcoming', __upcoming ? `
-    <section class="dbb-sec" aria-labelledby="upcoming-title" style="margin-top:22px">
+    <section class="dbb-sec" aria-labelledby="upcoming-title">
       <div class="dbb-sech">
-        <h2 id="upcoming-title" class="dbb-sect"><span class="dbb-dot" style="background:#0a7a5c"></span>これからの予定</h2>
-        <a class="dbb-sec__more" href="/specials/spring/">すべて見る ›</a>
+        <h2 id="upcoming-title" class="dbb-sect">これからの予定</h2>
+        <a class="dbb-sec__more" href="/specials/spring/">すべて見る →</a>
       </div>
-      <ul style="list-style:none;margin:0;padding:0;">${__upcoming}</ul>
+      <ul class="ev">${__upcoming}</ul>
     </section>
 ` : '');
   html = patchSection(html, 'hero', __hero.html);
@@ -5620,8 +5619,8 @@ function patchCalendarHtml(babies, slugMap) {
   <div class="dbb-brow__info">
     <div class="dbb-brow__name">${heading}</div>
     <div class="dbb-brow__species">${species}</div>
-    ${zoo ? `<div class="dbb-brow__zoo">📍 ${zoo}</div>` : ''}
-    <div class="dbb-brow__bday">🎂 ${bday}</div>
+    ${zoo ? `<div class="dbb-brow__zoo">${zoo}</div>` : ''}
+    <div class="dbb-brow__bday">${bday}</div>
     <div class="dbb-brow__status">${badge}${namingBadgeHtml(b)}</div>
   </div>
   ${favBtnHtml(b.id, species)}
@@ -6158,7 +6157,7 @@ async function main() {
   if (babies.length > 0) {
     const visitStatus = Object.fromEntries(babies.filter(b => b.id && b.display_status !== 'public').map(b => [b.id, b.display_status]).sort());
     fs.writeFileSync(path.join(WEB_DIR, 'assets', 'data', 'visit-status.json'), JSON.stringify(visitStatus) + '\n', 'utf-8');
-    console.log(`   ✅ /assets/data/visit-status.json 出力（公開中以外 ${Object.keys(visitStatus).length}件 / 今会える ${openNowBabies(babies).length}件）`);
+    console.log(`   ✅ /assets/data/visit-status.json 出力（公開中以外 ${Object.keys(visitStatus).length}件）`);
   }
 
   // ── サイト内検索インデックス（PROP-20260613-01 P2#10） ──
