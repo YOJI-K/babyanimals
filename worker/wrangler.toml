@@ -1,6 +1,8 @@
 name = "babyanimals-worker"
 main = "src/index.ts"
 compatibility_date = "2024-09-01"
+# Cloudflare の画面で足した値を、デプロイのたびに消さない（既定では、Secret 以外の値は消える）
+keep_vars = true
 
 [vars]
 GOOGLENEWS_VIA_ACTIONS = "1"  # 2026-12-16: GoogleNews は GitHub Actions(news-fetch.yml) が取得。Worker から取ると503で弾かれるため

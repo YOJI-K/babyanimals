@@ -90,6 +90,17 @@ try {
   problems.push(`サイトに接続できない：${String(e).slice(0, 80)}`);
 }
 
+// 5) 来園レポートの投稿欄が閉じていないか（閉じるとページから静かに消えるため）
+try {
+  const r = await fetch('https://babyanimals-worker.co-az-mu.workers.dev/visits/status');
+  const s = await r.json();
+  lines.push(`- 来園レポート：受付 ${s.enabled ? 'あり' : '停止中'}、管理用の合言葉 ${s.admin_token}`);
+  if (!r.ok || !s.ok) problems.push(`来園レポートの受付が応答しない（HTTP ${r.status}）`);
+  else if (s.enabled && s.admin_token !== 'ok') problems.push(`来園レポートの投稿欄が閉じている（合言葉 VISITS_ADMIN_TOKEN が${s.admin_token === 'missing' ? '未登録' : '16文字未満'}）`);
+} catch (e) {
+  problems.push(`来園レポートの受付に接続できない：${String(e).slice(0, 80)}`);
+}
+
 console.log('## 健康診断 ' + new Date().toISOString().slice(0, 16) + 'Z');
 console.log(lines.join('\n'));
 for (const n of notes) console.log(`::warning::${n}`);
