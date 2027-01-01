@@ -3102,11 +3102,6 @@ body{ line-break: strict; }
   position: relative; margin-top: -58px; padding: 30px 20px 20px;
   background: linear-gradient(to bottom, transparent 0, #1f2a17 56px);
 }
-.dbb-hero__credit{
-  position: absolute; top: 8px; right: 8px; z-index: 1;
-  padding: 2px 7px; border-radius: 4px; background: rgba(0,0,0,.45);
-  color: #fff; font-size: 10px; line-height: 1.5; text-decoration: none;
-}
 /* 広い画面では、左の子の頭の上の空いた場所に文字を置く */
 @media (min-width: 960px){
   .dbb-hero__grad{ display: block; background: radial-gradient(ellipse 62% 75% at 0 0, rgba(20,28,14,.72) 0%, rgba(20,28,14,.5) 45%, transparent 100%); }
@@ -3119,6 +3114,7 @@ body{ line-break: strict; }
 /* 色・書体はここの変数。古い指定より優先させるため :root body.theme を付ける */
 /* ================================================================== */
 :root{
+  --header: #cfdcb6; --header-line: #b5c597;
   --ink: #293f2b; --panel: #fffdf7; --line: #e7ddc9; --rule: #e8dbc4;
   --brown: #655344; --green: #52644c; --rust: #8a4528; --heart: #7b3c2a;
   --pale: #e8eedb; --peach: #f7ead6; --peach-line: #eeddc2; --chip: #ddd4bd; --field: #cbbda5;
@@ -3129,9 +3125,9 @@ body{ line-break: strict; }
 }
 /* ---- 共通 ---- */
 :root body.theme{ font-family: 'Noto Sans JP', system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', sans-serif; }
-:root body.theme .site-header{ background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: none; padding: 10px 16px; }
+:root body.theme .site-header{ background: var(--header); border-bottom: 1px solid var(--header-line); box-shadow: none; padding: 10px 16px; }
 :root body.theme .brand{ gap: 10px; color: var(--ink); }
-:root body.theme .brand::before{ content: ""; width: 38px; height: 38px; border-radius: 12px; background: var(--pale) var(--paw) center / 24px no-repeat; }
+:root body.theme .brand::before{ content: ""; width: 38px; height: 38px; border-radius: 12px; background: var(--panel) var(--paw) center / 24px no-repeat; }
 :root body.theme .brand__emoji{ display: none; }
 :root body.theme .brand__title{ color: var(--ink); font: 700 23px/1.1 var(--maru); letter-spacing: .04em; }
 :root body.theme .brand__title::after{ content: none; }
@@ -3141,6 +3137,12 @@ body{ line-break: strict; }
 :root body.theme .fav-hdr .fav-heart{ width: 20px; height: 20px; }
 :root body.theme .fav-hdr__badge{ background: var(--heart); top: -2px; right: -2px; }
 :root body.theme .search-btn:hover{ background: var(--pale); }
+:root body.theme .official-post__alt{ width: 100%; box-sizing: border-box; padding: 28px 20px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+:root body.theme .official-post__alt p{ margin: 0 0 14px; font-weight: 700; }
+:root body.theme .official-post__alt .btn{ display: inline-block; padding: 12px 28px; border-radius: 99px; background: var(--ink); color: #fff; }
+:root body.theme .official-post__alt small{ display: block; margin-top: 16px; font-size: 11px; line-height: 1.7; color: var(--brown); }
+:root body.theme .official-post__embed:has(.official-post__alt){ min-height: 0; }
+:root body.theme .official-post__embed:has(.official-post__alt) ~ .official-post__link{ display: none; }
 :root body.theme .search-btn__icon{ width: 22px; height: 22px; }
 :root body.theme .fav-btn{ width: 38px; height: 38px; background: var(--panel); border: 1px solid var(--line); box-shadow: none; }
 :root body.theme .dbb-brow .fav-btn{ border: 0; background: none; }
@@ -3376,7 +3378,7 @@ body{ line-break: strict; }
 :root body.theme .tabbar.tabbar--stack .tabbar__link{ flex: none; justify-content: center; min-height: 0; height: 42px; padding: 0 18px; box-sizing: border-box; border-radius: 99px; }
 :root body.theme .tabbar.tabbar--stack .tab-icon{ display: none; }
 :root body.theme .tabbar.tabbar--stack .tabbar__text{ font-size: 14px; white-space: nowrap; }
-:root body.theme .tabbar.tabbar--stack .tabbar__link:hover{ background: var(--pale); }
+:root body.theme .tabbar.tabbar--stack .tabbar__link:hover{ background: var(--panel); }
 :root body.theme .container{ width: min(960px, 100%); padding-bottom: 40px; }
 :root body.theme .site-footer{ padding-bottom: 30px; }
 :root body.theme .dbb-hero{ width: auto; margin: 16px 16px 0; border-radius: 26px; }
