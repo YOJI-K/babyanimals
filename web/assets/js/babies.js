@@ -192,8 +192,8 @@ const ZOO_AFFILIATE_MAP = {
   }
 
   // ====== ビュー ======
-  function sourcePillZoo(name){ return `<span class="pill pill--zoo">🏛️ ${name || '園情報なし'}</span>`; }
-  function pillBirthday(iso){ return `<span class="pill">🎂 ${Site.fmtDate(iso) || '—'}</span>`; }
+  function sourcePillZoo(name){ return `<span class="pill pill--zoo">${name || '園情報なし'}</span>`; }
+  function pillBirthday(iso){ return `<span class="pill">${Site.fmtDate(iso) || '—'}</span>`; }
   function pillAge(iso){
     const a = calcAgeYMD(iso);
     if (!a) return `<span class="pill pill--muted">年齢不明</span>`;
@@ -375,7 +375,7 @@ const ZOO_AFFILIATE_MAP = {
     if (!$main) return;
 
     // スケルトン表示
-    $main.innerHTML = `<div class="ssg-detail" style="padding:40px 18px;text-align:center;color:#aaa;">読み込み中…</div>`;
+    $main.innerHTML = `<div class="ssg-detail" style="padding:40px 18px;text-align:center;color:#655344;">読み込み中…</div>`;
 
     // slug → UUID の逆引き（baby-slugs.json ロード済みの場合）
     const id = SLUG_TO_ID[slugOrId] || slugOrId;
@@ -412,9 +412,9 @@ const ZOO_AFFILIATE_MAP = {
     const zooData = ZOO_AFFILIATE_MAP[zoo] || {};
     let zooBtn = '';
     if (zooData.asoview_url)
-      zooBtn = `<a class="btn btn--primary" href="${escHtml(zooData.asoview_url)}" target="_blank" rel="noopener sponsored" data-link-type="ticket">🎟️ チケットを見る</a>`;
+      zooBtn = `<a class="btn btn--primary" href="${escHtml(zooData.asoview_url)}" target="_blank" rel="noopener sponsored" data-link-type="ticket">チケットを見る</a>`;
     else if (zooData.official_url)
-      zooBtn = `<a class="btn" href="${escHtml(zooData.official_url)}" target="_blank" rel="noopener noreferrer" data-link-type="official">🏛️ 公式サイト</a>`;
+      zooBtn = `<a class="btn" href="${escHtml(zooData.official_url)}" target="_blank" rel="noopener noreferrer" data-link-type="official">公式サイト</a>`;
 
     $main.innerHTML = `
       <nav class="ssg-breadcrumb" aria-label="パンくず">
@@ -425,9 +425,9 @@ const ZOO_AFFILIATE_MAP = {
         <div class="ssg-detail__body">
           <h1 class="ssg-detail__name">${escHtml(name)}<span class="ssg-detail__species">（${escHtml(species)}）</span></h1>
           <div class="ssg-detail__pills">
-            ${zoo ? `<span class="pill pill--zoo">🏛️ ${escHtml(zoo)}</span>` : ''}
-            <span class="pill">🎂 ${escHtml(bdayFmt)||'—'}</span>
-            <span class="pill pill--age-${ageSuf}">🎈 ${escHtml(ageLabel)}</span>
+            ${zoo ? `<span class="pill pill--zoo">${escHtml(zoo)}</span>` : ''}
+            <span class="pill">${escHtml(bdayFmt)||'—'}</span>
+            <span class="pill pill--age-${ageSuf}">${escHtml(ageLabel)}</span>
           </div>
           <p class="ssg-detail__desc">
             ${zoo?escHtml(zoo)+'で生まれた':''}${escHtml(species)}の赤ちゃんです。

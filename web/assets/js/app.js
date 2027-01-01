@@ -99,8 +99,8 @@ function renderBabyCard(x, opts){
         <div class="dbb-bc__body">
           <div class="dbb-bc__name">${_esc(babyCardHeading(x))}</div>
           <div class="dbb-bc__species">${_esc(sp)}</div>
-          <div class="dbb-bc__zoo">📍 ${_esc(zoo)}</div>
-          <div class="dbb-bc__bday">🎂 ${_esc(date)}</div>
+          <div class="dbb-bc__zoo">${_esc(zoo)}</div>
+          <div class="dbb-bc__bday">${_esc(date)}${x.birthday ? " 生まれ" : ""}</div>
           ${(badge || nb) ? `<div class="dbb-bc__status">${badge}${nb}</div>` : ''}
         </div>
       </a>`;
@@ -133,8 +133,8 @@ function renderBabyRow(x, opts){
         <div class="dbb-brow__info">
           <div class="dbb-brow__name">${_esc(babyCardHeading(x))}</div>
           <div class="dbb-brow__species">${_esc(sp)}</div>
-          <div class="dbb-brow__zoo">📍 ${_esc(zoo)}</div>
-          <div class="dbb-brow__bday">🎂 ${_esc(date)}</div>
+          <div class="dbb-brow__zoo">${_esc(zoo)}</div>
+          <div class="dbb-brow__bday">${_esc(date)}${x.birthday ? " 生まれ" : ""}</div>
           ${(badge || nb) ? `<div class="dbb-brow__status">${badge}${nb}</div>` : ''}
         </div>
         ${favBtnHTML(x.id, sp)}
@@ -955,9 +955,9 @@ async function fetchJSON(path){
       a.innerHTML = `
         <div class="dbb-brow__thumb${window.DBBTile ? ' has-tile' : ''}">${thumbHtml}</div>
         <div class="dbb-brow__info">
-          <div class="dbb-brow__name">${esc(name)}</div>
+          <div class="dbb-brow__name">${esc(babyCardHeading(b))}</div>
           <div class="dbb-brow__species">${esc(b.species || '不明')}</div>
-          ${zoo ? `<div class="dbb-brow__zoo">📍 ${esc(zoo)}</div>` : ''}
+          ${zoo ? `<div class="dbb-brow__zoo">${esc(zoo)}</div>` : ''}
         </div>
         ${badge ? `<div class="dbb-brow__badge">${badge}</div>` : ''}`;
       $list.appendChild(a);
@@ -1014,8 +1014,8 @@ async function fetchJSON(path){
     const t = String(title || '');
     if (/(誕生|生まれ|赤ちゃん|出産|公開デビュー)/.test(t)) return { tag:'誕生', icon:'🐾', bg:'var(--news-tag-birth-bg)', color:'var(--ac)' };
     if (/(死去|逝去|亡くなり|訃報|死亡)/.test(t))               return { tag:'訃報', icon:'💐', bg:'var(--news-tag-death-bg)', color:'var(--news-tag-death-text)' };
-    if (/(イベント|祭り|ナイト|ふれあい|GW|夏休み|開催)/.test(t)) return { tag:'イベント', icon:'🎉', bg:'var(--news-tag-event-bg)', color:'#E8963A' };
-    return { tag:'お知らせ', icon:'🏛️', bg:'var(--news-tag-info-bg)', color:'#5B8AC4' };
+    if (/(イベント|祭り|ナイト|ふれあい|GW|夏休み|開催)/.test(t)) return { tag:'イベント', icon:'🎉', bg:'var(--news-tag-event-bg)', color:'#8a4528' };
+    return { tag:'お知らせ', icon:'🏛️', bg:'var(--news-tag-info-bg)', color:'#52644c' };
   }
 
   load().then(rows => {

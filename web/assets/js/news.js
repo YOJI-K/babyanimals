@@ -92,10 +92,10 @@
   // ===== View helpers =====
   function categorize(title) {
     const t = String(title || '');
-    if (/(誕生|生まれ|赤ちゃん|出産|公開デビュー)/.test(t)) return { tag:'誕生',    color:'var(--ac)',                  border:'#86efac' };
+    if (/(誕生|生まれ|赤ちゃん|出産|公開デビュー)/.test(t)) return { tag:'誕生',    color:'var(--ac)',                  border:'#e7ddc9' };
     if (/(死去|逝去|亡くなり|訃報|死亡)/.test(t))           return { tag:'訃報',    color:'var(--news-tag-death-text)', border:'#fca5a5' };
-    if (/(イベント|祭り|ナイト|ふれあい|GW|夏休み|開催)/.test(t)) return { tag:'イベント', color:'#E8963A',                    border:'#fde68a' };
-    return { tag:'お知らせ', color:'#5B8AC4', border:'#bfdbfe' };
+    if (/(イベント|祭り|ナイト|ふれあい|GW|夏休み|開催)/.test(t)) return { tag:'イベント', color:'#8a4528',                    border:'#eeddc2' };
+    return { tag:'お知らせ', color:'#52644c', border:'#bfdbfe' };
   }
 
   function sourcePill(item){
@@ -103,8 +103,8 @@
     const isYT = /youtube/i.test(item.source_name || item.url || '');
     const zooish = /(動物園|zoo|園|市立|県立)/i.test(item.source_name || '');
     if (isYT)   return base('pill--yt',  '▶️ YouTube');
-    if (zooish) return base('pill--zoo', '🏛️動物園公式');
-    return base('pill--web', '🌐 Web');
+    if (zooish) return base('pill--zoo', '動物園公式');
+    return base('pill--web', 'Web');
   }
 
   /** ソース由来ノイズ（「画像8 / 10＞」等）を見出しから除去（PROP-20260613-01 P2#9） */
