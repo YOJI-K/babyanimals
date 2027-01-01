@@ -229,8 +229,14 @@
    "checked": "2026-12-31",
    "source_url": "https://www.tokyo-zoo.net/tama/news/14645/index.html"
   },
-  "f4aba540-fba1-4aa1-b803-88f999b6e955": {"label": "福山市立動物園 キリン すもも", "status": "moved", "note": "2018年10月に、大分県のアフリカンサファリ（九州自然動物公園）へ移動しました", "checked": "2027-01-01", "source_url": "https://www.fukuyamazoo.jp/zoo_blog.php?tm=%E3%82%A2%E3%83%9F%E3%83%A1%E3%82%AD%E3%83%AA%E3%83%B3"},
-    "0c3e37e9-6505-4f12-a9e7-e06848ce2309": {
+  "f4aba540-fba1-4aa1-b803-88f999b6e955": {
+   "label": "福山市立動物園 キリン すもも",
+   "status": "moved",
+   "note": "2018年10月に、大分県のアフリカンサファリ（九州自然動物公園）へ移動しました",
+   "checked": "2027-01-01",
+   "source_url": "https://www.fukuyamazoo.jp/zoo_blog.php?tm=%E3%82%A2%E3%83%9F%E3%83%A1%E3%82%AD%E3%83%AA%E3%83%B3"
+  },
+  "0c3e37e9-6505-4f12-a9e7-e06848ce2309": {
    "label": "福岡市動物園 ツシマヤマネコ なぎ",
    "status": "moved",
    "note": "環境省のツシマヤマネコ野生順化ステーションへの転出が発表されています",
@@ -325,6 +331,20 @@
    "note": "展示室や運動場に慣れる練習中です",
    "checked": "2026-12-31",
    "source_url": "https://www.hamazoo.net/breeder_log.php?eid=03136"
+  },
+  "8af0dff8-c5cd-484d-baf3-26332a1cf418": {
+   "label": "鯖江市西山動物園 レッサーパンダ りく・かのん",
+   "status": "open",
+   "note": "レッサーパンダのいえ。10月の案内では14時から14時20分まで。1月5日からは2頭一緒に展示する予定です",
+   "checked": "2027-01-01",
+   "source_url": "https://www.city.sabae.fukui.jp/nishiyama_zoo/news/index.html"
+  },
+  "548eb7dc-def2-462a-b2df-a3a4d4f7aeeb": {
+   "label": "埼玉県こども動物自然公園 オオカンガルー",
+   "status": "open",
+   "note": "お母さんの袋の中にいるため、見えない時間もあります",
+   "checked": "2027-01-01",
+   "source_url": "https://www.parks.or.jp/sczoo/news_special/detail/009597.html"
   }
  }
 }
