@@ -2829,8 +2829,8 @@ body.theme{ background: var(--bg); }
   box-shadow:0 12px 40px rgba(0,0,0,.25);
 }
 .srch__bar{ display:flex; gap:8px; }
-.srch__input{ flex:1; font-size:16px; padding:10px 12px; border:2px solid #0a7a5c; border-radius:10px; }
-.srch__close{ border:none; background:#f0f4f2; border-radius:10px; width:42px; cursor:pointer; font-size:15px; }
+.srch__input{ flex:1; min-width:0; font-size:16px; padding:10px 12px; border:2px solid #0a7a5c; border-radius:10px; }
+.srch__close{ flex:none; border:none; background:#f0f4f2; border-radius:10px; width:42px; cursor:pointer; font-size:15px; }
 .srch__hint{ font-size:12px; color:#888; margin:6px 2px 4px; }
 .srch__list{ max-height:55vh; overflow-y:auto; margin-top:4px; }
 .srch__item{ display:flex; align-items:center; gap:8px; padding:9px 8px; border-radius:10px; text-decoration:none; color:#234; }
@@ -3044,4 +3044,63 @@ main.container > :is(p, ul, section, div):not([class]){ padding-inline: 18px; }
 .visits__form .visits__trap{ position: absolute; left: -9999px; width: 1px; overflow: hidden; }
 .visits__error{ margin: 0; font-size: 14px; }
 .visits__form .btn{ border: 0; cursor: pointer; }
-.visits [hidden], .visits[hidden]{ display: none; }
+.visits [hidden], .visits[hidden]{ display: none !important; } /* 写真を選ぶ前に壊れた画像が出ていた */
+
+/* ================================================================== */
+/* 2027-01-01 表示崩れの修正                                           */
+/* ================================================================== */
+
+/* 公式動画：「YouTubeで見る」が動画の横に並び、動画が縮んでいた */
+.official-post__embed{ flex-direction: column; align-items: center; }
+.official-post--top .official-post__embed{ align-items: center; justify-content: flex-start; }
+.official-post__embed:has(.official-post__video){ min-height: 0 !important; }
+
+/* 幅の狭いカード：「◯◯のなかま」と「公式写真」が重なるときは「公式写真」だけ出す */
+@container (max-width: 168px){
+  .ph-tile__label:has(+ .ph-tile__chip){ display: none; }
+}
+
+/* カード・ラベル内の絵文字が文字より大きくなり、つぶれていた */
+.card img.emoji{ font-size: inherit; }
+img.emoji{ flex-shrink: 0; }
+
+/* 公開状況のバッジ同士がくっついていた */
+.dbb-bc__status, .dbb-brow__status{ display: flex; flex-wrap: wrap; gap: 4px 6px; }
+
+/* 余白が二重にかかり、カードが狭く段違いになっていた */
+.zoo-section .baby-grid,
+main.container > :is(section, div):not([class]) .baby-grid{ padding-inline: 0; }
+main.container:is(.about-body, .contact-body) > :is(p, section, div):not([class]),
+:is(.about-body, .contact-body) > .ssg-breadcrumb{ padding-inline: 0; }
+main.container:is(.about-body, .contact-body) > ul:not([class]){ padding-inline: 1.4rem 0; }
+
+/* 園名・赤ちゃんの名前が「…」で切れていた */
+.zoo-card__name, .dbb-brow__name, .dbb-brow__zoo{ white-space: normal; overflow: visible; }
+
+/* 行の先頭に「ー」や小さい文字だけが残らないようにする */
+body{ line-break: strict; }
+
+/* ページの最後が下のメニューに隠れていた */
+.site-footer{ padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+.site-footer a{ display: inline-block; white-space: nowrap; }
+
+/* 指定のないリンクがブラウザ標準の青になっていた */
+:where(main) :where(a){ color: #0a7a5c; }
+
+/* トップの絵がラベルの下に隠れていた */
+@media (max-width: 480px){
+  .dbb-hero__art{ padding-top: 10px; }
+  .dbb-hero__art span:nth-child(even){ margin-top: 8px; }
+}
+
+/* カレンダー：「+1」が誕生日の印に重なっていた */
+.cal-more{ right: auto; left: calc(50% + 2px); }
+
+/* 都道府県の見出しの線が画面の端で欠けていた */
+.zoo-prefecture__title{ margin-inline: 18px; border-radius: 0; }
+.ssg-detail__pills img.emoji{ margin-right: .35em; }
+
+/* 幅320pxのスマホで下のメニューの右端が切れていた */
+@media (max-width: 359px){
+  .tabbar--stack .tabbar__link{ min-width: 0; }
+}
