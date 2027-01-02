@@ -3201,6 +3201,14 @@ body{ line-break: strict; }
 :root body.theme .ph-tile--primate{ --ph-bg: #f3e5da; }
 :root body.theme .ph-tile--reptile{ --ph-bg: #e9ecd6; }
 :root body.theme .ph-tile--other{ --ph-bg: #eee9df; }
+/* 公式動画の表紙（baby-tile.js の YT_COVERS） */
+:root body.theme .ph-tile img.ph-tile__photo{ position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; max-width: none !important; object-fit: cover; border-radius: 0; }
+:root body.theme .ph-tile img.ph-tile__photo--v, :root body.theme .ph-tile img.ph-tile__photo--vt, :root body.theme .ph-tile img.ph-tile__photo--vb, :root body.theme .ph-tile img.ph-tile__photo--vz{ inset: 50% auto auto 50% !important; width: 322% !important; height: auto !important; aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
+:root body.theme .ph-tile img.ph-tile__photo--vz{ width: 470% !important; }
+:root body.theme .ph-tile img.ph-tile__photo--vb{ transform: translate(-50%, -64%); }
+:root body.theme .ph-tile img.ph-tile__photo--hr{ object-position: 85% 50%; }
+:root body.theme .ph-tile img.ph-tile__photo--vt{ top: 0 !important; transform: translate(-50%, -14%); }
+:root body.theme .ph-tile__chip{ z-index: 1; }
 :root body.theme .ph-tile__label, :root body.theme .ph-tile__wm{ display: none; }
 :root body.theme .ph-tile--card .ph-tile__icon--art{ margin-bottom: 0; }
 :root body.theme .ph-tile__chip{ background: rgba(255,253,247,.94); border: 1px solid var(--line); color: var(--brown); font-size: 11px; font-weight: 500; white-space: nowrap; }

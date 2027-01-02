@@ -285,6 +285,54 @@
     return recentPhoto.concat(recentNo, rest);
   }
 
+  /* ---------- 公式動画の表紙画像 ---------- */
+  /**
+   * 一覧のカードで、イラストの代わりに見せる園の公式YouTube動画の表紙（2027-01-02 よさん決定。YouTubeから直接表示し、保存はしない）。
+   * 表紙を目で見て、動物がはっきり写っているものだけ足す（人や文字が中心のもの、亡くなった子が写るかもしれないものは入れない）。
+   * h: 横長の動画（hr は右側を見せる）、v: 縦長の動画（左右のぼかしを切り落とす）、vt / vb: 縦長で上／下のほうを見せる、vz: 縦長の中に横長の映像（上下の黒帯も切り落とす）
+   */
+  var YT_COVERS = {
+    '0wLg-yIY3DY': 'h',         // てんむす-コアラ-東山動植物園
+    'Eeee94CajRE': 'h',         // よよちゃん-コウテイペンギン-アドベンチャーワールド
+    'skSCufYEWu4': 'h',         // アオ-マルミミゾウ-広島市安佐動物公園
+    'RDqbUZKQiJ0': 'v',         // アマニ-チンパンジー-天王寺動物園
+    '31BSpCRxyk4': 'v',         // アムールトラ-アドベンチャーワールド
+    'SuitTpYmHVM': 'h',         // アメリカビーバー-長崎バイオパーク
+    'mnVl50lswl4': 'vz',        // エランド-アドベンチャーワールド
+    '3ke-m4lww1A': 'v',         // オウサマペンギン-アドベンチャーワールド
+    'lIQ-MtOMkpY': 'h',         // カピバラ-長崎バイオパーク
+    'FZ62PjX4Oaw': 'v',         // カンフー-バーバリーマカク-日本モンキーセンター
+    '48wQAjzjWbE': 'v',         // キンカジュー-伊豆シャボテン動物公園
+    'mDFcDBCx3c8': 'vz',        // クリハシ-ジェフロイクモザル-東武動物公園
+    '9g7BjQ2uEO4': 'v',         // クロカンガルー-伊豆シャボテン動物公園
+    'zoPDBYpGSFU': 'v',         // ケープハイラックス-富士サファリパーク-富士自然動物公園
+    'Psc-7S0kbio': 'vb',        // コツメカワウソ-東武動物公園
+    'DLtM07jqbD8': 'h',         // コロッケ-メンチ-ソース-アメリカビーバー-東武動物公園
+    'wfrTEyzTzm0': 'vt',        // ジェンツーペンギン-アドベンチャーワールド
+    'V2sgjvuK5Xg': 'v',         // スンダスローロリス-日本モンキーセンター
+    'fKkrcmx8oss': 'v',         // スンダスローロリス-東山動植物園
+    '2he9WuyG8_c': 'v',         // チカラ-チヨ-ワオキツネザル-日本モンキーセンター
+    '1LjtxeQoP0U': 'h',         // ニホンザル-多摩動物公園
+    'mpjguoV39nc': 'h',         // ノブ-マヌルネコ-上野動物園
+    'RNesAhUYoKg': 'v',         // バンドウイルカ-アドベンチャーワールド
+    '0JUzdBvAFoE': 'v',         // ヒデ-マヌルネコ-旭山動物園
+    '3QvDkdE-4xg': 'v',         // ボリビアリスザル-日本モンキーセンター
+    'H460_4TT7bE': 'h',         // ミナミコアリクイ-東山動植物園
+    'G5rAkn8pRcc': 'hr',        // モナカ-レッサーパンダ-那須どうぶつ王国
+    'VJONdg09qDI': 'vb',        // ヤス-マヌルネコ-東山動植物園
+    'ZBIZzolWvUQ': 'vz',        // ライオン-富士サファリパーク-富士自然動物公園
+    'KfXttuDl_CI': 'v',         // ワピチ-富士サファリパーク-富士自然動物公園
+    'avroEp1KHVQ': 'h',         // ワピチ-群馬サファリパーク
+  };
+  function coverHtml(b) {
+    var post = b && (officialPost(b.official_post_url) || officialPost(b.thumbnail_url));
+    var fit = post && post.kind === 'youtube' && YT_COVERS[post.id];
+    if (!fit || hasPhoto(b)) return '';
+    // 動画が消えると小さな灰色の画像が返るので、そのときはイラストに戻す
+    return '<img class="ph-tile__photo ph-tile__photo--' + fit + '" src="https://i.ytimg.com/vi/' + post.id + '/hq720.jpg" alt="" loading="lazy" decoding="async" data-allow-big ' +
+      'onload="if(this.naturalWidth<200)this.remove()" onerror="this.remove()">';
+  }
+
   /* ---------- タイル HTML ---------- */
   var CAMERA_SVG = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 
@@ -298,11 +346,12 @@
     var ic = iconHtml(info.icon);
     var showLabel = variant !== 'row';
     var chip = (variant === 'card' && hasOfficialPost(b))
-      ? '<span class="ph-tile__chip">' + CAMERA_SVG + ((officialPost(b.official_post_url) || officialPost(b.thumbnail_url)).kind === 'youtube' ? 'ページに公式動画' : 'ページに公式写真') + '</span>' : '';
+      ? '<span class="ph-tile__chip">' + CAMERA_SVG + ((officialPost(b.official_post_url) || officialPost(b.thumbnail_url)).kind === 'youtube' ? (coverHtml(b) ? '公式動画' : 'ページに公式動画') : 'ページに公式写真') + '</span>' : '';
     return '<span class="ph-tile ph-tile--' + info.group + ' ph-tile--' + variant + '" aria-hidden="true">' +
       (variant === 'row' || info.icon.img ? '' : '<span class="ph-tile__wm">' + ic + '</span>') +
       '<span class="ph-tile__icon' + (info.icon.img ? ' ph-tile__icon--art' : '') + '">' + ic + '</span>' +
       (showLabel ? '<span class="ph-tile__label">' + esc(GROUP_LABEL[info.group]) + '</span>' : '') +
+      (variant === 'hero' ? '' : coverHtml(b)) +
       chip +
       '</span>';
   }
