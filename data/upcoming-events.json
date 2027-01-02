@@ -1,6 +1,6 @@
 {
   "events": [
-    { "date": "2026-12-26", "end_date": "2027-01-15", "title": "コツメカワウソの赤ちゃん3頭 期間限定公開", "zoo_name": "東武動物公園", "baby_id": "a6ecb07e-83e2-4f9e-985d-e3c4d8f35622", "note": "開園〜15:00、休園日を除く。1月16日〜3月19日は展示休み", "source_url": "https://www.tobuzoo.com/news/13932.html" },
+    { "date": "2026-12-26", "end_date": "2027-01-15", "title": "コツメカワウソの赤ちゃん3頭 期間限定公開", "zoo_name": "東武動物公園", "baby_id": "a6ecb07e-83e2-4f9e-985d-e3c4d8f35622", "note": "開園〜閉園、休園日を除く。1月16日〜3月19日は展示休み", "source_url": "https://www.tobuzoo.com/news/13932.html" },
     { "date": "2027-01-09", "time": "11:00", "title": "シセンレッサーパンダの赤ちゃん 命名式", "zoo_name": "東山動植物園", "baby_id": "2e0310c2-8e8b-437f-ada5-5ee80119447b", "note": "候補は「なっとう」「みそ」「なると」「たっく」", "source_url": "https://www.city.nagoya.jp/houdou/3003942/3003950/3006444.html" },
     { "date": "2027-01-11", "time": "14:00", "title": "コツメカワウソの赤ちゃん 名前発表会", "zoo_name": "東武動物公園", "baby_id": "a6ecb07e-83e2-4f9e-985d-e3c4d8f35622", "note": "小獣舎の屋外展示場、約15分", "source_url": "https://www.tobuzoo.com/news/13932.html" },
     { "date": "2027-01-16", "end_date": "2027-02-14", "title": "ライオンの赤ちゃん「リョウジ・ケンスケ」 ふれあいイベント", "zoo_name": "群馬サファリパーク", "baby_id": "bd162da8-d0b1-4c83-92d6-ccc7188b44a9", "note": "体調により変更の場合あり", "source_url": "https://safari.co.jp/news/9432/" },

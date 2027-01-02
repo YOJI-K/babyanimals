@@ -38,8 +38,8 @@
   "a6ecb07e-83e2-4f9e-985d-e3c4d8f35622": {
    "label": "東武動物公園 コツメカワウソ",
    "status": "open",
-   "note": "小獣舎の室内展示場。開園から15時まで。1月15日までの予定",
-   "checked": "2026-12-30",
+   "note": "小獣舎の室内展示場。開園から閉園まで。1月15日までの予定",
+   "checked": "2027-01-02",
    "source_url": "https://www.tobuzoo.com/news/13932.html",
    "until": "2027-01-15",
    "then": {
@@ -51,21 +51,21 @@
    "label": "桐生が岡動物園 レッサーパンダ つむぐ・さや",
    "status": "open",
    "note": "開園日は毎日。寝室と行き来できるため、外にいない時間もあります",
-   "checked": "2026-12-30",
+   "checked": "2027-01-02",
    "source_url": "https://www.city.kiryu.lg.jp/zoo/event/1027914.html"
   },
   "b5d9945d-5fc1-4277-ace4-4bc909decb2d": {
    "label": "神戸どうぶつ王国 プーズー サザンカ",
    "status": "open",
    "note": "「熱帯の森」。10時から17時まで",
-   "checked": "2026-12-30",
+   "checked": "2027-01-02",
    "source_url": "https://www.kobe-oukoku.com/pickup/121"
   },
   "49f23236-4716-4426-8427-1faa597621e5": {
    "label": "埼玉県こども動物自然公園 キボシイワハイラックス",
    "status": "open",
    "note": "キリンテラス前の展示場",
-   "checked": "2026-12-30",
+   "checked": "2027-01-02",
    "source_url": "https://www.parks.or.jp/sczoo/news_special/detail/009438.html"
   },
   "4b5f24b1-0ab2-43bf-a9c8-aaaed671baf8": {
@@ -205,7 +205,7 @@
    "label": "愛媛県立とべ動物園 エランド",
    "status": "pre",
    "note": "公開の時期は、決まりしだい園が発表します",
-   "checked": "2026-12-30",
+   "checked": "2027-01-02",
    "source_url": "https://www.tobezoo.com/tobetopics/2026/12/0310042.html"
   },
   "fb58dfa6-dab7-41ed-a8ff-4e83a9395876": {
@@ -345,6 +345,13 @@
    "note": "お母さんの袋の中にいるため、見えない時間もあります",
    "checked": "2027-01-01",
    "source_url": "https://www.parks.or.jp/sczoo/news_special/detail/009597.html"
+  },
+  "792962c4-6e52-49c2-a88f-c7ffad3c504a": {
+   "label": "日立市かみね動物園 トカラヤギ",
+   "status": "open",
+   "note": "展示はまだ不定期です。寒い日は寝室で過ごします",
+   "checked": "2027-01-02",
+   "source_url": "https://www.city.hitachi.lg.jp/zoo/oshirase/1021913.html"
   }
  }
 }
