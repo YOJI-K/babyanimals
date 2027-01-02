@@ -3180,6 +3180,15 @@ body{ line-break: strict; }
 :root body.theme .baby-card--v2 .dbb-bc{ border: 0; border-radius: 0; background: none; }
 :root body.theme .dbb-rail .dbb-bc{ width: 172px; }
 :root body.theme .dbb-rail .dbb-bc__img{ height: 124px; }
+/* スマホではカードを2.5枚見せて、横に動かせると分かるようにする（左の余白16px、すき間2つ分を引く） */
+@media (max-width: 599px){
+:root body.theme .dbb-rail{ --gap: 10px; gap: var(--gap); margin-right: -16px; padding-right: 16px; }
+:root body.theme .dbb-rail .dbb-bc{ width: calc((100vw - 16px - 2 * var(--gap)) / 2.5); }
+:root body.theme .dbb-rail .dbb-bc__img{ height: 108px; }
+:root body.theme .dbb-rail .dbb-bc__body{ padding-inline: 11px; }
+:root body.theme .dbb-rail .dbb-bc__name{ font-size: 15px; }
+:root body.theme .dbb-rail .ph-tile__chip{ display: none; }
+}
 :root body.theme .dbb-bc__body{ padding: 11px 13px 13px; }
 :root body.theme .dbb-bc__name, :root body.theme .dbb-brow__name{ font: 700 16px/1.42 var(--maru); letter-spacing: .02em; color: var(--ink); }
 :root body.theme .dbb-bc__species, :root body.theme .dbb-brow__species{ font-size: 12.5px; color: var(--brown); }
